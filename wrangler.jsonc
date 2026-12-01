@@ -21,5 +21,12 @@
         "Counter"
       ]
     }
-  ]
+  ],
+  "routes": [
+    {
+      "pattern": "ytboob.net",
+      "custom_domain": true
+    }
+  ],
+  "workers_dev": true
 }
