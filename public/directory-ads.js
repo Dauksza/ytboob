@@ -1,6 +1,9 @@
 (() => {
   const notice = document.getElementById("age-notice");
   function loadPopunder() {
+    for (const image of document.querySelectorAll("img[data-preview-src]")) {
+      image.src = image.dataset.previewSrc;
+    }
     if (document.getElementById("directory-popunder")) return;
     const script = document.createElement("script");
     script.id = "directory-popunder";
