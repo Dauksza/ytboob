@@ -1,1 +1,25 @@
-{"name":"ytboob","compatibility_date":"2026-12-01","assets":{"directory":"./public"}}
+{
+  "name": "ytboob",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "main": "src/worker.js",
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "COUNTER",
+        "class_name": "Counter"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "Counter"
+      ]
+    }
+  ]
+}
