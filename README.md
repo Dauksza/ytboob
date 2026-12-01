@@ -1,7 +1,37 @@
 # YTBOOB.NET
-Static entertainment portal. Cloudflare Pages: main branch, framework None, no build command, output public. Workers: npx wrangler deploy. Add ytboob.net as custom domain.
 
-Configure public/config.js with approved affiliate tag, HTTPS checkout links and monitored sales email. Verify affiliate eligibility, trademark clearance and payment terms before monetizing. Votes are local; confessions are private drafts. Video discovery links to external searches. No ads or payment accounts are active by default.
+A lightweight, static video-discovery site served from Cloudflare Pages, with a Cloudflare Worker for the community-submitted YouTube directory and aggregate traffic counters.
 
-## Traffic
-GET /api/stats returns aggregate counters. UTC day boundaries. Daily unique browsers use random local identifiers, not verified people. Public counts can be inflated by automated traffic. Durable Object SQLite migration must deploy successfully. No paid plan change requested.
+## Project layout
+
+- `public/` — deployable HTML pages, styles, browser scripts, robots policy, sitemap, and static assets.
+- `src/worker.js` — `/directory` server rendering and `/api/stats`; the `Counter` Durable Object stores directory entries and aggregate counters.
+- `wrangler.jsonc` — Worker, static asset binding, Durable Object migration, and custom-domain configuration.
+
+Keep published links rooted at the existing routes (`/`, `/fails`, `/animals`, `/work`, `/sports`, `/weird`, and `/directory`). When adding or removing a public landing page, update `public/sitemap.xml`, its canonical URL, page title, description, and internal navigation together. The query-driven directory is a useful browse page; it is not a substitute for individual, crawlable video watch pages.
+
+## Local checks and deployment
+
+1. Preview the static files with a local static server using `public/` as its document root.
+2. Test the Worker and Durable Object locally with `npx wrangler dev`.
+3. Deploy the Worker with `npx wrangler deploy`.
+4. Configure Cloudflare Pages to use the `main` branch, no framework, no build command, and `public` as the output directory. Attach `ytboob.net` to the Pages/Worker deployment as configured in Cloudflare.
+5. After deployment, verify `/robots.txt`, `/sitemap.xml`, `/favicon.svg`, `/site.webmanifest`, `/404.html`, `/directory`, and `/api/stats` over HTTPS. Check canonical URLs, mobile layout, keyboard navigation, and each outbound YouTube link.
+
+`public/_headers` sets basic response hardening and revalidation-friendly cache rules for Cloudflare Pages. Update cache rules when introducing fingerprinted assets or changing the deployment platform.
+
+## SEO maintenance
+
+- Each indexable landing page should have a unique, accurate `<title>`, concise description, absolute canonical URL, one descriptive primary heading, and useful links to related pages.
+- Keep Open Graph metadata consistent with the visible page content. Do not claim that the site hosts or owns third-party videos; submissions link to YouTube.
+- Keep `public/sitemap.xml` limited to canonical, indexable landing pages. Do not add search-result query strings, error pages, or fragment URLs.
+- The community directory is dynamically rendered and does not create a dedicated watch page per video. Avoid adding VideoObject markup or video sitemap entries until the site has a stable, crawlable watch URL and verified video metadata.
+- Search engine indexing and ranking are not guaranteed. Review Search Console coverage and sitemap status after the domain is verified.
+
+## Public configuration and privacy
+
+`public/config.js` contains public settings only. Never put API keys, credentials, or other secrets in browser-delivered files. Configure affiliate tags and external support/sponsor destinations only after verifying eligibility, trademark clearance, payment terms, and the required disclosures. Review the privacy and terms pages whenever analytics, advertising, or data collection changes.
+
+## Traffic counters
+
+`GET /api/stats` returns aggregate counters. Daily boundaries use UTC. Daily unique-browser counts are based on a random browser-local identifier and are estimates, not verified people; public counters may include automated traffic. The Durable Object retains the counter and directory data.
