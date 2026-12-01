@@ -18,7 +18,7 @@ function escapeHtml(value) {
   return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 }
 
-const categories = ["Figure drawing", "Body painting", "Music", "Film", "Documentary", "Other"];
+const categories = ["Figure drawing","Body painting","Photography","Music","Film","Documentary","Fashion","Dance","Other"];
 
 function directoryOptions(url) {
   const params = url.searchParams;
@@ -64,7 +64,10 @@ async function directory(request, env) {
   const options = directoryOptions(url);
   const result = await listing.fetch("https://directory.internal/", {method:"POST",body:JSON.stringify({kind:"browseLinks",...options})});
   const {rows,total,page,pages} = await result.json();
-  const browsePath = page === 1 ? "/directory" : "/directory?page=" + page;
+  const canonicalParams = new URLSearchParams();
+  if (options.category) canonicalParams.set("category", options.category);
+  if (page > 1) canonicalParams.set("page", String(page));
+  const browsePath = "/directory" + (canonicalParams.size ? "?" + escapeHtml(canonicalParams.toString()) : "");
   const metadata = url.searchParams.get("format") === "json";
   if (metadata) {
     const videos = rows.map(({id,title,category}) => ({
@@ -95,7 +98,7 @@ async function directory(request, env) {
         allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
       <a rel="ugc nofollow noopener" href="https://www.youtube.com/watch?v=${row.id}">Watch on YouTube</a></li>`;
   }).join("<li style=\"list-style:none\"><aside aria-label=\"Advertisement\" style=\"text-align:center;margin:1rem auto\"><small>Advertisement</small><iframe title=\"Advertisement\" loading=\"lazy\" width=\"300\" height=\"250\" style=\"display:block;max-width:100%;border:0;margin:auto\" sandbox=\"allow-scripts allow-popups allow-popups-to-escape-sandbox\" srcdoc=\"&lt;script&gt;atOptions={key:'2edf791c447843715ad466ddabc5b513',format:'iframe',width:300,height:250,params:{}};&lt;/script&gt;&lt;script src='https://bauval.org/22/2edf791c447843715ad466ddabc5b513'&gt;&lt;/script&gt;\"></iframe></aside></li>");
-  const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YouTube Video Directory | YTBOOB</title><meta name="rating" content="adult"><meta name="description" content="Browse and search the YTBOOB 18+ directory of original YouTube videos by category."><link rel="canonical" href="https://ytboob.net' + browsePath + '"><link rel="alternate" type="application/json" title="Directory catalog" href="/directory?format=json"><link rel="stylesheet" href="/style.css"></head><body><style>#age-notice:not([hidden])~*{display:none!important}#age-notice{max-width:38rem;margin:12vh auto;padding:2rem}#age-notice[hidden]{display:none}</style><section id="age-notice" aria-labelledby="age-title"><h1 id="age-title">Before you enter YTBOOB</h1><p>The videos featured here were created by others and were already publicly available elsewhere. YTBOOB shares links and embeds from the original platforms.</p><p>You must be 18 or older to continue.</p><button id="age-accept" type="button">I am 18 or older and acknowledge this notice</button> <a href="about:blank">Leave site</a><noscript><p>Enable JavaScript to acknowledge this notice and continue.</p></noscript></section><script defer src="/age-notice.js"></script><aside class="ticker"><strong>18+ only.</strong> You must be 18 or older to use this site.</aside><main><section><a href="/">YTBOOB home</a><h1>YouTube video directory</h1><p>Share original YouTube links to adult nudity in art, film and documentary. Play videos here or open the original on YouTube.</p><form method="post" action="/directory"><label for="video">YouTube video URL</label> <input required id="video" name="video" type="url" maxlength="2048" placeholder="https://www.youtube.com/watch?v=…"> <button type="submit">Share link</button></form><h2>Browse videos</h2><p><a href="/directory?format=json">Directory catalog (JSON)</a></p>' + browseForm(options) + '<p>' + total + ' matching videos</p>' + (items ? '<ul>' + items + '</ul>' : '<p>No matching videos.</p>') + navigation + '</section></main><script defer src="/directory-ads.js"></script></body></html>';
+  const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YouTube Video Directory | YTBOOB</title><meta name="rating" content="adult"><meta name="description" content="Browse and search the YTBOOB 18+ directory of original YouTube videos by category."><link rel="canonical" href="https://ytboob.net' + browsePath + '"><link rel="alternate" type="application/json" title="Directory catalog" href="/directory?format=json"><link rel="stylesheet" href="/style.css"></head><body><style>#age-notice:not([hidden])~*{display:none!important}#age-notice{max-width:38rem;margin:12vh auto;padding:2rem}#age-notice[hidden]{display:none}</style><section id="age-notice" aria-labelledby="age-title"><h1 id="age-title">Before you enter YTBOOB</h1><p>The videos featured here were created by others and were already publicly available elsewhere. YTBOOB shares links and embeds from the original platforms.</p><p>You must be 18 or older to continue.</p><button id="age-accept" type="button">I am 18 or older and acknowledge this notice</button> <a href="about:blank">Leave site</a><noscript><p>Enable JavaScript to acknowledge this notice and continue.</p></noscript></section><script defer src="/age-notice.js"></script><aside class="ticker"><strong>18+ only.</strong> You must be 18 or older to use this site.</aside><main><section><a href="/">YTBOOB home</a><h1>YouTube video directory</h1><p>Share original YouTube links to adult nudity in art, film and documentary. Play videos here or open the original on YouTube.</p><form method="post" action="/directory"><label for="video">YouTube video URL</label> <input required id="video" name="video" type="url" maxlength="2048" placeholder="https://www.youtube.com/watch?v=…"> <button type="submit">Share link</button></form><h2>Browse videos</h2><nav aria-label="Video categories"><a href="/directory?category=Figure%20drawing">Figure drawing</a> · <a href="/directory?category=Body%20painting">Body painting</a> · <a href="/directory?category=Photography">Photography</a> · <a href="/directory?category=Music">Music</a> · <a href="/directory?category=Film">Film</a> · <a href="/directory?category=Documentary">Documentary</a> · <a href="/directory?category=Fashion">Fashion</a> · <a href="/directory?category=Dance">Dance</a></nav><p><a href="/directory?format=json">Directory catalog (JSON)</a></p>' + browseForm(options) + '<p>' + total + ' matching videos</p>' + (items ? '<ul>' + items + '</ul>' : '<p>No matching videos.</p>') + navigation + '</section></main><script defer src="/directory-ads.js"></script></body></html>';
   return new Response(request.method === "HEAD" ? null : html,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}});
 }
 
@@ -114,8 +117,11 @@ export class Counter extends DurableObject {
           WHEN lower(title) LIKE '%drawing%' OR lower(title) LIKE '%croquis%' THEN 'Figure drawing'
           WHEN lower(title) LIKE '%bodypaint%' OR lower(title) LIKE '%body paint%' THEN 'Body painting'
           WHEN lower(title) LIKE '%documentary%' THEN 'Documentary'
+          WHEN lower(title) LIKE '%photoshoot%' OR lower(title) LIKE '%photography%' OR lower(title) LIKE '%photo shoot%' THEN 'Photography'
           WHEN lower(title) LIKE '%music video%' OR id IN ('6iaxDxHUWP8','16N8Zhhhins','_SmSQHhf20k','_EVKy35L7MM') THEN 'Music'
-          WHEN lower(title) LIKE '%film%' THEN 'Film' ELSE 'Other' END AS category FROM links`;
+          WHEN lower(title) LIKE '%film%' THEN 'Film'
+          WHEN lower(title) LIKE '%runway%' OR lower(title) LIKE '%fashion%' OR lower(title) LIKE '%try on haul%' OR lower(title) LIKE '%try-on haul%' THEN 'Fashion'
+          WHEN lower(title) LIKE '%dance%' OR lower(title) LIKE '%dancing%' THEN 'Dance' ELSE 'Other' END AS category FROM links`;
         const from = " FROM (" + categorized + ") WHERE instr(lower(title),lower(?)) > 0 AND (? = '' OR category = ?)";
         const args = [event.q,event.category,event.category];
         const total = sql.exec("SELECT COUNT(*) AS n" + from,...args).one().n;
