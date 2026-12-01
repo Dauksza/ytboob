@@ -43,8 +43,15 @@ async function directory(request, env) {
   if (!["GET","HEAD"].includes(request.method)) return new Response("Method not allowed",{status:405});
   const result = await listing.fetch("https://directory.internal/", {method:"POST",body:JSON.stringify({kind:"listLinks"})});
   const rows = await result.json();
-  const items = rows.map(row => '<li id="video-' + row.id + '"><a rel="ugc nofollow noopener" href="https://www.youtube.com/watch?v=' + row.id + '">' + escapeHtml(row.title) + '</a></li>').join("");
-  const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YouTube Video Directory | YTBOOB</title><meta name="rating" content="adult"><link rel="canonical" href="https://ytboob.net/directory"><link rel="stylesheet" href="/style.css"></head><body><aside class="ticker"><strong>18+ only.</strong> You must be 18 or older to use this site.</aside><main><section><a href="/">YTBOOB home</a><h1>YouTube video directory</h1><p>Share original YouTube links to adult nudity in art, film and documentary. Links open on YouTube.</p><form method="post" action="/directory"><label for="video">YouTube video URL</label> <input required id="video" name="video" type="url" maxlength="2048" placeholder="https://www.youtube.com/watch?v=…"> <button type="submit">Share link</button></form><h2>Latest links</h2>' + (items ? '<ul>' + items + '</ul>' : '<p>No links shared yet.</p>') + '</section></main></body></html>';
+  const items = rows.map(row => {
+    const title = escapeHtml(row.title);
+    return `<li id="video-${row.id}" style="list-style:none;margin-bottom:2rem"><h3>${title}</h3>
+      <iframe title="${title}" src="https://www.youtube-nocookie.com/embed/${row.id}" loading="lazy"
+        style="display:block;width:100%;aspect-ratio:16/9;border:0" referrerpolicy="strict-origin-when-cross-origin"
+        allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+      <a rel="ugc nofollow noopener" href="https://www.youtube.com/watch?v=${row.id}">Watch on YouTube</a></li>`;
+  }).join("");
+  const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YouTube Video Directory | YTBOOB</title><meta name="rating" content="adult"><link rel="canonical" href="https://ytboob.net/directory"><link rel="stylesheet" href="/style.css"></head><body><aside class="ticker"><strong>18+ only.</strong> You must be 18 or older to use this site.</aside><main><section><a href="/">YTBOOB home</a><h1>YouTube video directory</h1><p>Share original YouTube links to adult nudity in art, film and documentary. Play videos here or open the original on YouTube.</p><form method="post" action="/directory"><label for="video">YouTube video URL</label> <input required id="video" name="video" type="url" maxlength="2048" placeholder="https://www.youtube.com/watch?v=…"> <button type="submit">Share link</button></form><h2>Latest links</h2>' + (items ? '<ul>' + items + '</ul>' : '<p>No links shared yet.</p>') + '</section></main></body></html>';
   return new Response(request.method === "HEAD" ? null : html,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}});
 }
 
