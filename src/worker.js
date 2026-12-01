@@ -96,7 +96,7 @@ export class Counter extends DurableObject {
           WHEN lower(title) LIKE '%drawing%' OR lower(title) LIKE '%croquis%' THEN 'Figure drawing'
           WHEN lower(title) LIKE '%bodypaint%' OR lower(title) LIKE '%body paint%' THEN 'Body painting'
           WHEN lower(title) LIKE '%documentary%' THEN 'Documentary'
-          WHEN lower(title) LIKE '%music video%' OR lower(title) LIKE '%rammstein%' THEN 'Music'
+          WHEN lower(title) LIKE '%music video%' OR id IN ('6iaxDxHUWP8','16N8Zhhhins','_SmSQHhf20k') THEN 'Music'
           WHEN lower(title) LIKE '%film%' THEN 'Film' ELSE 'Other' END AS category FROM links`;
         const from = " FROM (" + categorized + ") WHERE instr(lower(title),lower(?)) > 0 AND (? = '' OR category = ?)";
         const args = [event.q,event.category,event.category];
