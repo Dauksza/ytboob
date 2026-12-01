@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://ytboob.net/</loc></url>
-  <url><loc>https://ytboob.net/fails</loc></url>
-  <url><loc>https://ytboob.net/animals</loc></url>
-  <url><loc>https://ytboob.net/work</loc></url>
-  <url><loc>https://ytboob.net/sports</loc></url>
-  <url><loc>https://ytboob.net/weird</loc></url>
   <url><loc>https://ytboob.net/directory</loc></url>
+  <url><loc>https://ytboob.net/directory?category=Figure%20drawing</loc></url>
+  <url><loc>https://ytboob.net/directory?category=Body%20painting</loc></url>
+  <url><loc>https://ytboob.net/directory?category=Photography</loc></url>
+  <url><loc>https://ytboob.net/directory?category=Music</loc></url>
+  <url><loc>https://ytboob.net/directory?category=Film</loc></url>
+  <url><loc>https://ytboob.net/directory?category=Documentary</loc></url>
+  <url><loc>https://ytboob.net/directory?category=Fashion</loc></url>
+  <url><loc>https://ytboob.net/directory?category=Dance</loc></url>
 </urlset>
