@@ -64,9 +64,23 @@ async function directory(request, env) {
   const options = directoryOptions(url);
   const result = await listing.fetch("https://directory.internal/", {method:"POST",body:JSON.stringify({kind:"browseLinks",...options})});
   const {rows,total,page,pages} = await result.json();
+  const browsePath = page === 1 ? "/directory" : "/directory?page=" + page;
+  const metadata = url.searchParams.get("format") === "json";
+  if (metadata) {
+    const videos = rows.map(({id,title,category}) => ({
+      id, title, category, url: "https://www.youtube.com/watch?v=" + id
+    }));
+    return new Response(request.method === "HEAD" ? null : JSON.stringify({page,pages,total,videos}), {
+      headers: {"Content-Type":"application/json; charset=utf-8","X-Robots-Tag":"noindex"}
+    });
+  }
   const navLink = (n,label) => {
-    const query = new URLSearchParams({...options,page:String(n)});
-    return `<a href="/directory?${escapeHtml(query.toString())}">${label}</a>`;
+    const query = new URLSearchParams();
+    if (options.q) query.set("q", options.q);
+    if (options.category) query.set("category", options.category);
+    if (options.sort === "title") query.set("sort", options.sort);
+    if (n > 1) query.set("page", String(n));
+    return `<a href="/directory${query.size ? "?" + escapeHtml(query.toString()) : ""}">${label}</a>`;
   };
   const navigation = `<nav aria-label="Result pages">${page > 1 ? navLink(page-1,"Previous") : ""} ${pages > 1 ? "Page " + page + " of " + pages : ""} ${page < pages ? navLink(page+1,"Next") : ""}</nav>`;
   const items = rows.map(row => {
@@ -81,7 +95,7 @@ async function directory(request, env) {
         allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
       <a rel="ugc nofollow noopener" href="https://www.youtube.com/watch?v=${row.id}">Watch on YouTube</a></li>`;
   }).join("<li style=\"list-style:none\"><aside aria-label=\"Advertisement\" style=\"text-align:center;margin:1rem auto\"><small>Advertisement</small><iframe title=\"Advertisement\" loading=\"lazy\" width=\"300\" height=\"250\" style=\"display:block;max-width:100%;border:0;margin:auto\" sandbox=\"allow-scripts allow-popups allow-popups-to-escape-sandbox\" srcdoc=\"&lt;script&gt;atOptions={key:'2edf791c447843715ad466ddabc5b513',format:'iframe',width:300,height:250,params:{}};&lt;/script&gt;&lt;script src='https://bauval.org/22/2edf791c447843715ad466ddabc5b513'&gt;&lt;/script&gt;\"></iframe></aside></li>");
-  const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YouTube Video Directory | YTBOOB</title><meta name="rating" content="adult"><link rel="canonical" href="https://ytboob.net/directory"><link rel="stylesheet" href="/style.css"></head><body><style>#age-notice:not([hidden])~*{display:none!important}#age-notice{max-width:38rem;margin:12vh auto;padding:2rem}#age-notice[hidden]{display:none}</style><section id="age-notice" aria-labelledby="age-title"><h1 id="age-title">Before you enter YTBOOB</h1><p>The videos featured here were created by others and were already publicly available elsewhere. YTBOOB shares links and embeds from the original platforms.</p><p>You must be 18 or older to continue.</p><button id="age-accept" type="button">I am 18 or older and acknowledge this notice</button> <a href="about:blank">Leave site</a><noscript><p>Enable JavaScript to acknowledge this notice and continue.</p></noscript></section><script defer src="/age-notice.js"></script><aside class="ticker"><strong>18+ only.</strong> You must be 18 or older to use this site.</aside><main><section><a href="/">YTBOOB home</a><h1>YouTube video directory</h1><p>Share original YouTube links to adult nudity in art, film and documentary. Play videos here or open the original on YouTube.</p><form method="post" action="/directory"><label for="video">YouTube video URL</label> <input required id="video" name="video" type="url" maxlength="2048" placeholder="https://www.youtube.com/watch?v=…"> <button type="submit">Share link</button></form><h2>Browse videos</h2>' + browseForm(options) + '<p>' + total + ' matching videos</p>' + (items ? '<ul>' + items + '</ul>' : '<p>No matching videos.</p>') + navigation + '</section></main><script defer src="/directory-ads.js"></script></body></html>';
+  const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YouTube Video Directory | YTBOOB</title><meta name="rating" content="adult"><meta name="description" content="Browse and search the YTBOOB 18+ directory of original YouTube videos by category."><link rel="canonical" href="https://ytboob.net' + browsePath + '"><link rel="alternate" type="application/json" title="Directory catalog" href="/directory?format=json"><link rel="stylesheet" href="/style.css"></head><body><style>#age-notice:not([hidden])~*{display:none!important}#age-notice{max-width:38rem;margin:12vh auto;padding:2rem}#age-notice[hidden]{display:none}</style><section id="age-notice" aria-labelledby="age-title"><h1 id="age-title">Before you enter YTBOOB</h1><p>The videos featured here were created by others and were already publicly available elsewhere. YTBOOB shares links and embeds from the original platforms.</p><p>You must be 18 or older to continue.</p><button id="age-accept" type="button">I am 18 or older and acknowledge this notice</button> <a href="about:blank">Leave site</a><noscript><p>Enable JavaScript to acknowledge this notice and continue.</p></noscript></section><script defer src="/age-notice.js"></script><aside class="ticker"><strong>18+ only.</strong> You must be 18 or older to use this site.</aside><main><section><a href="/">YTBOOB home</a><h1>YouTube video directory</h1><p>Share original YouTube links to adult nudity in art, film and documentary. Play videos here or open the original on YouTube.</p><form method="post" action="/directory"><label for="video">YouTube video URL</label> <input required id="video" name="video" type="url" maxlength="2048" placeholder="https://www.youtube.com/watch?v=…"> <button type="submit">Share link</button></form><h2>Browse videos</h2><p><a href="/directory?format=json">Directory catalog (JSON)</a></p>' + browseForm(options) + '<p>' + total + ' matching videos</p>' + (items ? '<ul>' + items + '</ul>' : '<p>No matching videos.</p>') + navigation + '</section></main><script defer src="/directory-ads.js"></script></body></html>';
   return new Response(request.method === "HEAD" ? null : html,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}});
 }
 
