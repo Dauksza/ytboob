@@ -72,9 +72,12 @@ async function directory(request, env) {
   const items = rows.map(row => {
     const title = escapeHtml(row.title);
     return `<li id="video-${row.id}" style="list-style:none;margin-bottom:2rem"><h3>${title}</h3><p>${escapeHtml(row.category)}</p>
-      <button type="button" data-play-video>Play video <small>· May open an ad</small></button>
+      <button type="button" data-play-video aria-label="Play ${title}" style="position:relative;width:100%;padding:0;border:0;background:#111;color:#fff;overflow:hidden">
+        <img alt="" width="480" height="270" loading="lazy" data-preview-src="https://i.ytimg.com/vi/${row.id}/hqdefault.jpg" style="display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover">
+        <span aria-hidden="true" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#000c;border-radius:12px;padding:.4em .8em;font-size:1.8rem">▶</span>
+      </button>
       <iframe title="${title}" data-click-src="https://www.youtube-nocookie.com/embed/${row.id}?autoplay=1" hidden loading="lazy"
-        style="display:block;width:100%;aspect-ratio:16/9;border:0" referrerpolicy="strict-origin-when-cross-origin"
+        style="width:100%;aspect-ratio:16/9;border:0" referrerpolicy="strict-origin-when-cross-origin"
         allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
       <a rel="ugc nofollow noopener" href="https://www.youtube.com/watch?v=${row.id}">Watch on YouTube</a></li>`;
   }).join("<li style=\"list-style:none\"><aside aria-label=\"Advertisement\" style=\"text-align:center;margin:1rem auto\"><small>Advertisement</small><iframe title=\"Advertisement\" loading=\"lazy\" width=\"300\" height=\"250\" style=\"display:block;max-width:100%;border:0;margin:auto\" sandbox=\"allow-scripts allow-popups allow-popups-to-escape-sandbox\" srcdoc=\"&lt;script&gt;atOptions={key:'2edf791c447843715ad466ddabc5b513',format:'iframe',width:300,height:250,params:{}};&lt;/script&gt;&lt;script src='https://bauval.org/22/2edf791c447843715ad466ddabc5b513'&gt;&lt;/script&gt;\"></iframe></aside></li>");
