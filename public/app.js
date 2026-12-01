@@ -16,14 +16,3 @@ async function share(s){try{if(navigator.share){await navigator.share({text:s,ur
 let last=-1;function spin(){let n=Math.floor(Math.random()*videos.length);if(n===last)n=(n+1)%videos.length;last=n;const v=videos[n];$('spinTitle').textContent=v[1]+' '+v[2];$('spinText').textContent=v[3];$('spinLink').href=yt(v[4]);if(!$('roulette').open)$('roulette').showModal()}for(const id of ['spinTop','spinHero','again'])$(id).onclick=spin;$('closeSpin').onclick=()=>$('roulette').close();
 const tag=typeof cfg.amazonAssociateTag==='string'?cfg.amazonAssociateTag.trim():'';$('affiliateDisclosure').hidden=!tag;for(const p of products){const url=new URL('https://www.amazon.com/s');url.searchParams.set('k',p[3]);if(tag)url.searchParams.set('tag',tag);$('products').append(tile(p[0],p[1],p[2],p[4],url.href,'Browse products',!!tag))}function offer(url,label){try{const u=new URL(url);if(u.protocol!=='https:')return;const a=el('a','button',label);a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';$('offers').append(a,document.createTextNode(' '))}catch{}}offer(cfg.supportUrl,'Support YTBOOB');offer(cfg.sponsorUrl,'Sponsor a placement');if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cfg.salesEmail||'')){const a=el('a','secondary','Contact for sponsorship');a.href='mailto:'+cfg.salesEmail+'?subject=YTBOOB%20sponsorship';$('offers').append(a)}if(!$('offers').children.length)$('offers').textContent='Support and sponsor checkout are not active yet.';
 
-async function trafficEvent(kind){
- try{
-  let id=null;
-  if(kind==="view"){try{const day=new Date().toISOString().slice(0,10),key="ytboob-visitor-"+day;id=localStorage.getItem(key);if(!id){id=crypto.randomUUID();localStorage.setItem(key,id)}}catch{}}
-  const res=await fetch("/api/stats",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind,id}),keepalive:true});
-  if(!res.ok)throw Error();const s=await res.json();
-  document.getElementById("traffic").textContent=s.total.toLocaleString()+" page views • "+s.today.toLocaleString()+" today • "+s.uniqueToday.toLocaleString()+" estimated unique browsers today";
- }catch{document.getElementById("traffic").textContent="Live counter temporarily unavailable";}
-}
-trafficEvent("view");
-document.addEventListener("click",e=>{const a=e.target.closest("a[href]");if(!a)return;let u;try{u=new URL(a.href)}catch{return}if(u.hostname==="www.youtube.com")trafficEvent("video");else if(u.hostname==="www.amazon.com")trafficEvent("store");else if(a.closest("#offers"))trafficEvent("sponsor")});
