@@ -18,6 +18,26 @@ function escapeHtml(value) {
   return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 }
 
+const categories = ["Figure drawing", "Body painting", "Music", "Film", "Documentary", "Other"];
+
+function directoryOptions(url) {
+  const params = url.searchParams;
+  return {
+    q: (params.get("q") || "").trim().slice(0, 160),
+    category: categories.includes(params.get("category")) ? params.get("category") : "",
+    sort: params.get("sort") === "title" ? "title" : "recent",
+    page: Math.max(1, Math.min(1000000, parseInt(params.get("page"), 10) || 1))
+  };
+}
+
+function browseForm(options) {
+  const choices = categories.map(name => `<option${options.category === name ? " selected" : ""}>${name}</option>`).join("");
+  return `<form method="get" action="/directory" role="search"><label>Search titles <input type="search" name="q" value="${escapeHtml(options.q)}" maxlength="160"></label>
+    <label>Category <select name="category"><option value="">All categories</option>${choices}</select></label>
+    <label>Sort <select name="sort"><option value="recent">Newest added</option><option value="title"${options.sort === "title" ? " selected" : ""}>Title A–Z</option></select></label>
+    <button>Search</button> <a href="/directory">Clear</a></form>`;
+}
+
 async function directory(request, env) {
   const listing = env.COUNTER.get(env.COUNTER.idFromName("community-links"));
   const url = new URL(request.url);
@@ -41,17 +61,23 @@ async function directory(request, env) {
     return Response.redirect(url.origin + "/directory#video-" + id,303);
   }
   if (!["GET","HEAD"].includes(request.method)) return new Response("Method not allowed",{status:405});
-  const result = await listing.fetch("https://directory.internal/", {method:"POST",body:JSON.stringify({kind:"listLinks"})});
-  const rows = await result.json();
+  const options = directoryOptions(url);
+  const result = await listing.fetch("https://directory.internal/", {method:"POST",body:JSON.stringify({kind:"browseLinks",...options})});
+  const {rows,total,page,pages} = await result.json();
+  const navLink = (n,label) => {
+    const query = new URLSearchParams({...options,page:String(n)});
+    return `<a href="/directory?${escapeHtml(query.toString())}">${label}</a>`;
+  };
+  const navigation = `<nav aria-label="Result pages">${page > 1 ? navLink(page-1,"Previous") : ""} ${pages > 1 ? "Page " + page + " of " + pages : ""} ${page < pages ? navLink(page+1,"Next") : ""}</nav>`;
   const items = rows.map(row => {
     const title = escapeHtml(row.title);
-    return `<li id="video-${row.id}" style="list-style:none;margin-bottom:2rem"><h3>${title}</h3>
+    return `<li id="video-${row.id}" style="list-style:none;margin-bottom:2rem"><h3>${title}</h3><p>${escapeHtml(row.category)}</p>
       <iframe title="${title}" data-player-src="https://www.youtube-nocookie.com/embed/${row.id}" loading="lazy"
         style="display:block;width:100%;aspect-ratio:16/9;border:0" referrerpolicy="strict-origin-when-cross-origin"
         allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
       <a rel="ugc nofollow noopener" href="https://www.youtube.com/watch?v=${row.id}">Watch on YouTube</a></li>`;
   }).join("");
-  const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YouTube Video Directory | YTBOOB</title><meta name="rating" content="adult"><link rel="canonical" href="https://ytboob.net/directory"><link rel="stylesheet" href="/style.css"></head><body><style>#age-notice:not([hidden])~*{display:none!important}#age-notice{max-width:38rem;margin:12vh auto;padding:2rem}#age-notice[hidden]{display:none}</style><section id="age-notice" aria-labelledby="age-title"><h1 id="age-title">Before you enter YTBOOB</h1><p>The videos featured here were created by others and were already publicly available elsewhere. YTBOOB shares links and embeds from the original platforms.</p><p>You must be 18 or older to continue.</p><button id="age-accept" type="button">I am 18 or older and acknowledge this notice</button> <a href="about:blank">Leave site</a><noscript><p>Enable JavaScript to acknowledge this notice and continue.</p></noscript></section><script defer src="/age-notice.js"></script><aside class="ticker"><strong>18+ only.</strong> You must be 18 or older to use this site.</aside><main><section><a href="/">YTBOOB home</a><h1>YouTube video directory</h1><p>Share original YouTube links to adult nudity in art, film and documentary. Play videos here or open the original on YouTube.</p><form method="post" action="/directory"><label for="video">YouTube video URL</label> <input required id="video" name="video" type="url" maxlength="2048" placeholder="https://www.youtube.com/watch?v=…"> <button type="submit">Share link</button></form><h2>Latest links</h2>' + (items ? '<ul>' + items + '</ul>' : '<p>No links shared yet.</p>') + '</section></main></body></html>';
+  const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YouTube Video Directory | YTBOOB</title><meta name="rating" content="adult"><link rel="canonical" href="https://ytboob.net/directory"><link rel="stylesheet" href="/style.css"></head><body><style>#age-notice:not([hidden])~*{display:none!important}#age-notice{max-width:38rem;margin:12vh auto;padding:2rem}#age-notice[hidden]{display:none}</style><section id="age-notice" aria-labelledby="age-title"><h1 id="age-title">Before you enter YTBOOB</h1><p>The videos featured here were created by others and were already publicly available elsewhere. YTBOOB shares links and embeds from the original platforms.</p><p>You must be 18 or older to continue.</p><button id="age-accept" type="button">I am 18 or older and acknowledge this notice</button> <a href="about:blank">Leave site</a><noscript><p>Enable JavaScript to acknowledge this notice and continue.</p></noscript></section><script defer src="/age-notice.js"></script><aside class="ticker"><strong>18+ only.</strong> You must be 18 or older to use this site.</aside><main><section><a href="/">YTBOOB home</a><h1>YouTube video directory</h1><p>Share original YouTube links to adult nudity in art, film and documentary. Play videos here or open the original on YouTube.</p><form method="post" action="/directory"><label for="video">YouTube video URL</label> <input required id="video" name="video" type="url" maxlength="2048" placeholder="https://www.youtube.com/watch?v=…"> <button type="submit">Share link</button></form><h2>Browse videos</h2>' + browseForm(options) + '<p>' + total + ' matching videos</p>' + (items ? '<ul>' + items + '</ul>' : '<p>No matching videos.</p>') + navigation + '</section></main></body></html>';
   return new Response(request.method === "HEAD" ? null : html,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}});
 }
 
@@ -59,11 +85,27 @@ export class Counter extends DurableObject {
   async fetch(request) {
     const event = await request.json();
     const sql = this.ctx.storage.sql;
-    if (event.kind === "addLink" || event.kind === "listLinks") {
+    if (event.kind === "addLink" || event.kind === "listLinks" || event.kind === "browseLinks") {
       sql.exec("CREATE TABLE IF NOT EXISTS links (id TEXT NOT NULL UNIQUE, title TEXT NOT NULL)");
       if (event.kind === "addLink") {
         sql.exec("INSERT OR IGNORE INTO links(id,title) VALUES (?,?)", event.id, event.title);
         return Response.json({saved:true});
+      }
+      if (event.kind === "browseLinks") {
+        const categorized = `SELECT rowid AS added,id,title,CASE
+          WHEN lower(title) LIKE '%drawing%' OR lower(title) LIKE '%croquis%' THEN 'Figure drawing'
+          WHEN lower(title) LIKE '%bodypaint%' OR lower(title) LIKE '%body paint%' THEN 'Body painting'
+          WHEN lower(title) LIKE '%documentary%' THEN 'Documentary'
+          WHEN lower(title) LIKE '%music video%' OR lower(title) LIKE '%rammstein%' THEN 'Music'
+          WHEN lower(title) LIKE '%film%' THEN 'Film' ELSE 'Other' END AS category FROM links`;
+        const from = " FROM (" + categorized + ") WHERE instr(lower(title),lower(?)) > 0 AND (? = '' OR category = ?)";
+        const args = [event.q,event.category,event.category];
+        const total = sql.exec("SELECT COUNT(*) AS n" + from,...args).one().n;
+        const pages = Math.max(1,Math.ceil(total/24));
+        const page = Math.min(event.page,pages);
+        const order = event.sort === "title" ? "title COLLATE NOCASE,id" : "added DESC";
+        const rows = sql.exec("SELECT id,title,category" + from + " ORDER BY " + order + " LIMIT 24 OFFSET ?",...args,(page-1)*24).toArray();
+        return Response.json({rows,total,page,pages});
       }
       return Response.json(sql.exec("SELECT id,title FROM links ORDER BY rowid DESC LIMIT 100").toArray());
     }
