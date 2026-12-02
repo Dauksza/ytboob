@@ -6,3 +6,19 @@
 .contest-banner strong{font-weight:900}
 .contest-banner a{display:inline-block;padding:.45rem .85rem;background:#17130a;color:#fff;font-weight:800;border-radius:.35rem;text-decoration:none}
 .contest-banner a:focus-visible{outline:3px solid #17130a;outline-offset:3px}
+
+/* Keep the main path from landing page to video search usable on phones. */
+.catalog-hero{min-height:0;grid-template-columns:minmax(0,1fr);padding-block:clamp(1.5rem,5vw,4rem)}
+.catalog-hero h1{font-size:clamp(2.25rem,6vw,5rem);overflow-wrap:anywhere}
+.catalog-actions,.catalog-search,.directory-layout form{display:flex;flex-wrap:wrap;align-items:end;gap:.65rem;margin-block:.85rem}
+.catalog-search label,.directory-layout form label{display:grid;gap:.25rem;min-width:0}
+.catalog-search input,.directory-layout form input,.directory-layout form select{min-height:44px;max-width:100%;font:inherit;padding:.45rem .65rem}
+.catalog-search input{width:min(100%,28rem)}
+.catalog-search label{flex:1 1 14rem;max-width:28rem}
+.catalog-actions a,.catalog-search button,.directory-layout form button{min-height:44px}
+@media(max-width:600px){
+  .catalog-search label,.directory-layout form label{flex:1 1 100%;max-width:none}
+  .catalog-search input,.directory-layout form input,.directory-layout form select{width:100%}
+  .directory-layout main h1{font-size:clamp(2rem,10vw,3.25rem);overflow-wrap:anywhere}
+  .directory-layout main section>ul{padding-inline-start:0}
+}
