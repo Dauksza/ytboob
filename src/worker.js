@@ -32,7 +32,7 @@ function directoryOptions(url) {
 
 function browseForm(options) {
   const choices = categories.map(name => `<option${options.category === name ? " selected" : ""}>${name}</option>`).join("");
-  return `<form method="get" action="/directory" role="search"><label>Search titles <input type="search" name="q" value="${escapeHtml(options.q)}" maxlength="160"></label>
+  return `<form method="get" action="/directory" role="search"><label>Search titles <input type="search" name="q" placeholder="Search video titles" value="${escapeHtml(options.q)}" maxlength="160"></label>
     <label>Category <select name="category"><option value="">All categories</option>${choices}</select></label>
     <label>Sort <select name="sort"><option value="mixed">Mixed</option><option value="recent"${options.sort === "recent" ? " selected" : ""}>Newest added</option><option value="title"${options.sort === "title" ? " selected" : ""}>Title A–Z</option></select></label>
     <button>Search</button> <a href="/directory">Clear</a></form>`;
