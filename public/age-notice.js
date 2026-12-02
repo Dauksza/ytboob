@@ -1,9 +1,13 @@
 (() => {
+  const banner = document.createElement("aside");
+  banner.className = "contest-banner";
+  banner.setAttribute("aria-label", "Video link contest");
+  banner.innerHTML = '<strong>Video Link Contest</strong><span>Add the most new YouTube links to win your own category and a weekly showcase of five videos you choose.</span><a href="/directory#submit-video">Submit a video link →</a>';
+  document.body.prepend(banner);
+
   const notice = document.getElementById("age-notice");
+  if (!notice) return;
   const button = document.getElementById("age-accept");
-  const contest = document.createElement("p");
-  contest.textContent = "Link contest: Add the most unique YouTube videos to win a category named after you and a weekly showcase of five videos you choose.";
-  button.before(contest);
   const key = "ytboob-age-notice-v1";
   function enter(moveFocus) {
     notice.hidden = true;
