@@ -1,6 +1,9 @@
 (() => {
   const notice = document.getElementById("age-notice");
   const button = document.getElementById("age-accept");
+  const contest = document.createElement("p");
+  contest.textContent = "Link contest: Add the most unique YouTube videos to win a category named after you and a weekly showcase of five videos you choose.";
+  button.before(contest);
   const key = "ytboob-age-notice-v1";
   function enter(moveFocus) {
     notice.hidden = true;
