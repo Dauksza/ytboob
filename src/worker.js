@@ -25,7 +25,7 @@ function directoryOptions(url) {
   return {
     q: (params.get("q") || "").trim().slice(0, 160),
     category: categories.includes(params.get("category")) ? params.get("category") : "",
-    sort: params.get("sort") === "title" ? "title" : "recent",
+    sort: ["title", "recent"].includes(params.get("sort")) ? params.get("sort") : "mixed",
     page: Math.max(1, Math.min(1000000, parseInt(params.get("page"), 10) || 1))
   };
 }
@@ -34,7 +34,7 @@ function browseForm(options) {
   const choices = categories.map(name => `<option${options.category === name ? " selected" : ""}>${name}</option>`).join("");
   return `<form method="get" action="/directory" role="search"><label>Search titles <input type="search" name="q" value="${escapeHtml(options.q)}" maxlength="160"></label>
     <label>Category <select name="category"><option value="">All categories</option>${choices}</select></label>
-    <label>Sort <select name="sort"><option value="recent">Newest added</option><option value="title"${options.sort === "title" ? " selected" : ""}>Title A–Z</option></select></label>
+    <label>Sort <select name="sort"><option value="mixed">Mixed</option><option value="recent"${options.sort === "recent" ? " selected" : ""}>Newest added</option><option value="title"${options.sort === "title" ? " selected" : ""}>Title A–Z</option></select></label>
     <button>Search</button> <a href="/directory">Clear</a></form>`;
 }
 
@@ -99,7 +99,7 @@ async function directory(request, env) {
     const query = new URLSearchParams();
     if (options.q) query.set("q", options.q);
     if (options.category) query.set("category", options.category);
-    if (options.sort === "title") query.set("sort", options.sort);
+    if (options.sort !== "mixed") query.set("sort", options.sort);
     if (n > 1) query.set("page", String(n));
     return `<a href="/directory${query.size ? "?" + escapeHtml(query.toString()) : ""}">${label}</a>`;
   };
@@ -154,7 +154,7 @@ export class Counter extends DurableObject {
         const total = sql.exec("SELECT COUNT(*) AS n" + from,...args).one().n;
         const pages = Math.max(1,Math.ceil(total/24));
         const page = Math.min(event.page,pages);
-        const order = event.sort === "title" ? "title COLLATE NOCASE,id" : "added DESC";
+        const order = event.sort === "title" ? "title COLLATE NOCASE,id" : event.sort === "recent" ? "added DESC" : "(added * 2654435761) % 4294967291, id";
         const rows = sql.exec("SELECT id,title,category" + from + " ORDER BY " + order + " LIMIT 24 OFFSET ?",...args,(page-1)*24).toArray();
         const leaders = sql.exec("SELECT handle, COUNT(*) AS additions FROM contest_entries GROUP BY handle ORDER BY additions DESC, handle LIMIT 25").toArray();
         return Response.json({rows,total,page,pages,leaders});
