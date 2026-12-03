@@ -6,8 +6,9 @@
       function mountBanner() {
       if (slot.querySelector("iframe") || slot.clientWidth === 0) return;
       const desktop = slot.clientWidth >= 728;
-      const width = desktop ? 728 : 320;
-      const height = desktop ? 90 : 50;
+      const medium = !desktop && slot.clientWidth >= 468;
+      const width = desktop ? 728 : medium ? 468 : 320;
+      const height = desktop ? 90 : medium ? 60 : 50;
 
       if (slot.clientWidth >= width) {
         const frame = document.createElement("iframe");
@@ -16,7 +17,7 @@
         frame.width = width;
         frame.height = height;
         frame.style.cssText = "display:block;margin:auto;border:0";
-        frame.src = "https://ytboob.chrisdauksza.workers.dev/ad-frame/" + (desktop ? "leaderboard" : "mobile");
+        frame.src = "https://ytboob.chrisdauksza.workers.dev/ad-frame/" + (desktop ? "leaderboard" : medium ? "banner" : "mobile");
         slot.append(frame);
       }
       }
