@@ -14,7 +14,7 @@ const curatedVideos = [
   ["4TLHLNX65-4","Yoga Flow For Beginners | Intro To Flow"],
   ["s7ryIG-GQr8","Anytime Unwind | Full Yoga Practice"],
   ["PeWuJY7J2Gs","Flow Into Stillness | 30 Minute Yoga Practice"],
-  ["x18YTw4xaKk","Stress Buster | 10-Minute Yoga for Instant Stress Relief"]
+  ["x18YTw4xaKk","Stress Buster | 10-Minute Yoga for Instant Stress Relief"],
   ["03JnAr5HsMc","Sexy Summer 2023 Bikini Haul"],
   ["iISi2gagNlY","Cupshe Black Friday Bikini Try on Haul!"],
   ["FuTivMf2yQs","Red Bikini Try On Haul!"],
