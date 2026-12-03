@@ -179,7 +179,7 @@ export class Counter extends DurableObject {
         const pages = Math.max(1,Math.ceil(total/5));
         const page = Math.min(event.page,pages);
         const order = event.sort === "title" ? "title COLLATE NOCASE,id" : event.sort === "recent" ? "added DESC" : (!event.q && !event.category ? "CASE WHEN id = '" + featuredVideo.id + "' THEN 0 ELSE 1 END, " : "") + "(added * 2654435761) % 4294967291, id";
-        const rows = sql.exec("SELECT id,title,category" + from + " ORDER BY " + order + " LIMIT 5 OFFSET ?",...args,(page-1)*24).toArray();
+        const rows = sql.exec("SELECT id,title,category" + from + " ORDER BY " + order + " LIMIT 5 OFFSET ?",...args,(page-1)*5).toArray();
         const leaders = sql.exec("SELECT handle, COUNT(*) AS additions FROM contest_entries GROUP BY handle ORDER BY additions DESC, handle LIMIT 25").toArray();
         return Response.json({rows,total,page,pages,leaders});
       }
