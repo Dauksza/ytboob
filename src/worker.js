@@ -371,6 +371,134 @@ curatedVideos.push(...[
 ]);
 
 // Keep the first built-in title when submitted IDs overlap curated entries.
+// Additional indexed public yoga classes and swimwear fit reviews.
+curatedVideos.push(...[
+  [
+    "yg0bm_KGYcA",
+    "20-minute yoga and Pilates fusion · Yoga with Kassandra"
+  ],
+  [
+    "jBIo5yCt__E",
+    "30-minute beginner yoga flow · Yoga with Kassandra"
+  ],
+  [
+    "-RjQrXNdvPI",
+    "10-minute morning flexibility yoga · Yoga with Kassandra"
+  ],
+  [
+    "Xtc57FydKSM",
+    "20-minute full-body vinyasa yoga · Yoga with Kassandra"
+  ],
+  [
+    "bcl0G_HqjFs",
+    "15-minute evening yoga for relaxation · Yoga with Kassandra"
+  ],
+  [
+    "ITRvSHLcwis",
+    "20-minute full-body morning yoga · Yoga with Kassandra"
+  ],
+  [
+    "gneXT7f3V5M",
+    "15-minute gentle neck and shoulder yoga · Yoga with Kassandra"
+  ],
+  [
+    "V5DjVzCCijI",
+    "15-minute full-body yoga stretch · Yoga with Kassandra"
+  ],
+  [
+    "44HtKnUI5dU",
+    "30-minute gentle yoga for tired legs · Yoga with Kassandra"
+  ],
+  [
+    "A83spinhZGs",
+    "20-minute all-levels vinyasa yoga · Yoga with Kassandra"
+  ],
+  [
+    "RIgB-LpWBKE",
+    "30-minute morning yoga flow · Yoga with Kassandra"
+  ],
+  [
+    "fUM0r-_zYKo",
+    "10-minute morning yoga energy boost · Yoga with Kassandra"
+  ],
+  [
+    "bgUUZVdPTdk",
+    "30-minute deep-stretch yoga · Yoga with Kassandra"
+  ],
+  [
+    "9n5EMxd1eco",
+    "20-minute morning yoga sun salutations · Yoga with Kassandra"
+  ],
+  [
+    "kq-UQWErr1o",
+    "10-minute morning yoga intention practice · Yoga with Kassandra"
+  ],
+  [
+    "4pR1rzpU1_s",
+    "30-minute gentle stress relief yoga · Yoga with Kassandra"
+  ],
+  [
+    "7IJmT1G69AM",
+    "15-minute neck and shoulder yoga release · Yoga with Kassandra"
+  ],
+  [
+    "2_Z8usjTflU",
+    "30-minute yoga Pilates fusion · Yoga with Kassandra"
+  ],
+  [
+    "lJUAPGeLrl0",
+    "15-minute peaceful morning yoga · Yoga with Kassandra"
+  ],
+  [
+    "S6PQeVpmSfY",
+    "30-minute gentle flexibility yoga · Yoga with Kassandra"
+  ],
+  [
+    "102qo93kWDg",
+    "10-minute hands-free morning yoga · Yoga with Kassandra"
+  ],
+  [
+    "aA9EI3NKUS4",
+    "Full-body flexibility yoga · Yoga With Adriene"
+  ],
+  [
+    "oqqcuzv0wJ4",
+    "Yoga for healthy feet · Yoga With Adriene"
+  ],
+  [
+    "eQeNhnAHXP4",
+    "Yoga for posture, chest and shoulders · Yoga With Adriene"
+  ],
+  [
+    "eHhPe_eiCiA",
+    "Grounding morning yoga · Yoga With Adriene"
+  ],
+  [
+    "g6DdOHaAmSQ",
+    "Gentle 10-minute morning yoga · Yoga With Adriene"
+  ],
+  [
+    "nrqH_qyBMLk",
+    "Gentle yoga for tight hips · Yoga With Adriene"
+  ],
+  [
+    "rPcBPTrPsgU",
+    "Yoga for overstimulation · Yoga With Adriene"
+  ],
+  [
+    "a-sZbOfau6c",
+    "Yoga for people who sit all day · Yoga With Adriene"
+  ],
+  [
+    "9SbbL2ghoXY",
+    "CUPSHE swimwear haul and fit review · Jamie Leigh Gagnon"
+  ],
+  [
+    "JCFfIih_dGQ",
+    "CUPSHE vacation swimwear haul and fit review · Beatrice Hannan"
+  ]
+]);
+
 function curatedCatalog() {
   const entries = new Map();
   for (const [id,title] of curatedVideos) {
