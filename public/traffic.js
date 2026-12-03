@@ -5,7 +5,7 @@
       const key = "ytboob-visitor-" + day;
       for (let i=localStorage.length-1;i>=0;i--) {
         const old=localStorage.key(i);
-        if (old && /^ytboob-visitor-\\d{4}-\\d{2}-\\d{2}$/.test(old) && old!==key) localStorage.removeItem(old);
+        if (old && /^ytboob-visitor-\d{4}-\d{2}-\d{2}$/.test(old) && old!==key) localStorage.removeItem(old);
       }
       const existing = localStorage.getItem(key);
       if (existing) return existing;
