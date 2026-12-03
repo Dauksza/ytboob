@@ -319,6 +319,10 @@ export default {async fetch(request,env){
    try { return await directory(request,env); }
    catch(error) {
      console.error("Directory route failed",error);
+     if (u.searchParams.get("format")==="json") {
+       const detail = error instanceof Error ? {name:error.name,message:error.message} : {name:"Error",message:String(error)};
+       return Response.json(detail,{status:503,headers:{"Cache-Control":"no-store","X-Robots-Tag":"noindex"}});
+     }
      return new Response(request.method==="HEAD" ? null : "<!doctype html><meta charset=\"utf-8\"><title>Directory temporarily unavailable</title><main><h1>Directory temporarily unavailable</h1><p>The directory hit a temporary error. Please reload shortly.</p><p><a href=\"/\">Return home</a></p></main>",{status:503,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}});
    }
  }
