@@ -213,7 +213,10 @@ function adFrame(request, url) {
 export default {async fetch(request,env){
  const u=new URL(request.url);
  if(u.pathname.startsWith('/ad-frame/')) return adFrame(request,u);
- if(u.hostname===adHost && !['GET','HEAD'].includes(request.method)) return new Response('Forbidden',{status:403});
+ if(u.hostname===adHost) {
+   if(!['GET','HEAD'].includes(request.method)) return new Response('Forbidden',{status:403});
+   return Response.redirect('https://ytboob.net' + u.pathname + u.search,302);
+ }
  if(u.pathname==="/directory") return directory(request,env);
  if(u.pathname!=="/api/stats") return env.ASSETS.fetch(request);
  if(!["GET","POST"].includes(request.method)) return new Response("Method not allowed",{status:405});
