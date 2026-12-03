@@ -1,0 +1,5 @@
+# Local credentials and YouTube API review data
+.env
+.env.*
+local-data/
+__pycache__/
