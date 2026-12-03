@@ -38,3 +38,6 @@ Keep published links rooted at the existing routes (`/`, `/fails`, `/animals`, `
 
 ### Acquisition attribution
 `GET /api/stats` includes `sourcesToday`, aggregate UTC pageview counts by broad referral source. The client sends only an allowlisted category, never the raw referrer URL. These are pageviews (including internal navigation), not verified human sessions; missing referrers appear as direct traffic. Tracking starts at deployment; historical sources cannot be reconstructed.
+
+### Growth and cost controls
+Fitness resources are separately crawlable at `/fitness`. Interaction telemetry requests opt into a 204 response to skip reading all totals; existing clients still receive statistics. `GET /api/stats` retains the existing response format. Measure ad revenue per 1,000 human sessions using provider-reported earnings and site analytics, not iframe requests. No ad placement changes in this revision.

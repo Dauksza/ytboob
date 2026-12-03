@@ -111,3 +111,15 @@ test('existing unique counts migrate once and persist across object restarts', a
     assert.equal(scans,1);
   }finally{db.close();}
 });
+
+test('minimal click telemetry returns 204 without changing legacy stats',async()=>{
+  const response=await worker.fetch(request('/api/stats',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({kind:'play',minimal:true})}),env(async(_url,init)=>{assert.equal(JSON.parse(init.body).minimal,true);return new Response(null,{status:204});}));
+  assert.equal(response.status,204);
+  assert.equal(await response.text(),'');
+});
+test('fitness resource page is linked and listed',()=>{
+  const read=p=>readFileSync(new URL('../public/'+p,import.meta.url),'utf8');
+  assert.ok(read('sitemap.xml').includes('https://ytboob.net/fitness'));
+  assert.ok(read('index.html').includes('href="/fitness"'));
+  assert.ok(read('fitness.html').includes('rel="canonical" href="https://ytboob.net/fitness"'));
+});
