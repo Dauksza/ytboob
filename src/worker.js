@@ -499,6 +499,146 @@ curatedVideos.push(...[
   ]
 ]);
 
+// Publicly indexed instructional videos; playback not independently verified.
+curatedVideos.push(...[
+  [
+    "reZZP3f01Oc",
+    "MOVE yoga journey introduction · Yoga With Adriene"
+  ],
+  [
+    "tLcHTdzykgk",
+    "MOVE yoga day 1: Here · Yoga With Adriene"
+  ],
+  [
+    "MKuZOwYukho",
+    "7-minute pre-run yoga · Yoga With Adriene"
+  ],
+  [
+    "vhLbp8ibmEE",
+    "7-minute post-run yoga · Yoga With Adriene"
+  ],
+  [
+    "0hTllAb4XGg",
+    "Runner's yoga · Yoga With Adriene"
+  ],
+  [
+    "Fgz7Ikf7ATk",
+    "Yoga for runners: warm-up sequence · Yoga With Adriene"
+  ],
+  [
+    "nzCMptGGZt8",
+    "Yoga for runners: cool-down sequence · Yoga With Adriene"
+  ],
+  [
+    "LTe3CO7Vtxs",
+    "Pyramid pose: yoga foundations · Yoga With Adriene"
+  ],
+  [
+    "AF9d2Icl4fA",
+    "Yoga stretch · Yoga With Adriene"
+  ],
+  [
+    "ea4MF7IqILA",
+    "Yoga for the feet · Yoga With Adriene"
+  ],
+  [
+    "0pbuvhbg7po",
+    "Grounding into gratitude yoga · Yoga With Adriene"
+  ],
+  [
+    "2137wAXvufE",
+    "Yoga for tired legs · Yoga With Adriene"
+  ],
+  [
+    "-Mirm7LKvKk",
+    "Yoga for hamstrings · Yoga With Adriene"
+  ],
+  [
+    "hJbRpHZr_d0",
+    "Yoga for anxiety and stress · Yoga With Adriene"
+  ],
+  [
+    "jsLAc-2y0bE",
+    "Gentle 25-minute morning yoga · Yoga With Adriene"
+  ],
+  [
+    "plL13JF5BHA",
+    "Yoga for runners: physical and mental stamina · Yoga With Adriene"
+  ],
+  [
+    "V_ZLiTLCdXs",
+    "15-minute quad release yoga · Yoga With Adriene"
+  ],
+  [
+    "BiWDsfZ3zbo",
+    "12-minute wind-down yoga · Yoga With Adriene"
+  ],
+  [
+    "xLS9uQQQyB0",
+    "6-minute relaxing yoga · Yoga With Adriene"
+  ],
+  [
+    "VpW33Celubg",
+    "10-minute restorative yoga · Yoga With Adriene"
+  ],
+  [
+    "qiKJRoX_2uo",
+    "7-minute yoga for stress relief · Yoga With Adriene"
+  ],
+  [
+    "Ba0fweKUwIc",
+    "Calming yoga · Yoga With Adriene"
+  ],
+  [
+    "RQyX48NtDrQ",
+    "Introduction to yin yoga · Yoga With Adriene"
+  ],
+  [
+    "_OQEIiZLY-0",
+    "Legs up the wall: yoga foundations · Yoga With Adriene"
+  ],
+  [
+    "8VwufJrUhic",
+    "Alternate nostril yoga breathing · Yoga With Adriene"
+  ],
+  [
+    "XOTGz-1vizY",
+    "Bedtime yoga sequence · Yoga With Adriene"
+  ],
+  [
+    "LI9upn4t9n8",
+    "7-minute bedtime yoga · Yoga With Adriene"
+  ],
+  [
+    "Enz98dDXQfY",
+    "Movement medicine: calming yoga · Yoga With Adriene"
+  ],
+  [
+    "zJOCGSwB8v4",
+    "25-minute wind-down yoga · Yoga With Adriene"
+  ],
+  [
+    "FXPGuNU-BYA",
+    "Vin yin: relax and flow yoga · Yoga With Adriene"
+  ],
+  [
+    "au4g9pWygJY",
+    "15-minute morning yoga stretch · Yoga With Bird"
+  ],
+  [
+    "GULWyxdhpmI",
+    "10-minute morning yoga stretch · Yoga With Bird"
+  ],
+  [
+    "lT_dNUpDvUE",
+    "20-minute full-body yoga to recharge · Yoga With Bird"
+  ],
+  [
+    "98rmMgBwJXE",
+    "20-minute everyday yoga flow · Move With Nicole"
+  ]
+]);
+
 function curatedCatalog() {
   const entries = new Map();
   for (const [id,title] of curatedVideos) {
