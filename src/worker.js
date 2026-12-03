@@ -97,7 +97,408 @@ const submittedVideoIds = [
 ];
 for (const id of submittedVideoIds) curatedVideos.push([id, "Community video · " + id]);
 
+// Source-linked instructional yoga and non-explicit swimwear reviews, December 2026.
+// Creator source lists: yogawithadriene.com/breath-a-30-day-yoga-journey/ and /home-30-days-of-yoga/.
+curatedVideos.push(...[
+  [
+    "ZSIp00SewO8",
+    "BREATH Yoga · Day 1: Invite · Yoga With Adriene"
+  ],
+  [
+    "GaL3YF1vY2k",
+    "BREATH Yoga · Day 2: Arrive · Yoga With Adriene"
+  ],
+  [
+    "hJjqx6YlcWs",
+    "BREATH Yoga · Day 3: Anchor · Yoga With Adriene"
+  ],
+  [
+    "-rjYMUNJsO0",
+    "BREATH Yoga · Day 4: Listen · Yoga With Adriene"
+  ],
+  [
+    "jWMtgM_8jAE",
+    "BREATH Yoga · Day 5: Replenish · Yoga With Adriene"
+  ],
+  [
+    "aAVOdXvdtk8",
+    "BREATH Yoga · Day 6: Burn · Yoga With Adriene"
+  ],
+  [
+    "uxWJRKyUNZo",
+    "BREATH Yoga · Day 7: Synchronize · Yoga With Adriene"
+  ],
+  [
+    "18oXIcsTpUY",
+    "BREATH Yoga · Day 8: Snuggle · Yoga With Adriene"
+  ],
+  [
+    "JAOUZR3Jw3E",
+    "BREATH Yoga · Day 9: Balance · Yoga With Adriene"
+  ],
+  [
+    "upiiNyibfF0",
+    "BREATH Yoga · Day 10: Connect · Yoga With Adriene"
+  ],
+  [
+    "hmUAQIxZwXw",
+    "BREATH Yoga · Day 11: Flow · Yoga With Adriene"
+  ],
+  [
+    "5sTZMSGurlg",
+    "BREATH Yoga · Day 12: Drop · Yoga With Adriene"
+  ],
+  [
+    "_O0z9EBEO6g",
+    "BREATH Yoga · Day 13: Feel · Yoga With Adriene"
+  ],
+  [
+    "PVJtNPVq26Q",
+    "BREATH Yoga · Day 14: Space · Yoga With Adriene"
+  ],
+  [
+    "uZ0J5Sj_0Yw",
+    "BREATH Yoga · Day 15: Enter · Yoga With Adriene"
+  ],
+  [
+    "mnw2-SUbcCI",
+    "BREATH Yoga · Day 16: Discipline · Yoga With Adriene"
+  ],
+  [
+    "sqbavY4lOyI",
+    "BREATH Yoga · Day 17: Explore · Yoga With Adriene"
+  ],
+  [
+    "RfJseP0-Tys",
+    "BREATH Yoga · Day 18: Center · Yoga With Adriene"
+  ],
+  [
+    "z0q2K-ot_R4",
+    "BREATH Yoga · Day 19: Strength · Yoga With Adriene"
+  ],
+  [
+    "_aCNiRAyOlI",
+    "BREATH Yoga · Day 20: Pause · Yoga With Adriene"
+  ],
+  [
+    "iTvFko3tOKY",
+    "BREATH Yoga · Day 21: Control · Yoga With Adriene"
+  ],
+  [
+    "T1VJBw0vL_Q",
+    "BREATH Yoga · Day 22: Renew · Yoga With Adriene"
+  ],
+  [
+    "mfjo2dCuU9s",
+    "BREATH Yoga · Day 23: Dedicate · Yoga With Adriene"
+  ],
+  [
+    "d1jKp2mZkSQ",
+    "BREATH Yoga · Day 24: Rejuvenate · Yoga With Adriene"
+  ],
+  [
+    "DRNdD9c7HMc",
+    "BREATH Yoga · Day 25: Love · Yoga With Adriene"
+  ],
+  [
+    "jc27Unjv_tM",
+    "BREATH Yoga · Day 26: Expand · Yoga With Adriene"
+  ],
+  [
+    "-j9o8sxTnbs",
+    "BREATH Yoga · Day 27: Heal · Yoga With Adriene"
+  ],
+  [
+    "ZvX-N5c0pVA",
+    "BREATH Yoga · Day 28: Trust · Yoga With Adriene"
+  ],
+  [
+    "_j0zxr9RZwM",
+    "BREATH Yoga · Day 29: Believe · Yoga With Adriene"
+  ],
+  [
+    "TVwyEtS_7OQ",
+    "BREATH Yoga · Day 30: Begin · Yoga With Adriene"
+  ],
+  [
+    "--jhKVdZOJM",
+    "HOME Yoga · Day 1: Recognize · Yoga With Adriene"
+  ],
+  [
+    "UcZ3O1e0ejA",
+    "HOME Yoga · Day 2: Intend · Yoga With Adriene"
+  ],
+  [
+    "ejDUxMbsjOo",
+    "HOME Yoga · Day 3: Awaken · Yoga With Adriene"
+  ],
+  [
+    "8PO95Jy8LUQ",
+    "HOME Yoga · Day 4: Activate · Yoga With Adriene"
+  ],
+  [
+    "NVeNMX8WDeQ",
+    "HOME Yoga · Day 5: Soften · Yoga With Adriene"
+  ],
+  [
+    "qIWOSQZAvTo",
+    "HOME Yoga · Day 6: Ignite · Yoga With Adriene"
+  ],
+  [
+    "iQKrWQB_Mi4",
+    "HOME Yoga · Day 7: Stretch · Yoga With Adriene"
+  ],
+  [
+    "b5fxInaetEQ",
+    "HOME Yoga · Day 8: Heal · Yoga With Adriene"
+  ],
+  [
+    "sT5OAAYPHkc",
+    "HOME Yoga · Day 9: Inquire · Yoga With Adriene"
+  ],
+  [
+    "VPMqn8OJii8",
+    "HOME Yoga · Day 10: Ground · Yoga With Adriene"
+  ],
+  [
+    "m0PAyp7QM1M",
+    "HOME Yoga · Day 11: Dig · Yoga With Adriene"
+  ],
+  [
+    "E_Xxqv_tBgU",
+    "HOME Yoga · Day 12: Nurture · Yoga With Adriene"
+  ],
+  [
+    "9DlVaq_-KjA",
+    "HOME Yoga · Day 13: Grow · Yoga With Adriene"
+  ],
+  [
+    "A2I-G651IQg",
+    "HOME Yoga · Day 14: Return · Yoga With Adriene"
+  ],
+  [
+    "aU0KYsCTbyM",
+    "HOME Yoga · Day 15: Reset · Yoga With Adriene"
+  ],
+  [
+    "8KrY1ePvguw",
+    "HOME Yoga · Day 16: Savor · Yoga With Adriene"
+  ],
+  [
+    "LGEMzfXfj-g",
+    "HOME Yoga · Day 17: Synchronize · Yoga With Adriene"
+  ],
+  [
+    "79gRqVTtTK0",
+    "HOME Yoga · Day 18: Believe · Yoga With Adriene"
+  ],
+  [
+    "cQQvsEUlhfM",
+    "HOME Yoga · Day 19: Balance · Yoga With Adriene"
+  ],
+  [
+    "Dh5oLHetZ1Y",
+    "HOME Yoga · Day 20: Still · Yoga With Adriene"
+  ],
+  [
+    "O8BlybmA9SU",
+    "HOME Yoga · Day 21: Boost · Yoga With Adriene"
+  ],
+  [
+    "mdsZzKK19Ko",
+    "HOME Yoga · Day 22: Stir · Yoga With Adriene"
+  ],
+  [
+    "-1jGG62K0Dk",
+    "HOME Yoga · Day 23: Focus · Yoga With Adriene"
+  ],
+  [
+    "jQPraKYoH54",
+    "HOME Yoga · Day 24: Uplift · Yoga With Adriene"
+  ],
+  [
+    "ZZ7ID_-8OkY",
+    "HOME Yoga · Day 25: Unwind · Yoga With Adriene"
+  ],
+  [
+    "O0gD1v8ob-s",
+    "HOME Yoga · Day 26: Keep · Yoga With Adriene"
+  ],
+  [
+    "tYfg3x9oFgo",
+    "HOME Yoga · Day 27: Integrate · Yoga With Adriene"
+  ],
+  [
+    "Lnvt4jj9Ajg",
+    "HOME Yoga · Day 28: Nourish · Yoga With Adriene"
+  ],
+  [
+    "xAc-c7-suRc",
+    "HOME Yoga · Day 29: Intuit · Yoga With Adriene"
+  ],
+  [
+    "4VSqbSCcvuU",
+    "HOME Yoga · Day 30: Journey · Yoga With Adriene"
+  ],
+  [
+    "1VM3a2ojlEM",
+    "30 min beginner yoga: gentle stretch and flow · Yoga with Kassandra"
+  ],
+  [
+    "oBu-pQG6sTY",
+    "30 Days of Yoga · Day 1: Ease Into It · Yoga With Adriene"
+  ],
+  [
+    "ii-Qj5-jsdg",
+    "TRUE Yoga · Day 1: Motive · Yoga With Adriene"
+  ],
+  [
+    "WsSClYV6pBA",
+    "DEDICATE Yoga · Day 2: Foundation · Yoga With Adriene"
+  ],
+  [
+    "gCUfKcuxa5c",
+    "Bikini swimwear try-on haul · Stephanie Cooks"
+  ],
+  [
+    "MJq_bSwE3ns",
+    "Swimwear and bathing suit haul and review 2026 · Helena Ryan"
+  ],
+  [
+    "ME15KeEfghE",
+    "Swimwear try-on haul"
+  ]
+]);
+
 // Keep the first built-in title when submitted IDs overlap curated entries.
+// Additional indexed public yoga classes and swimwear fit reviews.
+curatedVideos.push(...[
+  [
+    "yg0bm_KGYcA",
+    "20-minute yoga and Pilates fusion · Yoga with Kassandra"
+  ],
+  [
+    "jBIo5yCt__E",
+    "30-minute beginner yoga flow · Yoga with Kassandra"
+  ],
+  [
+    "-RjQrXNdvPI",
+    "10-minute morning flexibility yoga · Yoga with Kassandra"
+  ],
+  [
+    "Xtc57FydKSM",
+    "20-minute full-body vinyasa yoga · Yoga with Kassandra"
+  ],
+  [
+    "bcl0G_HqjFs",
+    "15-minute evening yoga for relaxation · Yoga with Kassandra"
+  ],
+  [
+    "ITRvSHLcwis",
+    "20-minute full-body morning yoga · Yoga with Kassandra"
+  ],
+  [
+    "gneXT7f3V5M",
+    "15-minute gentle neck and shoulder yoga · Yoga with Kassandra"
+  ],
+  [
+    "V5DjVzCCijI",
+    "15-minute full-body yoga stretch · Yoga with Kassandra"
+  ],
+  [
+    "44HtKnUI5dU",
+    "30-minute gentle yoga for tired legs · Yoga with Kassandra"
+  ],
+  [
+    "A83spinhZGs",
+    "20-minute all-levels vinyasa yoga · Yoga with Kassandra"
+  ],
+  [
+    "RIgB-LpWBKE",
+    "30-minute morning yoga flow · Yoga with Kassandra"
+  ],
+  [
+    "fUM0r-_zYKo",
+    "10-minute morning yoga energy boost · Yoga with Kassandra"
+  ],
+  [
+    "bgUUZVdPTdk",
+    "30-minute deep-stretch yoga · Yoga with Kassandra"
+  ],
+  [
+    "9n5EMxd1eco",
+    "20-minute morning yoga sun salutations · Yoga with Kassandra"
+  ],
+  [
+    "kq-UQWErr1o",
+    "10-minute morning yoga intention practice · Yoga with Kassandra"
+  ],
+  [
+    "4pR1rzpU1_s",
+    "30-minute gentle stress relief yoga · Yoga with Kassandra"
+  ],
+  [
+    "7IJmT1G69AM",
+    "15-minute neck and shoulder yoga release · Yoga with Kassandra"
+  ],
+  [
+    "2_Z8usjTflU",
+    "30-minute yoga Pilates fusion · Yoga with Kassandra"
+  ],
+  [
+    "lJUAPGeLrl0",
+    "15-minute peaceful morning yoga · Yoga with Kassandra"
+  ],
+  [
+    "S6PQeVpmSfY",
+    "30-minute gentle flexibility yoga · Yoga with Kassandra"
+  ],
+  [
+    "102qo93kWDg",
+    "10-minute hands-free morning yoga · Yoga with Kassandra"
+  ],
+  [
+    "aA9EI3NKUS4",
+    "Full-body flexibility yoga · Yoga With Adriene"
+  ],
+  [
+    "oqqcuzv0wJ4",
+    "Yoga for healthy feet · Yoga With Adriene"
+  ],
+  [
+    "eQeNhnAHXP4",
+    "Yoga for posture, chest and shoulders · Yoga With Adriene"
+  ],
+  [
+    "eHhPe_eiCiA",
+    "Grounding morning yoga · Yoga With Adriene"
+  ],
+  [
+    "g6DdOHaAmSQ",
+    "Gentle 10-minute morning yoga · Yoga With Adriene"
+  ],
+  [
+    "nrqH_qyBMLk",
+    "Gentle yoga for tight hips · Yoga With Adriene"
+  ],
+  [
+    "rPcBPTrPsgU",
+    "Yoga for overstimulation · Yoga With Adriene"
+  ],
+  [
+    "a-sZbOfau6c",
+    "Yoga for people who sit all day · Yoga With Adriene"
+  ],
+  [
+    "9SbbL2ghoXY",
+    "CUPSHE swimwear haul and fit review · Jamie Leigh Gagnon"
+  ],
+  [
+    "JCFfIih_dGQ",
+    "CUPSHE vacation swimwear haul and fit review · Beatrice Hannan"
+  ]
+]);
+
 function curatedCatalog() {
   const entries = new Map();
   for (const [id,title] of curatedVideos) {
