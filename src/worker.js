@@ -193,7 +193,7 @@ export class Counter extends DurableObject {
       if (event.kind === "browseLinks") {
         for (const [id,title] of curatedVideos) sql.exec("INSERT OR IGNORE INTO links(id,title) VALUES (?,?)", id, title);
         const categorized = `SELECT rowid AS added,id,title,CASE
-          WHEN lower(title) LIKE '%bikini%' OR lower(title) LIKE '%swimwear%' OR lower(title) LIKE '%swimsuit%' THEN 'Bikini haul'
+          WHEN lower(title) LIKE '%bikini%' OR lower(title) LIKE '%swimwear%' OR lower(title) LIKE '%swimsuit%' OR lower(title) LIKE '%swim %' THEN 'Bikini haul'
           WHEN lower(title) LIKE '%skirt%' THEN 'Skirt haul'
           WHEN lower(title) LIKE '%yoga%' THEN 'Yoga'
           WHEN lower(title) LIKE '%drawing%' OR lower(title) LIKE '%croquis%' THEN 'Figure drawing'
