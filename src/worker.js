@@ -1,6 +1,21 @@
 import { DurableObject } from "cloudflare:workers";
 
 const featuredVideo = {id:"ItR7drqsBzU", start:928};
+const curatedVideos = [
+  ["DN7HvEGSt10","The BIGGEST Bikini Haul Ever!"],
+  ["5KBxNXFpPr0","SUMMER SWIM Try On with Cupshe | Midsize Curvy Size 8–10"],
+  ["HvyiwOFhI80","BIKINI TRY ON HAUL 2025 | My Favorite Swimsuits for Summer"],
+  ["CmNhv1nC4aU","MINI SKIRT TRY ON HAUL | Lauren Alexis"],
+  ["TbKBa7hr-W0","LEATHER MINI SKIRT TRY ON HAUL | Lauren Alexis"],
+  ["rdernrQLHRc","PINK MINI SKIRTS TRY ON HAUL | Lauren Alexis"],
+  ["n3J2AfAXzfk","Mini Skirt Try On Haul | Cute Outfit Ideas & Styling"],
+  ["qHh4spRvAE0","YOGA OUTFITS TRY ON HAUL | Lauren Alexis"],
+  ["b1H3xO3x_Js","Full Body Flow | 20-Minute Yoga Practice"],
+  ["4TLHLNX65-4","Yoga Flow For Beginners | Intro To Flow"],
+  ["s7ryIG-GQr8","Anytime Unwind | Full Yoga Practice"],
+  ["PeWuJY7J2Gs","Flow Into Stillness | 30 Minute Yoga Practice"],
+  ["x18YTw4xaKk","Stress Buster | 10-Minute Yoga for Instant Stress Relief"]
+];
 
 function videoId(input) {
   let url;
@@ -145,6 +160,7 @@ export class Counter extends DurableObject {
         return Response.json({added});
       }
       if (event.kind === "browseLinks") {
+        for (const [id,title] of curatedVideos) sql.exec("INSERT OR IGNORE INTO links(id,title) VALUES (?,?)", id, title);
         const categorized = `SELECT rowid AS added,id,title,CASE
           WHEN lower(title) LIKE '%bikini%' OR lower(title) LIKE '%swimwear%' OR lower(title) LIKE '%swimsuit%' THEN 'Bikini haul'
           WHEN lower(title) LIKE '%skirt%' THEN 'Skirt haul'
