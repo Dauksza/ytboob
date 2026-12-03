@@ -308,6 +308,35 @@ function adFrame(request, url) {
   });
 }
 
+function directoryFallback(request,url) {
+  const q=(url.searchParams.get("q")||"").trim().slice(0,160).toLowerCase();
+  const categoryValue=url.searchParams.get("category")||"";
+  const category=categories.includes(categoryValue)?categoryValue:"";
+  const sort=url.searchParams.get("sort")||"mixed";
+  let videos=curatedVideos.map(([id,title])=>({id,title,category:classifyTitle(title,id)}));
+  if(q) videos=videos.filter(video=>video.title.toLowerCase().includes(q));
+  if(category) videos=videos.filter(video=>video.category===category);
+  if(sort==="title") videos.sort((a,b)=>a.title.localeCompare(b.title));
+  else if(sort==="recent") videos.reverse();
+  else videos.sort((a,b)=>stableMix(a.id)-stableMix(b.id));
+  const total=videos.length;
+  const pages=Math.max(1,Math.ceil(total/5));
+  const page=Math.max(1,Math.min(pages,parseInt(url.searchParams.get("page"),10)||1));
+  const rows=videos.slice((page-1)*5,page*5);
+  if(url.searchParams.get("format")==="json") {
+    return Response.json({page,pages,total,degraded:true,videos:rows.map(({id,title,category})=>({id,title,category,url:"https://www.youtube.com/watch?v="+id}))},{headers:{"X-Robots-Tag":"noindex","Cache-Control":"no-store"}});
+  }
+  const choices=categories.map(name=>'<option'+(category===name?' selected':'')+'>'+escapeHtml(name)+'</option>').join("");
+  const cards=rows.map(video=>'<li style="list-style:none;margin:1.5rem 0"><h2>'+escapeHtml(video.title)+'</h2><p>'+escapeHtml(video.category)+'</p><iframe title="'+escapeHtml(video.title)+'" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="width:100%;aspect-ratio:16/9;border:0" src="https://www.youtube-nocookie.com/embed/'+video.id+'"></iframe><p><a rel="ugc nofollow noopener" href="https://www.youtube.com/watch?v='+video.id+'">Watch on YouTube</a></p></li>').join("");
+  const params=new URLSearchParams();
+  if(q) params.set("q",q);
+  if(category) params.set("category",category);
+  if(sort!=="mixed") params.set("sort",sort);
+  const nav=n=>{const next=new URLSearchParams(params);if(n>1)next.set("page",String(n));else next.delete("page");return '<a href="/directory?'+escapeHtml(next.toString())+'">'+(n<page?'Previous':'Next')+'</a>';};
+  const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="rating" content="adult"><title>18+ YouTube Video Directory | YTBOOB.net</title><meta name="robots" content="noindex"><link rel="stylesheet" href="/style.css"></head><body><section id="age-notice" aria-labelledby="age-title"><h1 id="age-title">Before you enter YTBOOB</h1><p>The videos featured here were created by others and were already publicly available elsewhere. YTBOOB shares links and embeds from the original platforms.</p><p>You must be 18 or older to continue.</p><button id="age-accept" type="button">I am 18 or older and acknowledge this notice</button></section><script defer src="/age-notice.js"></script><header><a class="brand" href="/">YTBOOB.NET</a><nav><a href="/">Home</a> · <a href="/directory">Directory</a></nav></header><main style="max-width:980px;margin:2rem auto;padding:1rem"><h1>18+ YouTube video directory</h1><p role="status">Community listings are temporarily unavailable. These built-in picks are still browseable.</p><aside aria-label="Advertisement"><small>Advertisement</small><iframe title="Advertisement" loading="lazy" width="300" height="250" sandbox="allow-scripts allow-same-origin" style="display:block;max-width:100%;border:0;margin:auto" src="https://ytboob.chrisdauksza.workers.dev/ad-frame/rectangle"></iframe></aside><form method="get" action="/directory"><label>Search titles <input name="q" type="search" value="'+escapeHtml(q)+'"></label><label>Category <select name="category"><option value="">All categories</option>'+choices+'</select></label><label>Sort <select name="sort"><option value="mixed">Mixed</option><option value="recent"'+(sort==="recent"?' selected':'')+'>Newest added</option><option value="title"'+(sort==="title"?' selected':'')+'>Title A–Z</option></select></label><button>Search</button></form><p>'+total+' matching videos · Page '+page+' of '+pages+'</p><ul style="padding:0">'+cards+'</ul><nav aria-label="Result pages">'+(page>1?nav(page-1):"")+' '+(page<pages?nav(page+1):"")+'</nav></main><footer><p>Independent link directory. Original videos remain on YouTube.</p></footer></body></html>';
+  return new Response(request.method==="HEAD"?null:html,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}});
+}
+
 export default {async fetch(request,env){
  const u=new URL(request.url);
  if(u.pathname.startsWith('/ad-frame/')) return adFrame(request,u);
@@ -319,11 +348,7 @@ export default {async fetch(request,env){
    try { return await directory(request,env); }
    catch(error) {
      console.error("Directory route failed",error);
-     if (u.searchParams.get("format")==="json") {
-       const detail = error instanceof Error ? {name:error.name,message:error.message} : {name:"Error",message:String(error)};
-       return Response.json(detail,{status:503,headers:{"Cache-Control":"no-store","X-Robots-Tag":"noindex"}});
-     }
-     return new Response(request.method==="HEAD" ? null : "<!doctype html><meta charset=\"utf-8\"><title>Directory temporarily unavailable</title><main><h1>Directory temporarily unavailable</h1><p>The directory hit a temporary error. Please reload shortly.</p><p><a href=\"/\">Return home</a></p></main>",{status:503,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}});
+     return directoryFallback(request,u);
    }
  }
  if(u.pathname!=="/api/stats") return env.ASSETS.fetch(request);
