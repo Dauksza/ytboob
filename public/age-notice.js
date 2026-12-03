@@ -9,8 +9,29 @@
   if (!notice) return;
   const button = document.getElementById("age-accept");
   const key = "ytboob-age-notice-v1";
+  let adsLoaded = false;
+  function activateAds() {
+    if (adsLoaded) return;
+    adsLoaded = true;
+    const social = document.createElement("script");
+    social.dataset.cfasync = "false";
+    social.src = "https://bauval.org/14/afc1eb06f607a14937bb02f1e4d3e050";
+    document.body.append(social);
+
+    const nativeSlot = document.getElementById("container-ea3f2f90ab93f0d77ca0dfd056cff51c");
+    if (nativeSlot && !nativeSlot.dataset.adsterraLoaded) {
+      nativeSlot.dataset.adsterraLoaded = "true";
+      const native = document.createElement("script");
+      native.async = true;
+      native.fetchPriority = "high";
+      native.dataset.cfasync = "false";
+      native.src = "https://bauval.org/21/ea3f2f90ab93f0d77ca0dfd056cff51c";
+      nativeSlot.before(native);
+    }
+  }
   function enter(moveFocus) {
     notice.hidden = true;
+    activateAds();
     for (const frame of document.querySelectorAll("iframe[data-player-src]")) {
       frame.src = frame.dataset.playerSrc;
       frame.removeAttribute("data-player-src");
