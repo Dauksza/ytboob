@@ -200,7 +200,13 @@ async function directory(request, env) {
   };
   const navigation = `<nav aria-label="Result pages">${page > 1 ? navLink(page-1,"Previous") : ""} ${pages > 1 ? "Page " + page + " of " + pages : ""} ${page < pages ? navLink(page+1,"Next") : ""}</nav>`;
   const displayAd = "<aside aria-label=\"Advertisement\" style=\"text-align:center;margin:1rem auto\"><small>Advertisement</small><iframe title=\"Advertisement\" loading=\"lazy\" width=\"300\" height=\"250\" style=\"display:block;max-width:100%;border:0;margin:auto\" sandbox=\"allow-scripts allow-same-origin\" src=\"https://ytboob.chrisdauksza.workers.dev/ad-frame/rectangle\"></iframe></aside>";
-  const rail = side => `<aside class="directory-ad-rail" aria-label="${side} advertisements">${displayAd.repeat(3)}</aside>`;
+  const rail = side => {
+    const formats = side === "Left" ? ["shortRail","shortRail","shortRail"] : ["tallRail","tallRail","tallRail"];
+    return `<aside class="directory-ad-rail" aria-label="${side} advertisements"><template data-desktop-ads>${formats.map(format => {
+      const {width,height} = displayFormats[format];
+      return `<aside style="text-align:center"><small>Advertisement</small><iframe title="Advertisement" width="${width}" height="${height}" loading="lazy" sandbox="allow-scripts allow-same-origin" style="display:block;margin:auto;border:0" src="https://${adHost}/ad-frame/${format}"></iframe></aside>`;
+    }).join("")}</template></aside>`;
+  };
   const cards = rows.map(row => {
     const title = escapeHtml(row.title);
     const start = row.id === featuredVideo.id ? featuredVideo.start : 0;
@@ -280,6 +286,9 @@ export class Counter extends DurableObject {
 }
 const adHost = "ytboob.chrisdauksza.workers.dev";
 const displayFormats = {
+  shortRail: {key:"54b74823014a4ba89b35c3fbc877bf2d",width:160,height:300},
+  tallRail: {key:"b02307bce032507031dbba1794ae5d81",width:160,height:600},
+  banner: {key:"d455e46fdeb891e1ecd5e84bd7333be9",width:468,height:60},
   rectangle: {key:"2edf791c447843715ad466ddabc5b513",width:300,height:250},
   leaderboard: {key:"8d612d7913a8b207ee2588b58e2a9236",width:728,height:90},
   mobile: {key:"3c4dcd0feb10e3717b20dd051fc44614",width:320,height:50}
