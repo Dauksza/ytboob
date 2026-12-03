@@ -1,0 +1,74 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {DatabaseSync} from 'node:sqlite';
+
+const source = readFileSync(new URL('../src/worker.js', import.meta.url), 'utf8')
+  .replace('import { DurableObject } from "cloudflare:workers";', 'class DurableObject { constructor(ctx, env) { this.ctx = ctx; this.env = env; } }');
+const {default: worker, Counter} = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
+const origin = 'https://ytboob.net';
+const request = (path, init) => new Request(origin + path, init);
+const env = fetch => ({COUNTER:{idFromName:n=>n,get:()=>({fetch})},ASSETS:{fetch:()=>new Response('asset')}});
+const outage = env(async()=>{throw Error('simulated storage outage')});
+const stats = {total:4,today:2,uniqueToday:1};
+const healthy = env(async()=>Response.json(stats));
+
+test('stats storage outage is explicit, uncached 503', async()=>{
+  const r=await worker.fetch(request('/api/stats'),outage);
+  assert.equal(r.status,503);
+  assert.equal(r.headers.get('cache-control'),'no-store');
+  assert.equal((await r.json()).error,'Statistics temporarily unavailable');
+});
+test('stats GET and HEAD', async()=>{
+  const r=await worker.fetch(request('/api/stats'),healthy);
+  assert.deepEqual(await r.json(),stats);
+  const head=await worker.fetch(request('/api/stats',{method:'HEAD'}),healthy);
+  assert.equal(head.status,200);
+  assert.equal(await head.text(),'');
+});
+test('invalid counter response fails closed', async()=>{
+  assert.equal((await worker.fetch(request('/api/stats'),env(async()=>Response.json({total:0})))).status,503);
+});
+test('malformed, oversized and wrong-origin stats submissions', async()=>{
+  const post=(body,site=origin)=>request('/api/stats',{method:'POST',headers:{Origin:site,'Content-Type':'application/json'},body});
+  assert.equal((await worker.fetch(post('{'),healthy)).status,400);
+  assert.equal((await worker.fetch(post('x'.repeat(513)),healthy)).status,413);
+  assert.equal((await worker.fetch(post('{"kind":"view"}','https://example.com'),healthy)).status,403);
+  assert.equal((await worker.fetch(post('{"kind":"view"}'),healthy)).status,200);
+});
+test('directory storage outage preserves nonempty fallback, including missing binding', async()=>{
+  for(const e of [outage,{}]){
+    const r=await worker.fetch(request('/directory?format=json'),e);
+    assert.equal(r.status,200);
+    const data=await r.json();
+    assert.equal(data.degraded,true);
+    assert.ok(data.total>0);
+    assert.ok(data.videos.length>0);
+    for(const v of data.videos) assert.match(v.id,/^[\w-]{11}$/);
+    const head=await worker.fetch(request('/directory?format=json',{method:'HEAD'}),e);
+    assert.equal(await head.text(),'');
+  }
+});
+test('failed submission cannot masquerade as a successful directory GET', async()=>{
+  const r=await worker.fetch(request('/directory',{method:'POST',headers:{Origin:origin,'Content-Type':'application/x-www-form-urlencoded'},body:'video=invalid'}),{});
+  assert.equal(r.status,503);
+  assert.equal((await worker.fetch(request('/directory',{method:'PUT'}),{})).status,405);
+});
+test('stats Durable Object counts views and unique browsers', async()=>{
+  const db=new DatabaseSync(':memory:');
+  const sql={exec(query,...args){const stmt=db.prepare(query);const rows=stmt.columns().length?stmt.all(...args):(stmt.run(...args),[]);return {toArray:()=>rows,one:()=>rows[0]};}};
+  const storage={sql,transactionSync(fn){db.exec('BEGIN');try{const r=fn();db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e;}}};
+  const counter=new Counter({storage},{});
+  const send=async event=>(await counter.fetch(new Request('https://counter.internal/',{method:'POST',body:JSON.stringify(event)}))).json();
+  try{
+    await send({kind:'view',id:'same'});
+    await send({kind:'view',id:'same'});
+    await send({kind:'view',id:'different'});
+    await send({kind:'play'});
+    const r=await send({kind:'read'});
+    assert.equal(r.total,3);
+    assert.equal(r.today,3);
+    assert.equal(r.uniqueToday,2);
+    assert.equal(r.embeddedPlayClicks,1);
+  }finally{db.close();}
+});
