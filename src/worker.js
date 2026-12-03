@@ -157,10 +157,10 @@ export class Counter extends DurableObject {
         const from = " FROM (" + categorized + ") WHERE instr(lower(title),lower(?)) > 0 AND (? = '' OR category = ?)";
         const args = [event.q,event.category,event.category];
         const total = sql.exec("SELECT COUNT(*) AS n" + from,...args).one().n;
-        const pages = Math.max(1,Math.ceil(total/24));
+        const pages = Math.max(1,Math.ceil(total/5));
         const page = Math.min(event.page,pages);
         const order = event.sort === "title" ? "title COLLATE NOCASE,id" : event.sort === "recent" ? "added DESC" : (!event.q && !event.category ? "CASE WHEN id = '" + featuredVideo.id + "' THEN 0 ELSE 1 END, " : "") + "(added * 2654435761) % 4294967291, id";
-        const rows = sql.exec("SELECT id,title,category" + from + " ORDER BY " + order + " LIMIT 24 OFFSET ?",...args,(page-1)*24).toArray();
+        const rows = sql.exec("SELECT id,title,category" + from + " ORDER BY " + order + " LIMIT 5 OFFSET ?",...args,(page-1)*24).toArray();
         const leaders = sql.exec("SELECT handle, COUNT(*) AS additions FROM contest_entries GROUP BY handle ORDER BY additions DESC, handle LIMIT 25").toArray();
         return Response.json({rows,total,page,pages,leaders});
       }
