@@ -222,7 +222,7 @@ async function directory(request, env) {
   });
   const firstVideo = cards[0] ? '<ul style="padding:0;margin:0">' + cards[0] + '</ul>' : '';
   const items = cards.slice(1).join('<li style="list-style:none">' + displayAd + '</li>');
-  const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + pageTitle + '</title><meta name="rating" content="adult"><meta name="description" content="' + description + '"><link rel="canonical" href="https://ytboob.net' + browsePath + '"><meta property="og:site_name" content="YTBOOB.net"><meta property="og:type" content="website"><meta property="og:title" content="' + pageTitle + '"><meta property="og:description" content="' + description + '"><meta property="og:url" content="https://ytboob.net' + browsePath + '"><meta property="og:image" content="https://ytboob.net/og-image.png"><meta name="twitter:card" content="summary_large_image"><link rel="alternate" type="application/json" title="Directory catalog" href="/directory?format=json"><link rel="stylesheet" href="/style.css"></head><body><style>#age-notice:not([hidden])~*{display:none!important}#age-notice{max-width:38rem;margin:12vh auto;padding:2rem}#age-notice[hidden]{display:none}</style><section id="age-notice" aria-labelledby="age-title"><h1 id="age-title">Before you enter YTBOOB</h1><p>The videos featured here were created by others and were already publicly available elsewhere. YTBOOB shares links and embeds from the original platforms.</p><p>You must be 18 or older to continue.</p><button id="age-accept" type="button">I am 18 or older and acknowledge this notice</button> <a href="about:blank">Leave site</a><noscript><p>Enable JavaScript to acknowledge this notice and continue.</p></noscript></section><script defer src="/age-notice.js"></script><section class="directory-first-video" style="max-width:980px;margin:auto;padding:1rem"><nav aria-label="Directory shortcuts"><a href="/">YTBOOB home</a> · <a href="#browse-videos">Search and categories</a> · <a href="#submit-video">Submit a link</a></nav><h1 style="font-size:clamp(1.5rem,4vw,2rem);margin:.65rem 0">' + escapeHtml(collection) + '</h1>' + firstVideo + '</section><div class="directory-layout">' + rail("Left") + '<main><section><form id="submit-video" method="post" action="/directory"><label for="video">YouTube video URL</label> <input required id="video" name="video" type="url" maxlength="2048" placeholder="https://www.youtube.com/watch?v=…"> <label>Public contest handle (optional) <input name="handle" minlength="3" maxlength="24" title="Use 3–24 letters, numbers, underscores or hyphens" placeholder="your-handle"></label> <button type="submit">Share link</button></form>' + (feedback ? '<p role="status">' + feedback + '</p>' : '') + '<section aria-labelledby="contest-heading"><h2 id="contest-heading">Link contest leaderboard</h2><p>Use the same public handle when you submit. Each new YouTube video counts once.</p>' + standings + '</section><div class="directory-center-ad" aria-label="Advertisement"><small>Advertisement</small><iframe title="Native advertisement" loading="lazy" width="600" height="250" style="display:block;max-width:100%;border:0;margin:auto" sandbox="allow-scripts allow-same-origin" src="https://ytboob.chrisdauksza.workers.dev/ad-frame/native"></iframe></div><h2 id="browse-videos">Browse videos</h2><nav aria-label="Video categories"><a href="/directory?category=Bikini%20haul">Bikini haul</a> · <a href="/directory?category=Skirt%20haul">Skirt haul</a> · <a href="/directory?category=Yoga">Yoga</a> · <a href="/directory?category=Figure%20drawing">Figure drawing</a> · <a href="/directory?category=Body%20painting">Body painting</a> · <a href="/directory?category=Photography">Photography</a> · <a href="/directory?category=Music">Music</a> · <a href="/directory?category=Film">Film</a> · <a href="/directory?category=Documentary">Documentary</a> · <a href="/directory?category=Fashion">Fashion</a> · <a href="/directory?category=Dance">Dance</a></nav><p><a href="/directory?format=json">Directory catalog (JSON)</a></p>' + browseForm(options) + recoveryNotice + '<p>' + total + ' matching videos</p>' + (items ? '<ul>' + items + '</ul>' : firstVideo ? '' : '<p>No matching videos.</p>') + navigation + '</section><footer><p id="traffic">Loading traffic totals…</p></footer></main>' + rail("Right") + '</div><script defer src="/traffic.js"></script><script defer src="/directory-ads.js"></script></body></html>';
+  const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + pageTitle + '</title><meta name="rating" content="adult"><meta name="description" content="' + description + '"><link rel="canonical" href="https://ytboob.net' + browsePath + '"><meta property="og:site_name" content="YTBOOB.net"><meta property="og:type" content="website"><meta property="og:title" content="' + pageTitle + '"><meta property="og:description" content="' + description + '"><meta property="og:url" content="https://ytboob.net' + browsePath + '"><meta property="og:image" content="https://ytboob.net/og-image.png"><meta name="twitter:card" content="summary_large_image"><link rel="alternate" type="application/json" title="Directory catalog" href="/directory?format=json"><link rel="stylesheet" href="/style.css"></head><body><style>#age-notice:not([hidden])~*{display:none!important}#age-notice{max-width:38rem;margin:12vh auto;padding:2rem}#age-notice[hidden]{display:none}</style><section id="age-notice" aria-labelledby="age-title"><h1 id="age-title">Before you enter YTBOOB</h1><p>The videos featured here were created by others and were already publicly available elsewhere. YTBOOB shares links and embeds from the original platforms.</p><p>You must be 18 or older to continue.</p><button id="age-accept" type="button">I am 18 or older and acknowledge this notice</button> <a href="about:blank">Leave site</a><noscript><p>Enable JavaScript to acknowledge this notice and continue.</p></noscript></section><script defer src="/age-notice.js"></script><section class="directory-first-video" style="max-width:980px;margin:auto;padding:1rem"><nav aria-label="Directory shortcuts"><a href="/">YTBOOB home</a> · <a href="#browse-videos">Search and categories</a> · <a href="#submit-video">Submit a link</a></nav><h1 style="font-size:clamp(1.5rem,4vw,2rem);margin:.65rem 0">' + escapeHtml(collection) + '</h1>' + '<p>' + total + ' matching videos</p>' + navigation + firstVideo + '</section><div class="directory-layout">' + rail("Left") + '<main><section><form id="submit-video" method="post" action="/directory"><label for="video">YouTube video URL</label> <input required id="video" name="video" type="url" maxlength="2048" placeholder="https://www.youtube.com/watch?v=…"> <label>Public contest handle (optional) <input name="handle" minlength="3" maxlength="24" title="Use 3–24 letters, numbers, underscores or hyphens" placeholder="your-handle"></label> <button type="submit">Share link</button></form>' + (feedback ? '<p role="status">' + feedback + '</p>' : '') + '<section aria-labelledby="contest-heading"><h2 id="contest-heading">Link contest leaderboard</h2><p>Use the same public handle when you submit. Each new YouTube video counts once.</p>' + standings + '</section><div class="directory-center-ad" aria-label="Advertisement"><small>Advertisement</small><iframe title="Native advertisement" loading="lazy" width="600" height="250" style="display:block;max-width:100%;border:0;margin:auto" sandbox="allow-scripts allow-same-origin" src="https://ytboob.chrisdauksza.workers.dev/ad-frame/native"></iframe></div><h2 id="browse-videos">Browse videos</h2><nav aria-label="Video categories"><a href="/directory?category=Bikini%20haul">Bikini haul</a> · <a href="/directory?category=Skirt%20haul">Skirt haul</a> · <a href="/directory?category=Yoga">Yoga</a> · <a href="/directory?category=Figure%20drawing">Figure drawing</a> · <a href="/directory?category=Body%20painting">Body painting</a> · <a href="/directory?category=Photography">Photography</a> · <a href="/directory?category=Music">Music</a> · <a href="/directory?category=Film">Film</a> · <a href="/directory?category=Documentary">Documentary</a> · <a href="/directory?category=Fashion">Fashion</a> · <a href="/directory?category=Dance">Dance</a></nav><p><a href="/directory?format=json">Directory catalog (JSON)</a></p>' + browseForm(options) + recoveryNotice + '<p>' + total + ' matching videos</p>' + (items ? '<ul>' + items + '</ul>' : firstVideo ? '' : '<p>No matching videos.</p>') + navigation + '</section><footer><p id="traffic">Loading traffic totals…</p></footer></main>' + rail("Right") + '</div><script defer src="/traffic.js"></script><script defer src="/directory-ads.js"></script></body></html>';
   return new Response(request.method === "HEAD" ? null : html,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}});
 }
 
@@ -231,9 +231,13 @@ export class Counter extends DurableObject {
     const event = await request.json();
     const sql = this.ctx.storage.sql;
     if (event.kind === "addLink" || event.kind === "listLinks" || event.kind === "browseLinks") {
+      if (!this.linkTablesReady) {
       sql.exec("CREATE TABLE IF NOT EXISTS links (id TEXT NOT NULL UNIQUE, title TEXT NOT NULL)");
       sql.exec("CREATE TABLE IF NOT EXISTS contest_entries (video_id TEXT PRIMARY KEY, handle TEXT NOT NULL)");
+      this.linkTablesReady = true;
+      }
       if (event.kind === "addLink") {
+        if (curatedVideos.some(([id]) => id === event.id)) return Response.json({added:false});
         const added = this.ctx.storage.transactionSync(() => {
           const inserted = sql.exec("INSERT OR IGNORE INTO links(id,title) VALUES (?,?) RETURNING id", event.id, event.title).toArray().length > 0;
           if (inserted && event.handle) {
@@ -241,31 +245,37 @@ export class Counter extends DurableObject {
           }
           return inserted;
         });
+        if (added) { this.catalog = undefined; this.leaders = undefined; }
         return Response.json({added});
       }
       if (event.kind === "browseLinks") {
-        for (const [id,title] of curatedVideos) sql.exec("INSERT OR IGNORE INTO links(id,title) VALUES (?,?)", id, title);
-        const categorized = `SELECT rowid AS added,id,title,CASE
-          WHEN lower(title) LIKE '%bikini%' OR lower(title) LIKE '%swimwear%' OR lower(title) LIKE '%swimsuit%' OR lower(title) LIKE '%swim %' THEN 'Bikini haul'
-          WHEN lower(title) LIKE '%skirt%' THEN 'Skirt haul'
-          WHEN lower(title) LIKE '%yoga%' THEN 'Yoga'
-          WHEN lower(title) LIKE '%drawing%' OR lower(title) LIKE '%croquis%' THEN 'Figure drawing'
-          WHEN lower(title) LIKE '%bodypaint%' OR lower(title) LIKE '%body paint%' THEN 'Body painting'
-          WHEN lower(title) LIKE '%documentary%' THEN 'Documentary'
-          WHEN lower(title) LIKE '%photoshoot%' OR lower(title) LIKE '%photography%' OR lower(title) LIKE '%photo shoot%' THEN 'Photography'
-          WHEN lower(title) LIKE '%music video%' OR id IN ('6iaxDxHUWP8','16N8Zhhhins','_SmSQHhf20k','_EVKy35L7MM') THEN 'Music'
-          WHEN lower(title) LIKE '%film%' THEN 'Film'
-          WHEN lower(title) LIKE '%runway%' OR lower(title) LIKE '%fashion%' OR lower(title) LIKE '%try on haul%' OR lower(title) LIKE '%try-on haul%' THEN 'Fashion'
-          WHEN lower(title) LIKE '%dance%' OR lower(title) LIKE '%dancing%' THEN 'Dance' ELSE 'Other' END AS category FROM links`;
-        const from = " FROM (" + categorized + ") WHERE instr(lower(title),lower(?)) > 0 AND (? = '' OR category = ?)";
-        const args = [event.q,event.category,event.category];
-        const total = sql.exec("SELECT COUNT(*) AS n" + from,...args).one().n;
+        if (!this.catalog) {
+          const saved = sql.exec("SELECT id,title FROM links ORDER BY rowid").toArray();
+          const combined = new Map(saved.map(row => [row.id,row.title]));
+          for (const [id,title] of curatedVideos) {
+            if (!combined.has(id)) combined.set(id,title);
+          }
+          this.catalog = Array.from(combined, ([id,title]) => ({id,title,category:classifyTitle(title,id)}));
+        }
+        const query = event.q.toLowerCase();
+        const matches = this.catalog.filter(row =>
+          (!event.category || row.category === event.category) && row.title.toLowerCase().includes(query)
+        );
+        if (event.sort === "recent") matches.reverse();
+        else if (event.sort === "title") matches.sort((a,b) => a.title.localeCompare(b.title) || a.id.localeCompare(b.id));
+        else matches.sort((a,b) => {
+          if (!query && !event.category) {
+            const featured = Number(b.id === featuredVideo.id) - Number(a.id === featuredVideo.id);
+            if (featured) return featured;
+          }
+          return stableMix(a.id) - stableMix(b.id) || a.id.localeCompare(b.id);
+        });
+        const total = matches.length;
         const pages = Math.max(1,Math.ceil(total/5));
         const page = Math.min(event.page,pages);
-        const order = event.sort === "title" ? "title COLLATE NOCASE,id" : event.sort === "recent" ? "added DESC" : (!event.q && !event.category ? "CASE WHEN id = '" + featuredVideo.id + "' THEN 0 ELSE 1 END, " : "") + "(added * 2654435761) % 4294967291, id";
-        const rows = sql.exec("SELECT id,title,category" + from + " ORDER BY " + order + " LIMIT 5 OFFSET ?",...args,(page-1)*5).toArray();
-        const leaders = sql.exec("SELECT handle, COUNT(*) AS additions FROM contest_entries GROUP BY handle ORDER BY additions DESC, handle LIMIT 25").toArray();
-        return Response.json({rows,total,page,pages,leaders});
+        const rows = matches.slice((page-1)*5,page*5);
+        this.leaders ??= sql.exec("SELECT handle, COUNT(*) AS additions FROM contest_entries GROUP BY handle ORDER BY additions DESC, handle LIMIT 25").toArray();
+        return Response.json({rows,total,page,pages,leaders:this.leaders});
       }
       return Response.json(sql.exec("SELECT id,title FROM links ORDER BY rowid DESC LIMIT 100").toArray());
     }
