@@ -638,14 +638,6 @@ curatedVideos.push(...[
     "20-minute everyday yoga flow · Move With Nicole"
   ],
   [
-    "_DxmUqfSQgM",
-    "Morning yoga full-body stretch (10 minutes) · Yoga With Bird"
-  ],
-  [
-    "KyzTFjxfyjM",
-    "10-minute morning yoga full-body stretch · Yoga With Bird"
-  ],
-  [
     "wtVyZmHnlxM",
     "30-minute Pilates workout for beginner to moderate levels · Move With Nicole"
   ]
