@@ -97,6 +97,14 @@ const submittedVideoIds = [
 ];
 for (const id of submittedVideoIds) curatedVideos.push([id, "Community video · " + id]);
 
+// Keep the first built-in title when submitted IDs overlap curated entries.
+function curatedCatalog() {
+  const entries = new Map();
+  for (const [id,title] of curatedVideos) {
+    if (/^[\w-]{11}$/.test(id) && !entries.has(id)) entries.set(id,title);
+  }
+  return entries;
+}
 function videoId(input) {
   let url;
   try { url = new URL(input); } catch { return null; }
@@ -111,6 +119,33 @@ function videoId(input) {
   return /^[\w-]{11}$/.test(id || "") ? id : null;
 }
 
+// Read bounded request bodies even when Content-Length is absent.
+async function boundedText(request, maxBytes) {
+  if (Number(request.headers.get("Content-Length")) > maxBytes) return null;
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let bytes = 0, text = "";
+  try {
+    while (true) {
+      const {done, value} = await reader.read();
+      if (done) return text + decoder.decode();
+      bytes += value.byteLength;
+      if (bytes > maxBytes) {
+        await reader.cancel().catch(() => {});
+        return null;
+      }
+      text += decoder.decode(value, {stream:true});
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
+function unavailable(message) {
+  return Response.json({error:message}, {
+    status:503, headers:{"Cache-Control":"no-store","Retry-After":"30"}
+  });
+}
 function escapeHtml(value) {
   return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 }
@@ -158,14 +193,14 @@ function browseForm(options) {
 }
 
 async function directory(request, env) {
-  const listing = env.COUNTER.get(env.COUNTER.idFromName("community-links"));
   const url = new URL(request.url);
+  if (!["GET","HEAD","POST"].includes(request.method)) return new Response("Method not allowed",{status:405,headers:{"Allow":"GET, HEAD, POST"}});
+  const listing = env.COUNTER.get(env.COUNTER.idFromName("community-links"));
   if (request.method === "POST") {
     if (request.headers.get("Origin") !== url.origin) return new Response("Forbidden", {status:403});
     if (!request.headers.get("Content-Type")?.startsWith("application/x-www-form-urlencoded")) return new Response("Use the submission form.", {status:415});
-    if (Number(request.headers.get("Content-Length")) > 4096) return new Response("Link too long.", {status:413});
-    const body = await request.text();
-    if (body.length > 4096) return new Response("Link too long.", {status:413});
+    const body = await boundedText(request, 4096);
+    if (body === null) return new Response("Link too long.", {status:413});
     const fields = new URLSearchParams(body);
     const id = videoId(fields.get("video"));
     const handle = (fields.get("handle") || "").trim().toLowerCase();
@@ -202,7 +237,7 @@ async function directory(request, env) {
   } catch (error) {
     console.error("Directory listing failed; serving curated fallback",error);
     fallbackUsed = true;
-    let available = curatedVideos.map(([id,title],index)=>({id,title,category:classifyTitle(title,id),added:index}));
+    let available = Array.from(curatedCatalog(), ([id,title],index)=>({id,title,category:classifyTitle(title,id),added:index}));
     if (options.q) available = available.filter(row=>row.title.toLowerCase().includes(options.q.toLowerCase()));
     if (options.category) available = available.filter(row=>row.category===options.category);
     if (options.sort === "title") available.sort((a,b)=>a.title.localeCompare(b.title));
@@ -236,7 +271,7 @@ async function directory(request, env) {
       id, title, category, url: "https://www.youtube.com/watch?v=" + id
     }));
     return new Response(request.method === "HEAD" ? null : JSON.stringify({page,pages,total,videos,...(fallbackUsed ? {degraded:true} : {})}), {
-      headers: {"Content-Type":"application/json; charset=utf-8","X-Robots-Tag":"noindex"}
+      headers: {"Content-Type":"application/json; charset=utf-8","X-Robots-Tag":"noindex","Cache-Control":"no-store"}
     });
   }
   const navLink = (n,label) => {
@@ -300,9 +335,11 @@ export class Counter extends DurableObject {
       if (event.kind === "browseLinks") {
         if (!this.catalog) {
           const saved = sql.exec("SELECT id,title FROM links ORDER BY rowid").toArray();
-          const combined = new Map(saved.map(row => [row.id,row.title]));
-          for (const [id,title] of curatedVideos) {
-            if (!combined.has(id)) combined.set(id,title);
+          const combined = curatedCatalog();
+          for (const {id,title} of saved) {
+            // Stored entries are newer and their verified titles take precedence.
+            combined.delete(id);
+            combined.set(id,title);
           }
           this.catalog = Array.from(combined, ([id,title]) => ({id,title,category:classifyTitle(title,id)}));
         }
@@ -334,12 +371,15 @@ export class Counter extends DurableObject {
     const inc = key => sql.exec("INSERT INTO totals VALUES (?,1) ON CONFLICT(key) DO UPDATE SET n=n+1",key);
     const read = key => sql.exec("SELECT n FROM totals WHERE key=?",key).toArray()[0]?.n || 0;
     if(event.kind==="view"){
-      inc("views");inc("views:"+day);
-      if(event.id){
-        sql.exec("INSERT OR IGNORE INTO seen VALUES (?,?)",day,event.id);
-        sql.exec("DELETE FROM seen WHERE day < ?",day);
-      }
+      this.ctx.storage.transactionSync(() => {
+        inc("views");inc("views:"+day);
+        if(event.id) sql.exec("INSERT OR IGNORE INTO seen VALUES (?,?)",day,event.id);
+      });
     } else if(event.kind==="play"||event.kind==="video"||event.kind==="store"||event.kind==="sponsor") inc(event.kind);
+    if (this.lastPrunedDay !== day) {
+      sql.exec("DELETE FROM seen WHERE day < ?",day);
+      this.lastPrunedDay = day;
+    }
     return Response.json({total:read("views"),today:read("views:"+day),uniqueToday:sql.exec("SELECT COUNT(*) AS n FROM seen WHERE day=?",day).one().n,videoClicks:read("video"),embeddedPlayClicks:read("play"),storeClicks:read("store"),sponsorClicks:read("sponsor")});
   }
 }
@@ -386,12 +426,15 @@ function directoryFallback(request,url) {
     const pageNumber = Math.max(1,parseInt(params.get("page"),10) || 1);
 
     const videos = [];
+    const seen = new Set();
     for (let i=0; i<curatedVideos.length; i++) {
       const entry = curatedVideos[i];
       if (!Array.isArray(entry) || entry.length < 2) continue;
       const id = entry[0], title = entry[1];
       if (typeof id !== "string" || typeof title !== "string") continue;
-      if (!/^[\\w-]{11}$/.test(id)) continue;
+      if (!/^[\w-]{11}$/.test(id)) continue;
+      if (seen.has(id)) continue;
+      seen.add(id);
       const videoCategory = classifyTitle(title,id);
       if (q && !title.toLowerCase().includes(q)) continue;
       if (category && videoCategory !== category) continue;
@@ -406,7 +449,7 @@ function directoryFallback(request,url) {
     const page = Math.max(1,Math.min(pages,pageNumber));
     const rows = videos.slice((page-1)*5,page*5);
     if (params.get("format") === "json") {
-      return Response.json({page,pages,total,degraded:true,videos:rows.map(v=>({id:v.id,title:v.title,category:v.category,url:"https://www.youtube.com/watch?v="+v.id}))},{headers:{"X-Robots-Tag":"noindex","Cache-Control":"no-store"}});
+      return new Response(request.method === "HEAD" ? null : JSON.stringify({page,pages,total,degraded:true,videos:rows.map(v=>({id:v.id,title:v.title,category:v.category,url:"https://www.youtube.com/watch?v="+v.id}))}),{headers:{"Content-Type":"application/json; charset=utf-8","X-Robots-Tag":"noindex","Cache-Control":"no-store"}});
     }
 
     const choices = categories.map(name=>'<option value="'+escapeHtml(name)+'"'+(category===name?' selected':'')+'>'+escapeHtml(name)+'</option>').join("");
@@ -439,17 +482,32 @@ export default {async fetch(request,env){
    try { return await directory(request,env); }
    catch(error) {
      console.error("Directory route failed",error);
+     if (!["GET","HEAD"].includes(request.method)) return unavailable("The directory could not complete this request. Please try again.");
      return directoryFallback(request,u);
    }
  }
- if(u.pathname!=="/api/stats") return env.ASSETS.fetch(request);
- if(!["GET","POST"].includes(request.method)) return new Response("Method not allowed",{status:405});
+ if(u.pathname!=="/api/stats") {
+   try { return await env.ASSETS.fetch(request); }
+   catch(error) { console.error("Asset request failed",error); return unavailable("Static assets temporarily unavailable"); }
+ }
+ if(!["GET","HEAD","POST"].includes(request.method)) return new Response("Method not allowed",{status:405,headers:{"Allow":"GET, HEAD, POST"}});
  let event={kind:"read"};
  if(request.method==="POST"){
    if(request.headers.get("Origin")!==u.origin) return new Response("Forbidden",{status:403});
    if(!request.headers.get("Content-Type")?.startsWith("application/json")) return new Response("Unsupported",{status:415});
-   try{const body=await request.text();if(body.length>512)return new Response("Too large",{status:413});const data=JSON.parse(body);if(!["view","play","video","store","sponsor"].includes(data.kind))throw Error();event={kind:data.kind,id:typeof data.id==="string"&&/^[a-f0-9-]{36}$/.test(data.id)?data.id:null};}catch{return new Response("Invalid event",{status:400});}
+   try{const body=await boundedText(request,512);if(body===null)return new Response("Too large",{status:413});const data=JSON.parse(body);if(!["view","play","video","store","sponsor"].includes(data.kind))throw Error();event={kind:data.kind,id:typeof data.id==="string"&&/^[a-f0-9-]{36}$/.test(data.id)?data.id:null};}catch{return new Response("Invalid event",{status:400});}
  }
- const result=await env.COUNTER.get(env.COUNTER.idFromName("site")).fetch("https://counter.internal/",{method:"POST",body:JSON.stringify(event)});
- return new Response(result.body,{status:result.status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
+ try {
+   const result=await env.COUNTER.get(env.COUNTER.idFromName("site")).fetch("https://counter.internal/",{method:"POST",body:JSON.stringify(event)});
+   if (!result.ok) throw new Error("Counter returned " + result.status);
+   const stats = await result.json();
+   if (!stats || !["total","today","uniqueToday"].every(key => Number.isFinite(stats[key]) && stats[key] >= 0)) {
+     throw new Error("Counter returned invalid statistics");
+   }
+   return new Response(request.method==="HEAD" ? null : JSON.stringify(stats),{headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}});
+ } catch(error) {
+   console.error("Counter request failed",error);
+   const failure=unavailable("Statistics temporarily unavailable");
+   return request.method==="HEAD" ? new Response(null,{status:failure.status,headers:failure.headers}) : failure;
+ }
 }};
