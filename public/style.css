@@ -22,3 +22,8 @@
   .directory-layout main h1{font-size:clamp(2rem,10vw,3.25rem);overflow-wrap:anywhere}
   .directory-layout main section>ul{padding-inline-start:0}
 }
+
+
+.directory-ad-rail{display:grid;grid-template-columns:repeat(3,minmax(0,300px));justify-content:center;align-items:start;gap:1rem;max-width:100%;overflow-x:auto;margin:1rem auto}
+.directory-ad-rail>aside{width:300px;max-width:100%;margin:0 auto}
+@media(max-width:600px){.directory-ad-rail{grid-template-columns:repeat(3,300px);justify-content:start;overflow-x:auto;padding-bottom:.5rem}}
