@@ -365,22 +365,34 @@ export class Counter extends DurableObject {
       }
       return Response.json(sql.exec("SELECT id,title FROM links ORDER BY rowid DESC LIMIT 100").toArray());
     }
-    sql.exec("CREATE TABLE IF NOT EXISTS totals (key TEXT PRIMARY KEY, n INTEGER NOT NULL)");
-    sql.exec("CREATE TABLE IF NOT EXISTS seen (day TEXT, id TEXT, PRIMARY KEY(day,id))");
+    if (!this.statsTablesReady) {
+      sql.exec("CREATE TABLE IF NOT EXISTS totals (key TEXT PRIMARY KEY, n INTEGER NOT NULL)");
+      sql.exec("CREATE TABLE IF NOT EXISTS seen (day TEXT, id TEXT, PRIMARY KEY(day,id))");
+      this.statsTablesReady = true;
+    }
     const day = new Date().toISOString().slice(0,10);
+    const uniqueKey = "unique:"+day;
     const inc = key => sql.exec("INSERT INTO totals VALUES (?,1) ON CONFLICT(key) DO UPDATE SET n=n+1",key);
     const read = key => sql.exec("SELECT n FROM totals WHERE key=?",key).toArray()[0]?.n || 0;
-    if(event.kind==="view"){
-      this.ctx.storage.transactionSync(() => {
+    // Bootstrap only once per UTC day, including when upgrading an existing database.
+    // Keep initialization and event mutation atomic so duplicate IDs cannot inflate counts.
+    this.ctx.storage.transactionSync(() => {
+      if (this.statsDay !== day) {
+        if (!sql.exec("SELECT n FROM totals WHERE key=?",uniqueKey).toArray().length) {
+          const count = sql.exec("SELECT COUNT(*) AS n FROM seen WHERE day=?",day).one().n;
+          sql.exec("INSERT INTO totals(key,n) VALUES (?,?)",uniqueKey,count);
+        }
+      }
+      if(event.kind==="view"){
         inc("views");inc("views:"+day);
-        if(event.id) sql.exec("INSERT OR IGNORE INTO seen VALUES (?,?)",day,event.id);
-      });
-    } else if(event.kind==="play"||event.kind==="video"||event.kind==="store"||event.kind==="sponsor") inc(event.kind);
-    if (this.lastPrunedDay !== day) {
-      sql.exec("DELETE FROM seen WHERE day < ?",day);
-      this.lastPrunedDay = day;
-    }
-    return Response.json({total:read("views"),today:read("views:"+day),uniqueToday:sql.exec("SELECT COUNT(*) AS n FROM seen WHERE day=?",day).one().n,videoClicks:read("video"),embeddedPlayClicks:read("play"),storeClicks:read("store"),sponsorClicks:read("sponsor")});
+        if(event.id && sql.exec("INSERT OR IGNORE INTO seen(day,id) VALUES (?,?) RETURNING id",day,event.id).toArray().length) inc(uniqueKey);
+      } else if(event.kind==="play"||event.kind==="video"||event.kind==="store"||event.kind==="sponsor") inc(event.kind);
+      if (this.statsDay !== day) {
+        sql.exec("DELETE FROM seen WHERE day < ?",day);
+      }
+    });
+    this.statsDay = day;
+    return Response.json({total:read("views"),today:read("views:"+day),uniqueToday:read(uniqueKey),videoClicks:read("video"),embeddedPlayClicks:read("play"),storeClicks:read("store"),sponsorClicks:read("sponsor")});
   }
 }
 const adHost = "ytboob.chrisdauksza.workers.dev";
