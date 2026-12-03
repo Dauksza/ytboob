@@ -1,5 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 
+const featuredVideo = {id:"ItR7drqsBzU", start:928};
+
 function videoId(input) {
   let url;
   try { url = new URL(input); } catch { return null; }
@@ -109,15 +111,16 @@ async function directory(request, env) {
   const rail = side => `<aside class="directory-ad-rail" aria-label="${side} advertisements">${displayAd.repeat(3)}</aside>`;
   const cards = rows.map(row => {
     const title = escapeHtml(row.title);
+    const start = row.id === featuredVideo.id ? featuredVideo.start : 0;
     return `<li id="video-${row.id}" style="list-style:none;margin-bottom:2rem"><h3>${title}</h3><p>${escapeHtml(row.category)}</p>
       <button type="button" data-play-video aria-label="Play ${title}" style="position:relative;width:100%;padding:0;border:0;background:#111;color:#fff;overflow:hidden">
         <img alt="" width="480" height="270" loading="lazy" data-preview-src="https://i.ytimg.com/vi/${row.id}/hqdefault.jpg" style="display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover">
         <span aria-hidden="true" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#000c;border-radius:12px;padding:.4em .8em;font-size:1.8rem">▶</span>
       </button>
-      <iframe title="${title}" data-click-src="https://www.youtube-nocookie.com/embed/${row.id}?autoplay=1" hidden loading="lazy"
+      <iframe title="${title}" data-click-src="https://www.youtube-nocookie.com/embed/${row.id}?autoplay=1${start ? "&amp;start=" + start : ""}" hidden loading="lazy"
         style="width:100%;aspect-ratio:16/9;border:0" referrerpolicy="strict-origin-when-cross-origin"
         allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
-      <a rel="ugc nofollow noopener" href="https://www.youtube.com/watch?v=${row.id}">Watch on YouTube</a></li>`;
+      <a rel="ugc nofollow noopener" href="https://www.youtube.com/watch?v=${row.id}${start ? "&amp;t=" + start + "s" : ""}">Watch on YouTube</a></li>`;
   });
   const firstVideo = cards[0] ? '<ul style="padding:0;margin:0">' + cards[0] + '</ul>' : '';
   const items = cards.slice(1).join('<li style="list-style:none">' + displayAd + '</li>');
@@ -157,7 +160,7 @@ export class Counter extends DurableObject {
         const total = sql.exec("SELECT COUNT(*) AS n" + from,...args).one().n;
         const pages = Math.max(1,Math.ceil(total/24));
         const page = Math.min(event.page,pages);
-        const order = event.sort === "title" ? "title COLLATE NOCASE,id" : event.sort === "recent" ? "added DESC" : (!event.q && !event.category ? "CASE WHEN id = 'cWUHLnz2Nco' THEN 0 ELSE 1 END, " : "") + "(added * 2654435761) % 4294967291, id";
+        const order = event.sort === "title" ? "title COLLATE NOCASE,id" : event.sort === "recent" ? "added DESC" : (!event.q && !event.category ? "CASE WHEN id = '" + featuredVideo.id + "' THEN 0 ELSE 1 END, " : "") + "(added * 2654435761) % 4294967291, id";
         const rows = sql.exec("SELECT id,title,category" + from + " ORDER BY " + order + " LIMIT 24 OFFSET ?",...args,(page-1)*24).toArray();
         const leaders = sql.exec("SELECT handle, COUNT(*) AS additions FROM contest_entries GROUP BY handle ORDER BY additions DESC, handle LIMIT 25").toArray();
         return Response.json({rows,total,page,pages,leaders});
