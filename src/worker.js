@@ -97,6 +97,14 @@ const submittedVideoIds = [
 ];
 for (const id of submittedVideoIds) curatedVideos.push([id, "Community video · " + id]);
 
+// Keep the first built-in title when submitted IDs overlap curated entries.
+function curatedCatalog() {
+  const entries = new Map();
+  for (const [id,title] of curatedVideos) {
+    if (/^[\w-]{11}$/.test(id) && !entries.has(id)) entries.set(id,title);
+  }
+  return entries;
+}
 function videoId(input) {
   let url;
   try { url = new URL(input); } catch { return null; }
@@ -185,8 +193,9 @@ function browseForm(options) {
 }
 
 async function directory(request, env) {
-  const listing = env.COUNTER.get(env.COUNTER.idFromName("community-links"));
   const url = new URL(request.url);
+  if (!["GET","HEAD","POST"].includes(request.method)) return new Response("Method not allowed",{status:405,headers:{"Allow":"GET, HEAD, POST"}});
+  const listing = env.COUNTER.get(env.COUNTER.idFromName("community-links"));
   if (request.method === "POST") {
     if (request.headers.get("Origin") !== url.origin) return new Response("Forbidden", {status:403});
     if (!request.headers.get("Content-Type")?.startsWith("application/x-www-form-urlencoded")) return new Response("Use the submission form.", {status:415});
@@ -228,7 +237,7 @@ async function directory(request, env) {
   } catch (error) {
     console.error("Directory listing failed; serving curated fallback",error);
     fallbackUsed = true;
-    let available = Array.from(new Map(curatedVideos), ([id,title],index)=>({id,title,category:classifyTitle(title,id),added:index}));
+    let available = Array.from(curatedCatalog(), ([id,title],index)=>({id,title,category:classifyTitle(title,id),added:index}));
     if (options.q) available = available.filter(row=>row.title.toLowerCase().includes(options.q.toLowerCase()));
     if (options.category) available = available.filter(row=>row.category===options.category);
     if (options.sort === "title") available.sort((a,b)=>a.title.localeCompare(b.title));
@@ -326,7 +335,7 @@ export class Counter extends DurableObject {
       if (event.kind === "browseLinks") {
         if (!this.catalog) {
           const saved = sql.exec("SELECT id,title FROM links ORDER BY rowid").toArray();
-          const combined = new Map(curatedVideos);
+          const combined = curatedCatalog();
           for (const {id,title} of saved) {
             // Stored entries are newer and their verified titles take precedence.
             combined.delete(id);
