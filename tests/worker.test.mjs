@@ -84,3 +84,30 @@ test('archive sitemap and links use canonical paths',()=>{
     assert.ok(read(path+'.html').includes('property="og:url" content="https://ytboob.net/'+path+'"'));
   }
 });
+
+test('existing unique counts migrate once and persist across object restarts', async()=>{
+  const db=new DatabaseSync(':memory:');
+  const day=new Date().toISOString().slice(0,10);
+  db.exec('CREATE TABLE totals (key TEXT PRIMARY KEY, n INTEGER NOT NULL); CREATE TABLE seen (day TEXT, id TEXT, PRIMARY KEY(day,id));');
+  db.prepare('INSERT INTO totals VALUES (?,?)').run('views',30);
+  db.prepare('INSERT INTO totals VALUES (?,?)').run('views:'+day,5);
+  for(const id of ['old1','old2']) db.prepare('INSERT INTO seen VALUES (?,?)').run(day,id);
+  let scans=0;
+  const sql={exec(query,...args){if(/SELECT COUNT\(\*\).*FROM seen/i.test(query))scans++;const stmt=db.prepare(query);const rows=stmt.columns().length?stmt.all(...args):(stmt.run(...args),[]);return {toArray:()=>rows,one:()=>rows[0]};}};
+  const storage={sql,transactionSync(fn){db.exec('BEGIN');try{const r=fn();db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e;}}};
+  let counter=new Counter({storage},{});
+  const send=async event=>(await counter.fetch(new Request('https://counter.internal/',{method:'POST',body:JSON.stringify(event)}))).json();
+  try{
+    assert.equal((await send({kind:'read'})).uniqueToday,2);
+    assert.equal((await send({kind:'view',id:'old1'})).uniqueToday,2);
+    assert.equal((await send({kind:'view',id:'new1'})).uniqueToday,3);
+    for(let i=0;i<100;i++) await send({kind:'read'});
+    counter=new Counter({storage},{});
+    const r=await send({kind:'play'});
+    assert.equal(r.uniqueToday,3);
+    assert.equal(r.total,32);
+    assert.equal(r.today,7);
+    assert.equal(r.embeddedPlayClicks,1);
+    assert.equal(scans,1);
+  }finally{db.close();}
+});
