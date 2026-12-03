@@ -48,6 +48,55 @@ const curatedVideos = [
   ["Sxddnugwu-8","Yoga For Depression - Yoga With Adriene"],
 ];
 
+// Preserve submitted embed links during storage outages. Stored titles take precedence.
+const submittedVideoIds = [
+  "rZB9DW4KvZQ", "fZ6qDllI0WA", "JiybCRed4Q8", "m7IjiYMZnJI", "yTGD3tjyFMY", "yVMpt3WFkf8",
+  "14bM1Kos7f0", "Pr56oryZ4U8", "-kuoc0AAoRY", "gYyIwM6-zeQ", "SiFJykCRtA4", "8dvwe3nqrho",
+  "LWZNgczcIFg", "5ra7Smr8mqc", "DnIvoRR0S-8", "YB-0casN0IE", "TXjvhEcL6ek", "P9QWdn9C0cs",
+  "U2nJ3l8aKV0", "Whne2kfTjCk", "kdlIFHmxSH4", "iQkvAvV_GC0", "75qXn3TCqfU", "ZmDVDsG6MZg",
+  "LMSh71qYw8Q", "4LCVtZ57OW8", "C1w9uY0BdnA", "om8CElxj9HQ", "m4oDHFdi-_0", "seggUWNVRh8",
+  "F8vnaRiF_-U", "TffX_lWZDQg", "UBBShK15KGg", "G_a1zWhlcmU", "de6KnrB3_HQ", "PyXyfg-cndI",
+  "YxOgl3SIj9c", "LYqZ1RFSHQk", "TebS8-V6nqw", "hFCh9GDYP0U", "OzDvMaR20_w", "0omkz6DYF34",
+  "Zs5E32k3kl0", "oKnfTr_zDS0", "gpCV82rc1R0", "RuFGmrh4c3g", "5zClWYyw5a8", "Ooaah_XCjPs",
+  "4ojuCJ2C34c", "cA9Nyo_tLWc", "0S24P-adwSU", "FKACtgzds0g", "dU1t_JAi-xQ", "pIFqtQzmbZw",
+  "9MCHjfNxnx4", "TNjrml8cJ2w", "CouyAHQdfXE", "q85hu7rmCMo", "3whXmIfFS-M", "UihPUFZQ_vM",
+  "dnGMSP8WBEk", "JspwdFU8UZQ", "jCLbJIj0tEg", "mCKu9s0PVis", "WAeD6ZuYXAc", "Gzsb_otQd0w",
+  "dkI9oh8datU", "UWYelb7GW6k", "LaAwBy69UfM", "6lZKHH1bL1A", "Qyf7XPz5iUY", "BmyqDV-CAws",
+  "sA_NJL8SMHo", "pPF4kuBiXU4", "KurcGCGbaSc", "z5PgnvVGF-c", "hf1sW8cFisA", "K7wF_lBY4RQ",
+  "b3p-qdcRjes", "7lFhhS4V0nc", "6nWQ4DJphnI", "OO401sswT6c", "iZUlrQKpuEg", "5-2Z6rex4eo",
+  "FFCTq4LJUt8", "QGWlRzQ-2zw", "W2YscoAEW3s", "ZiXLhKVS5mc", "Qpf90cB7Kh4", "a48OLq3hsKg",
+  "Tm8JlMS5zes", "hXunjp_CGu0", "42kAsuY5LXA", "0MloXVU7GKs", "Cko3-h7gBnw", "Wcztr6-ZODc",
+  "Cj6VC9naMeU", "f3HhfG9GHF4", "GPZNXB16ZpI", "H8PVS0PsV7U", "6bmzWpkQNqw", "0oN6tQ32IUQ",
+  "7ByAAJORZk4", "qxSjtWhPujE", "CvjqsBvz4io", "X77gC-wOF2w", "tz_pxW3DIew", "66vixOtKOjY",
+  "4xeKbFWQqYs", "rJH9vrhshfs", "msZhUQ-IKD8", "ttFo3zgmFz8", "GnNpgeyCwGk", "eTY_hCTmI98",
+  "GO78CIhyOf4", "xXrGrsvR3wo", "F0h7w4rhB5E", "wU9K2_IH8mM", "J2HejJs8Hgc", "X6XvWRCW63k",
+  "z1K5HD0ywsE", "PgDqvUxDcgA", "VTV6lZS3Sow", "QMXfqThHI9Y", "zwaCh1xgdcQ", "amzhy0eAzyY",
+  "xHDoX8Xnvwk", "yDSqBCXl-rc", "Rhnf-xTonYQ", "6V8w16yTxGY", "J4Xew9IH2lw", "NSeinb4M4cA",
+  "SKrS9aYJWrY", "cWUHLnz2Nco", "LoAGxXOQ2ao", "u1Dm8V7l-kI", "SjwqYKdqP0M", "hXeuDDILRTY",
+  "gSTCXKETQlo", "QDPV-2YCdNU", "PI4tp8j_oR8", "BOc6mgL3wys", "Vwc8gk3C3EQ", "NZFhxLJaEwg",
+  "62zKat43ieg", "tmlMYzUY0K4", "36wIcantheQ", "caGTcbt6qHA", "VWbXzvJ1dJs", "HwJVS7mPKTQ",
+  "ITBNmArT-Lo", "f7gKneuhVPc", "8WttoeNMrbs", "VtN-GIHdkC4", "A33BSuMuG-k", "48oKtmk3QLI",
+  "phCWiBoWc3M", "NWnak30pxZA", "IFfAtqVxwLE", "qkXh1IpeogI", "93HDe-eQ36Y", "UNFDAWRdjkA",
+  "Tc3ia6VwlEQ", "_1APdSfgWM8", "1Zg9Xx5Yhqg", "R5tvGNYNFak", "Air2qToJEp4", "-MnG-voSROI",
+  "UFyivGYCYdg", "V8bdlN9eSPk", "PviHNcZ5t5Q", "j73EOhnd6Fk", "9tZJOB2wlsY", "Tw-pwHw9IKA",
+  "xQGbZtmV8As", "dyyrLDTXUPw", "d3dUhwwUynA", "VEUTslk4VBQ", "GoCcstamsn0", "BXu2ooWdzp4",
+  "J_pq1-4VYKE", "-03MkTg5jJI", "_2o07RK9JcY", "bMv5HlGhyLc", "DYCEFX1iLV8", "RChX7yxg2tY",
+  "iFxpwAO0US4", "v7QrevbEf3c", "5la4CeRUJD0", "FQl3os6cKdI", "mDocfmKXl3A", "rIpgKHA7lBg",
+  "F7Z3l0GYw-U", "6qypaI9mBeY", "2Pr3PcS6UW8", "AdaToctB6tE", "PTrFElnZK9o", "J4qRHH29I3w",
+  "8Uokq4KtO4Q", "uh6-nKTAGBc", "02dehbneuyw", "IbRgl0ECrnk", "EgVFiF0cU4k", "gjkQh2_MrmM",
+  "5zV2tKuwNdA", "xLpebaSMeyA", "hbqHhrSs9vw", "ioRoxbrHtFE", "veRasGmMpi0", "y3rjngFtAIE",
+  "N4yemwxS6kw", "EhdsnE0BR7s", "8KG1T5m6-xo", "2xpw_deFgvI", "ZvIAgnK111k", "bfCIvuoCJFY",
+  "_DpBk7iyuAg", "9Edh7xPhLmo", "Yxr_BeGykHA", "u81zHKNPOiM", "xR-Kz1Nqrr4", "qaBKjZ9w5HE",
+  "kcUz8PNwTdQ", "pOqKp8LNzzQ", "rh3edEw7-xk", "_0bDgBX9zI4", "pfuP8zbV-80", "9wUXr0fR5jg",
+  "8gw8MN1FjRY", "gHVhosU2QOY", "g-TrvW1xBbc", "pgTvvDaAonE", "p2r_8l1c2nQ", "AA5onIY2AZY",
+  "H19jByxrqlw", "-nkkUZ6e3jM", "KTsyMBEXTPA", "fdbaN_EEKJU", "TVSWqJWZkUo", "_1V1FjLGYfo",
+  "PCpTQLeuzAM", "PH6WDIjKMuc", "AOc0KbFHkr4", "dvh_332hedE", "QeFOdosv7s4", "cdmIMHJFCbw",
+  "WqAZ0QM2C70", "I7QuzlvkU7s", "YizJLtvwPGc", "1oj9nMJB1ik", "WEI4TGrgZfU", "Rr4FgSmwdDA",
+  "a9KXFV2e6kA", "FxRJg-3U66s", "vi5CnqhxKPE", "ZPdvwooKkHE", "Dfbbu0bMbBU", "YAxJOQTn0kU",
+  "-Wtc828gEu4", "QKF7J_DDfS4", "cGZWJ6R09Bk", "nNkBECqs5kU",
+];
+for (const id of submittedVideoIds) curatedVideos.push([id, "Community video · " + id]);
+
 function videoId(input) {
   let url;
   try { url = new URL(input); } catch { return null; }
