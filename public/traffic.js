@@ -3,6 +3,10 @@
     try {
       const day = new Date().toISOString().slice(0, 10);
       const key = "ytboob-visitor-" + day;
+      for (let i=localStorage.length-1;i>=0;i--) {
+        const old=localStorage.key(i);
+        if (old && /^ytboob-visitor-\d{4}-\d{2}-\d{2}$/.test(old) && old!==key) localStorage.removeItem(old);
+      }
       const existing = localStorage.getItem(key);
       if (existing) return existing;
       const id = crypto.randomUUID();
@@ -30,10 +34,10 @@
       const response = await fetch("/api/stats", {
         method: "POST",
         headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({kind, id: kind === "view" ? browserId() : null, source: kind === "view" ? trafficSource() : undefined}),
+        body: JSON.stringify({kind, id: kind === "view" ? browserId() : null, source: kind === "view" ? trafficSource() : undefined, minimal: kind !== "view"}),
         keepalive: true
       });
-      if (!response.ok) return;
+      if (!response.ok || response.status === 204) return;
       const stats = await response.json();
       const display = document.getElementById("traffic");
       if (display) {

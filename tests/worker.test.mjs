@@ -111,3 +111,30 @@ test('existing unique counts migrate once and persist across object restarts', a
     assert.equal(scans,1);
   }finally{db.close();}
 });
+
+test('minimal click telemetry returns 204 without changing legacy stats',async()=>{
+  const response=await worker.fetch(request('/api/stats',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({kind:'play',minimal:true})}),env(async(_url,init)=>{assert.equal(JSON.parse(init.body).minimal,true);return new Response(null,{status:204});}));
+  assert.equal(response.status,204);
+  assert.equal(await response.text(),'');
+});
+test('fitness resource page is linked and listed',()=>{
+  const read=p=>readFileSync(new URL('../public/'+p,import.meta.url),'utf8');
+  assert.ok(read('sitemap.xml').includes('https://ytboob.net/fitness'));
+  assert.ok(read('index.html').includes('href="/fitness"'));
+  assert.ok(read('fitness.html').includes('rel="canonical" href="https://ytboob.net/fitness"'));
+});
+
+test('minimal interaction skips aggregate reads in the Durable Object',async()=>{
+  const db=new DatabaseSync(':memory:');
+  let reads=0;
+  const sql={exec(query,...args){if(/^SELECT key,n FROM totals/.test(query))reads++;const stmt=db.prepare(query);const rows=stmt.columns().length?stmt.all(...args):(stmt.run(...args),[]);return {toArray:()=>rows,one:()=>rows[0]};}};
+  const storage={sql,transactionSync(fn){db.exec('BEGIN');try{const r=fn();db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e;}}};
+  const counter=new Counter({storage},{});
+  const send=event=>counter.fetch(new Request('https://counter.internal/',{method:'POST',body:JSON.stringify(event)}));
+  try{
+    const r=await send({kind:'play',minimal:true});
+    assert.equal(r.status,204);assert.equal(reads,0);
+    const stats=await (await send({kind:'read'})).json();
+    assert.equal(stats.embeddedPlayClicks,1);assert.equal(reads,1);
+  }finally{db.close();}
+});

@@ -38,3 +38,9 @@ Keep published links rooted at the existing routes (`/`, `/fails`, `/animals`, `
 
 ### Acquisition attribution
 `GET /api/stats` includes `sourcesToday`, aggregate UTC pageview counts by broad referral source. The client sends only an allowlisted category, never the raw referrer URL. These are pageviews (including internal navigation), not verified human sessions; missing referrers appear as direct traffic. Tracking starts at deployment; historical sources cannot be reconstructed.
+
+### Growth and cost controls
+Fitness resources are separately crawlable at `/fitness`. Interaction telemetry requests opt into a 204 response to skip reading all totals; existing clients still receive statistics. `GET /api/stats` retains the existing response format. Measure ad revenue per 1,000 human sessions using provider-reported earnings and site analytics, not iframe requests. No ad placement changes in this revision.
+
+### YouTube candidate import (local only)
+Set the environment variable `YOUTUBE_API_KEY` using a restricted YouTube Data API v3 key. Run `python tools/youtube_review_import.py --target 20000 --budget 5000` from the repository root. Output is a resumable pending human-review queue, not a published catalog. The target is a ceiling, not a promised result. Review each video before publication. Run with `--refresh` before 30 days or delete API-derived metadata, including local exports and backups, within the required period. A scheduled refresh is not installed. Never commit the queue or API credentials. Metadata screening does not verify visual content or actual playback.
