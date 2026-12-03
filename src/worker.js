@@ -106,8 +106,8 @@ async function directory(request, env) {
     return `<a href="/directory${query.size ? "?" + escapeHtml(query.toString()) : ""}">${label}</a>`;
   };
   const navigation = `<nav aria-label="Result pages">${page > 1 ? navLink(page-1,"Previous") : ""} ${pages > 1 ? "Page " + page + " of " + pages : ""} ${page < pages ? navLink(page+1,"Next") : ""}</nav>`;
-  const displayAd = "<aside aria-label=\"Advertisement\" style=\"text-align:center;margin:1rem auto\"><small>Advertisement</small><iframe title=\"Advertisement\" loading=\"lazy\" width=\"300\" height=\"250\" style=\"display:block;max-width:100%;border:0;margin:auto\" sandbox=\"allow-scripts\" srcdoc=\"&lt;script&gt;atOptions={key:'2edf791c447843715ad466ddabc5b513',format:'iframe',width:300,height:250,params:{}};&lt;/script&gt;&lt;script src='https://bauval.org/22/2edf791c447843715ad466ddabc5b513'&gt;&lt;/script&gt;\"></iframe></aside>";
-  const monetagAd = "<aside aria-label=\"Advertisement\" style=\"text-align:center;margin:1rem auto\"><small>Advertisement</small><iframe title=\"Monetag advertisement\" sandbox=\"allow-scripts\" loading=\"lazy\" width=\"300\" height=\"250\" style=\"display:block;max-width:100%;border:0;margin:auto\" srcdoc=\"&lt;script&gt;(function(s){s.dataset.zone='12407170',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))&lt;/script&gt;\"></iframe></aside>";
+  const displayAd = "<aside aria-label=\"Advertisement\" style=\"text-align:center;margin:1rem auto\"><small>Advertisement</small><iframe title=\"Advertisement\" loading=\"lazy\" width=\"300\" height=\"250\" style=\"display:block;max-width:100%;border:0;margin:auto\" sandbox=\"allow-scripts allow-same-origin\" src=\"https://ytboob.chrisdauksza.workers.dev/ad-frame/rectangle\"></iframe></aside>";
+  const monetagAd = "<aside aria-label=\"Advertisement\" style=\"text-align:center;margin:1rem auto\"><small>Advertisement</small><iframe title=\"Monetag advertisement\" sandbox=\"allow-scripts allow-same-origin\" loading=\"lazy\" width=\"300\" height=\"250\" style=\"display:block;max-width:100%;border:0;margin:auto\" src=\"https://ytboob.chrisdauksza.workers.dev/ad-frame/monetag\"></iframe></aside>";
   const rail = side => `<aside class="directory-ad-rail" aria-label="${side} advertisements">${displayAd.repeat(3)}</aside>`;
   const cards = rows.map(row => {
     const title = escapeHtml(row.title);
@@ -182,8 +182,38 @@ export class Counter extends DurableObject {
     return Response.json({total:read("views"),today:read("views:"+day),uniqueToday:sql.exec("SELECT COUNT(*) AS n FROM seen WHERE day=?",day).one().n,videoClicks:read("video"),embeddedPlayClicks:read("play"),storeClicks:read("store"),sponsorClicks:read("sponsor")});
   }
 }
+const adHost = "ytboob.chrisdauksza.workers.dev";
+const displayFormats = {
+  rectangle: {key:"2edf791c447843715ad466ddabc5b513",width:300,height:250},
+  leaderboard: {key:"8d612d7913a8b207ee2588b58e2a9236",width:728,height:90},
+  mobile: {key:"3c4dcd0feb10e3717b20dd051fc44614",width:320,height:50}
+};
+
+function adFrame(request, url) {
+  if (url.hostname !== adHost || !["GET","HEAD"].includes(request.method)) return new Response("Not found",{status:404});
+  const format = url.pathname.slice("/ad-frame/".length);
+  let scripts;
+  if (format === "monetag") {
+    scripts = '<script src="https://nap5k.com/tag.min.js" data-zone="12407170"></script>';
+  } else if (Object.hasOwn(displayFormats, format)) {
+    const {key,width,height} = displayFormats[format];
+    const options = JSON.stringify({key,format:"iframe",width,height,params:{}});
+    scripts = '<script>atOptions=' + options + '</script><script data-cfasync="false" src="https://bauval.org/22/' + key + '"></script>';
+  } else return new Response("Not found",{status:404});
+  return new Response(request.method === "HEAD" ? null : '<!doctype html><html lang="en"><meta charset="utf-8"><title>Advertisement</title><body style="margin:0">' + scripts + '</body></html>', {
+    headers: {
+      "Content-Type":"text/html; charset=utf-8",
+      "Content-Security-Policy":"sandbox allow-scripts allow-same-origin; frame-ancestors https://ytboob.net",
+      "X-Robots-Tag":"noindex",
+      "Cache-Control":"public, max-age=300"
+    }
+  });
+}
+
 export default {async fetch(request,env){
  const u=new URL(request.url);
+ if(u.pathname.startsWith('/ad-frame/')) return adFrame(request,u);
+ if(u.hostname===adHost && !['GET','HEAD'].includes(request.method)) return new Response('Forbidden',{status:403});
  if(u.pathname==="/directory") return directory(request,env);
  if(u.pathname!=="/api/stats") return env.ASSETS.fetch(request);
  if(!["GET","POST"].includes(request.method)) return new Response("Method not allowed",{status:405});
