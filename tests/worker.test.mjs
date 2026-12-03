@@ -61,7 +61,7 @@ test('stats Durable Object counts views and unique browsers', async()=>{
   const counter=new Counter({storage},{});
   const send=async event=>(await counter.fetch(new Request('https://counter.internal/',{method:'POST',body:JSON.stringify(event)}))).json();
   try{
-    await send({kind:'view',id:'same'});
+    await send({kind:'view',id:'same',source:'google'});
     await send({kind:'view',id:'same'});
     await send({kind:'view',id:'different'});
     await send({kind:'play'});
@@ -69,6 +69,18 @@ test('stats Durable Object counts views and unique browsers', async()=>{
     assert.equal(r.total,3);
     assert.equal(r.today,3);
     assert.equal(r.uniqueToday,2);
+    assert.equal(r.sourcesToday.google,1);
+    assert.equal(r.sourcesToday.unknown,2);
     assert.equal(r.embeddedPlayClicks,1);
   }finally{db.close();}
+});
+
+test('archive sitemap and links use canonical paths',()=>{
+  const read=p=>readFileSync(new URL('../public/'+p, import.meta.url),'utf8');
+  const sitemap=read('sitemap.xml'), home=read('index.html');
+  for(const path of ['fails','animals','work','sports','weird']){
+    assert.ok(sitemap.includes('<loc>https://ytboob.net/'+path+'</loc>'));
+    assert.ok(home.includes('href="/'+path+'"'));
+    assert.ok(read(path+'.html').includes('property="og:url" content="https://ytboob.net/'+path+'"'));
+  }
 });
