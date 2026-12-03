@@ -35,3 +35,6 @@ Keep published links rooted at the existing routes (`/`, `/fails`, `/animals`, `
 ## Traffic counters
 
 `GET /api/stats` returns aggregate counters. Daily boundaries use UTC. Daily unique-browser counts are based on a random browser-local identifier and are estimates, not verified people; public counters may include automated traffic. The Durable Object retains the counter and directory data.
+
+### Acquisition attribution
+`GET /api/stats` includes `sourcesToday`, aggregate UTC pageview counts by broad referral source. The client sends only an allowlisted category, never the raw referrer URL. These are pageviews (including internal navigation), not verified human sessions; missing referrers appear as direct traffic. Tracking starts at deployment; historical sources cannot be reconstructed.

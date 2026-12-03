@@ -13,12 +13,24 @@
     }
   }
 
+  function trafficSource() {
+    if (!document.referrer) return "direct";
+    try {
+      const host = new URL(document.referrer).hostname.toLowerCase();
+      if (host === location.hostname || host === "ytboob.net" || host === "www.ytboob.net") return "internal";
+      if (/^(?:www\.)?google\.(?:com|[a-z]{2}|co\.[a-z]{2}|com\.[a-z]{2})$/.test(host)) return "google";
+      if (["bing.com","www.bing.com"].includes(host)) return "bing";
+      if (host === "search.yahoo.com" || host === "duckduckgo.com" || host === "www.duckduckgo.com") return "other-search";
+      if (["reddit.com","www.reddit.com","old.reddit.com","t.co","x.com","twitter.com","www.facebook.com","m.facebook.com","l.facebook.com","instagram.com","l.instagram.com","www.instagram.com","www.linkedin.com","linkedin.com","www.youtube.com","youtube.com"].includes(host)) return "social";
+      return "referral";
+    } catch { return "unknown"; }
+  }
   async function record(kind) {
     try {
       const response = await fetch("/api/stats", {
         method: "POST",
         headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({kind, id: kind === "view" ? browserId() : null}),
+        body: JSON.stringify({kind, id: kind === "view" ? browserId() : null, source: kind === "view" ? trafficSource() : undefined}),
         keepalive: true
       });
       if (!response.ok) return;
