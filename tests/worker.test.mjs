@@ -138,3 +138,18 @@ test('minimal interaction skips aggregate reads in the Durable Object',async()=>
     assert.equal(stats.embeddedPlayClicks,1);assert.equal(reads,1);
   }finally{db.close();}
 });
+
+test('homepage native placement is visible before the archive and occurs once',()=>{
+  const home=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
+  assert.equal((home.match(/data-native-slot/g)||[]).length,1);
+  assert.ok(home.indexOf('data-native-slot')<home.indexOf('class="hero catalog-hero"'));
+  assert.ok(home.indexOf('data-native-slot')<home.indexOf('<details id="legacy">'));
+});
+test('directory native placement precedes the first video and is gated',async()=>{
+  const r=await worker.fetch(request('/directory'),env(async()=>Response.json({rows:[{id:'abcdefghijk',title:'Example',category:'Yoga'}],total:1,page:1,leaders:[]})));
+  const html=await r.text();
+  assert.equal((html.match(/data-native-slot/g)||[]).length,1);
+  assert.ok(html.indexOf('data-native-slot')<html.indexOf('id="video-abcdefghijk"'));
+  assert.ok(html.indexOf('data-native-slot')<html.indexOf('id="submit-video"'));
+  assert.match(html,/data-ad-src="https:\/\/ytboob\.chrisdauksza\.workers\.dev\/ad-frame\/native"/);
+});
