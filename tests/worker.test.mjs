@@ -228,3 +228,14 @@ test('popunder pilot is age-gated, route-limited and locally capped',async()=>{
  const response=await worker.fetch(request('/api/stats',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({kind:'eligible',minimal:true})}),env(async(_url,init)=>{assert.equal(JSON.parse(init.body).kind,'eligible');assert.equal(JSON.parse(init.body).minimal,true);return new Response(null,{status:204});}));
  assert.equal(response.status,204);
 });
+
+
+test('December 4 runway additions appear in catalog fallback with accurate categories',async()=>{
+ const expected=[["kCKqS97hV98","CHANEL Fall Winter 2026 Fashion Show"],["bX8UfV0MqTw","Prada Fall/Winter 2026 Womenswear Fashion Show"],["8kfJf8Or5sk","Dior Autumn Winter 2026–2027 Fashion Show"],["M5QhKDc5V4Y","CHANEL Spring Summer 2026 Haute Couture Fashion Show"],["xXgKw_SCIg4","CHANEL Fall-Winter 2025/26 Haute Couture Fashion Show"],["weNFjc2l1Hw","CHANEL Spring Summer 2027 Fashion Show"]];
+ for(const [id,title] of expected){
+  const params=new URLSearchParams({format:'json',category:'Fashion',q:title});
+  const r=await worker.fetch(request('/directory?'+params),{});
+  assert.equal(r.status,200);const data=await r.json();
+  assert.ok(data.videos.some(v=>v.id===id&&v.title===title&&v.category==='Fashion'),id);
+ }
+});
