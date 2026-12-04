@@ -139,19 +139,19 @@ test('minimal interaction skips aggregate reads in the Durable Object',async()=>
   }finally{db.close();}
 });
 
-test('homepage native placement is visible before the archive and occurs once',()=>{
-  const home=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
-  assert.equal((home.match(/data-native-slot/g)||[]).length,1);
-  assert.ok(home.indexOf('data-native-slot')<home.indexOf('class="hero catalog-hero"'));
-  assert.ok(home.indexOf('data-native-slot')<home.indexOf('<details id="legacy">'));
+test('homepage has no mounted advertisements during suspension',()=>{
+ const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
+ assert.doesNotMatch(html,/data-native-slot|data-ad-src|abscloud\.org|bauval\.org/);
+ assert.ok(html.includes('/age-notice.js?v=20261204-safe'));
 });
-test('directory native placement precedes the first video and is gated',async()=>{
-  const r=await worker.fetch(request('/directory'),env(async()=>Response.json({rows:[{id:'abcdefghijk',title:'Example',category:'Yoga'}],total:1,page:1,leaders:[]})));
-  const html=await r.text();
-  assert.equal((html.match(/data-native-slot/g)||[]).length,1);
-  assert.ok(html.indexOf('data-native-slot')<html.indexOf('id="video-abcdefghijk"'));
-  assert.ok(html.indexOf('data-native-slot')<html.indexOf('id="submit-video"'));
-  assert.match(html,/data-ad-src="https:\/\/ytboob\.chrisdauksza\.workers\.dev\/ad-frame\/native"/);
+test('directory preserves playback and blocks third-party scripts',async()=>{
+ const r=await worker.fetch(request('/directory'),env(async()=>Response.json({rows:[{id:'abcdefghijk',title:'Example',category:'Yoga'}],total:1,page:1,leaders:[]})));
+ const html=await r.text();
+ assert.equal(r.status,200);
+ assert.match(html,/data-play-video/);
+ assert.doesNotMatch(html,/data-native-slot|data-ad-src|abscloud\.org|bauval\.org/);
+ assert.match(r.headers.get('Content-Security-Policy'),/script-src 'self'/);
+ assert.equal(r.headers.get('Cache-Control'),'no-store');
 });
 
 test('new catalog batch contains unique source IDs accessible through fallback',async()=>{
@@ -171,57 +171,35 @@ test('owner-supplied batch is deduplicated and labeled unverified',()=>{
   assert.ok(source.includes('Unverified community video · '));
 });
 
-test('all low-yield display formats are unmounted on homepage',()=>{
-  const home=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
-  assert.equal((home.match(/\/ad-frame\/rectangle/g)||[]).length,0);
-  assert.doesNotMatch(home,/id="responsive-ad"|\/ad-frame\/(shortRail|tallRail|leaderboard|banner|mobile)/);
-  const age=readFileSync(new URL('../public/age-notice.js',import.meta.url),'utf8');
-  assert.equal((age.match(/bauval\.org\/14\//g)||[]).length,1);
-  assert.equal((age.match(/bauval\.org\/21\//g)||[]).length,1);
+test('age notice has no advertising script injection',()=>{
+ const age=readFileSync(new URL('../public/age-notice.js',import.meta.url),'utf8');
+ assert.doesNotMatch(age,/abscloud\.org|bauval\.org|nap5k\.com|activateAds|activatePopunder|data-ad-src/);
+ assert.ok(age.includes('notice.hidden = true'));
 });
-test('directory retains native with no display rectangles or rails',async()=>{
-  const rows=Array.from({length:5},(_,i)=>({id:'abcdefghij'+i,title:'Example '+i,category:'Yoga'}));
-  const r=await worker.fetch(request('/directory'),env(async()=>Response.json({rows,total:5,page:1,leaders:[]})));
-  const html=await r.text();
-  assert.equal(r.status,200);
-  assert.equal((html.match(/\/ad-frame\/rectangle/g)||[]).length,0);
-  assert.equal((html.match(/\/ad-frame\/native/g)||[]).length,1);
-  assert.doesNotMatch(html,/data-desktop-ads|\/ad-frame\/(shortRail|tallRail|leaderboard|banner|mobile)/);
-  assert.equal((html.match(/data-play-video/g)||[]).length,5);
+test('directory renders five playable buttons without ads',async()=>{
+ const rows=Array.from({length:5},(_,i)=>({id:'abcdefghij'+i,title:'Example '+i,category:'Yoga'}));
+ const r=await worker.fetch(request('/directory'),env(async()=>Response.json({rows,total:5,page:1,leaders:[]})));
+ const html=await r.text();
+ assert.equal(r.status,200);
+ assert.doesNotMatch(html,/\/ad-frame\/|data-desktop-ads|data-native-slot/);
+ assert.equal((html.match(/data-play-video/g)||[]).length,5);
 });
 
-test('popunder pilot is age-gated, route-limited and locally capped',async()=>{
-  const {runInNewContext}=await import('node:vm');
-  const script=readFileSync(new URL('../public/age-notice.js',import.meta.url),'utf8');
-  const local=new Map();
-  function visit(path,accepted,storage=local){
-    const scripts=[];let click;
-    const notice={hidden:false};
-    const button={addEventListener(name,fn){click=fn}};
-    const document={
-      createElement(){return {dataset:{},setAttribute(){}}},
-      body:{prepend(){},append(el){scripts.push(el.src)}},
-      head:{append(el){scripts.push(el.src)}},
-      getElementById(id){return id==='age-notice'?notice:id==='age-accept'?button:null},
-      querySelectorAll(){return []},
-      querySelector(){return null}
-    };
-    runInNewContext(script,{document,location:{pathname:path,hash:''},
-      sessionStorage:{getItem(){return accepted?'yes':null},setItem(){}},
-      localStorage:{getItem(k){return storage.get(k)},setItem(k,v){storage.set(k,v)}}
-    });
-    return {scripts,click};
+test('all legacy advertising endpoints fail closed; homepage and fallback protected',async()=>{
+ for(const host of ['https://ytboob.net','https://ytboob.chrisdauksza.workers.dev']){
+  for(const format of ['native','rectangle','monetag','banner']){
+   const r=await worker.fetch(new Request(host+'/ad-frame/'+format),{});
+   assert.equal(r.status,410);
+   assert.equal(r.headers.get('Cache-Control'),'no-store');
+   assert.doesNotMatch(await r.text(),/<script|bauval|abscloud|nap5k/);
   }
-  const count=x=>x.scripts.filter(s=>s?.includes('abscloud.org/1/')).length;
-  const first=visit('/',false);
-  assert.equal(count(first),0);
-  first.click();
-  assert.equal(count(first),1);
-  assert.equal(count(visit('/directory',true)),0);
-  assert.equal(count(visit('/medical-education',true,new Map())),0);
-  assert.equal(count(visit('/fitness',true,new Map())),0);
-  local.set('ytboob-popunder-loaded-at-v1',String(Date.now()-86400001));
-  assert.equal(count(visit('/directory',true)),1);
+ }
+ for(const path of ['/','/index','/index.html','/directory']){
+  const r=await worker.fetch(request(path),outage);
+  assert.equal(r.status,200);
+  assert.match(r.headers.get('Content-Security-Policy'),/script-src 'self'/);
+  assert.match(r.headers.get('Content-Security-Policy'),/frame-src https:\/\/www.youtube.com https:\/\/www.youtube-nocookie.com/);
+ }
 });
 
  test('eligible pageview telemetry is accepted and minimal',async()=>{
