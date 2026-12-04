@@ -47,3 +47,6 @@ Set the environment variable `YOUTUBE_API_KEY` using a restricted YouTube Data A
 
 ### Ad density test (2026-12-03)
 Retain the existing Native Banner and one Social Bar initialization per age-acknowledged page. Homepage and full directory each have at most one 300×250 display placement; the low-yield rail and responsive banner placements are disabled without deleting their endpoint configuration. Compare equivalent reporting windows, measuring provider-reported revenue per 1,000 site visits, impressions by zone, retention and Worker invocations. Do not refresh ads or generate traffic artificially. The changes reduce ad requests but do not guarantee higher earnings.
+
+### Popunder pilot (2026-12-03)
+Adsterra approved placement 32629394; owner-supplied tag. The loader appends the tag to the head only after age acknowledgment on the homepage and directory, with a rolling 24-hour browser-local initialization cap. This does not enforce impression frequency once the vendor script runs: configure the provider's cap to one impression per visitor per 24 hours in Adsterra. No custom popup, click interception, auto redirect, or refresh logic. Measure the pilot by revenue per visit and retention, and disable it if the vendor's behavior is intrusive. Medical and fitness resource pages are excluded.
