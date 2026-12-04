@@ -50,3 +50,6 @@ Retain the existing Native Banner and one Social Bar initialization per age-ackn
 
 ### Popunder pilot (2026-12-03)
 Adsterra approved placement 32629394; owner-supplied tag. The loader appends the tag to the head only after age acknowledgment on the homepage and directory, with a rolling 24-hour browser-local initialization cap. This does not enforce impression frequency once the vendor script runs: configure the provider's cap to one impression per visitor per 24 hours in Adsterra. No custom popup, click interception, auto redirect, or refresh logic. Measure the pilot by revenue per visit and retention, and disable it if the vendor's behavior is intrusive. Medical and fitness resource pages are excluded.
+
+### Optional isolated feed harvester
+See [harvester/README.md](harvester/README.md). Separate review database, hard external request budget, authorization required, no automatic publication. Production Worker configuration unchanged.
