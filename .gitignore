@@ -3,3 +3,7 @@
 .env.*
 local-data/
 __pycache__/
+
+# Generated harvester deployment configuration
+harvester/wrangler.harvester.jsonc
+harvester/.wrangler/
