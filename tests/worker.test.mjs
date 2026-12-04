@@ -161,3 +161,12 @@ test('new catalog batch contains unique source IDs accessible through fallback',
   const r=await worker.fetch(request('/directory?format=json&sort=recent'),{});
   const data=await r.json();assert.equal(r.status,200);assert.ok(data.total>=expected.length);
 });
+
+test('owner-supplied batch is deduplicated and labeled unverified',()=>{
+  const block=source.match(/const ownerSubmittedIds = \[([\s\S]*?)\];/);
+  assert.ok(block);
+  const ids=[...block[1].matchAll(/"([\w-]{11})"/g)].map(m=>m[1]);
+  assert.equal(ids.length,102);
+  assert.equal(new Set(ids).size,ids.length);
+  assert.ok(source.includes('Unverified community video · '));
+});

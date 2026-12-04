@@ -867,6 +867,28 @@ curatedVideos.push(...[
   ]
 ]);
 
+// Owner-supplied IDs, not independently verified for content or playback.
+const ownerSubmittedIds = [
+  "jucPp2qw4vY", "-vmWV_9yu5w", "MhJzsoCH9Wc", "q5eqtkZjjSw", "cjSXRwVz8O8", "dc7dsnqd_1U",
+  "qOVI06Q3T5Q", "zcX-KHTfhfY", "fqDBTctBlms", "kMMFVGirbAo", "vgplnEhVRtY", "1P8rc5RnaYk",
+  "OoFDG70A_ko", "1sDoEYKrRhA", "T0m7Jfmp3_M", "j1Akoh1rRhE", "a7SPvpW26QI", "FXx1BU3cLDE",
+  "UQDeKLLxH6g", "9Nx6npjWFlQ", "MIWnrEVpYcs", "UC1T_9cSUh0", "7-_pThr7Ed0", "kV2lsdHlXOc",
+  "aS3YZ9Xyy-o", "3JxkZXxvscE", "kq4PYYjP5Lg", "x0HFMRqBrjQ", "7vm8N2OeXJg", "X8eT4bA9USc",
+  "3EMqreCZWGg", "b-Zulw4Rjak", "LkLSCgJnwAU", "hyaAMx3Ptjs", "WgTuDR2WipM", "JZk4nVeh1UU",
+  "3rQwYeVcvu4", "Zusg8j6lVx0", "t5wrJzD54Sw", "RRlf0yILHYU", "ZerLQvTu44k", "bBk_BRAh1nc",
+  "IIfyMOEg78s", "YHMHnFrqZ_E", "vnVRBFqhRjU", "qJ8uM19Za0Y", "pO6Wh6WEhuM", "J-_XYUlkPQ0",
+  "90m5dq6TXZA", "IJMds3WzrZ8", "24Bzf3EZC34", "x26mV0T-9TE", "7CLJhP_6eg0", "-Bl6rvNPUaI",
+  "NdztwsvJmJY", "baqISvsEJW8", "6TCZv3cvkNg", "SQGseIQUh1M", "R6W508uQCaw", "hSvd7rg7bqc",
+  "W4wUKztApV0", "HaJjXJZOHiI", "J4ubQe6xvYk", "U-rBf7cIN9M", "czLWM3btIQU", "WEZgbUhFY0k",
+  "H4wsOtDSkHU", "qC2ypxZBsZI", "mKAoflJ95LQ", "T5LjUQ9n0lg", "lxHmqyU2TSc", "fHXxqKxGjCk",
+  "qocwZBQVvJc", "wB2UK8X3egw", "Pv7rqnTGjXE", "S_oMXunmB1M", "zcUK3s7I31E", "fYjk5Bz3R70",
+  "aeQXaJSpNZw", "Gv7E8jEB6bA", "PasJld_oseQ", "jrdVrazWLI4", "va8ppsHZblk", "Zj_sjh8pS_w",
+  "svSNCyfwVF8", "Jd7tD7yaZ-M", "P5myiyazLzk", "qkdI6PsF4xI", "jxwk9rne5_I", "P8bhLlYiEEQ",
+  "hhKeo_ImvjE", "rSvMG28dPqk", "FwS8pT8YhXA", "IH7Szz9O8p0", "FbBaYfT3k_g", "DLbV44n-oBQ",
+  "hHcPYI-wsl4", "gwC4woKcHls", "Av8lSCqXHHk", "wKTxesKG7Qo", "BzBLsMiLDFU", "jiVkJAy6jkE",
+];
+for (const id of ownerSubmittedIds) curatedVideos.push([id, "Unverified community video · " + id]);
+
 function curatedCatalog() {
   const entries = new Map();
   for (const [id,title] of curatedVideos) {
