@@ -53,3 +53,7 @@ Adsterra approved placement 32629394; owner-supplied tag. The loader appends the
 
 ### Optional isolated feed harvester
 See [harvester/README.md](harvester/README.md). Separate review database, hard external request budget, authorization required, no automatic publication. Production Worker configuration unchanged.
+
+### Placement measurement pilot (2026-12-04)
+
+Remove the active 300×250 display rectangle from homepage, directory and fallback following publisher placement reports showing negligible yield. Existing native and Social Bar tags and conservative popunder cap are unchanged; existing ad-frame endpoints remain for rollback. Only homepage and directory initialize ads. The age gate sends a best-effort minimal eligible-pageview event after acknowledgment; `eligibleToday` in `/api/stats` is an aggregate UTC counter, not a human session or a confirmed ad impression. Compare matched date windows of provider-reported revenue per visit, placement RPM, eligible pageviews and retention before further changes. No ad refresh or synthetic impressions.

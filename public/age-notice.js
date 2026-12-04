@@ -29,6 +29,7 @@
   function activateAds() {
     if (adsLoaded) return;
     adsLoaded = true;
+    if (!["/","/index","/index.html","/directory"].includes(location.pathname)) return;
     activatePopunder();
     const social = document.createElement("script");
     social.dataset.cfasync = "false";
@@ -53,6 +54,9 @@
   }
   function enter(moveFocus) {
     notice.hidden = true;
+    if (["/","/index","/index.html","/directory"].includes(location.pathname)) {
+      try { fetch("/api/stats", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"eligible",minimal:true}),keepalive:true}).catch(()=>{}); } catch {}
+    }
     activateAds();
     for (const frame of document.querySelectorAll("iframe[data-player-src]")) {
       frame.src = frame.dataset.playerSrc;
