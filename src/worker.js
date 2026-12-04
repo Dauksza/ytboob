@@ -907,6 +907,34 @@ const additionalOwnerIds = [
 ];
 for (const id of additionalOwnerIds) curatedVideos.push([id, "Unverified community video · " + id]);
 
+// Mainstream runway shows: source titles and IDs corroborated by YouTube pages; playback not tested.
+curatedVideos.push(...[
+  [
+    "kCKqS97hV98",
+    "CHANEL Fall Winter 2026 Fashion Show"
+  ],
+  [
+    "bX8UfV0MqTw",
+    "Prada Fall/Winter 2026 Womenswear Fashion Show"
+  ],
+  [
+    "8kfJf8Or5sk",
+    "Dior Autumn Winter 2026–2027 Fashion Show"
+  ],
+  [
+    "M5QhKDc5V4Y",
+    "CHANEL Spring Summer 2026 Haute Couture Fashion Show"
+  ],
+  [
+    "xXgKw_SCIg4",
+    "CHANEL Fall-Winter 2025/26 Haute Couture Fashion Show"
+  ],
+  [
+    "weNFjc2l1Hw",
+    "CHANEL Spring Summer 2027 Fashion Show"
+  ]
+]);
+
 function curatedCatalog() {
   const entries = new Map();
   for (const [id,title] of curatedVideos) {
