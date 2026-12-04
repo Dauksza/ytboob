@@ -889,6 +889,24 @@ const ownerSubmittedIds = [
 ];
 for (const id of ownerSubmittedIds) curatedVideos.push([id, "Unverified community video · " + id]);
 
+// Additional owner-supplied IDs; content and playback unverified.
+const additionalOwnerIds = [
+  "lQUWzAI8CjI",
+  "tGHvC7K9-eg",
+  "dmXJXzSYr-Y",
+  "tHm2fgr4FBQ",
+  "QOMOdxGxi8U",
+  "WtexvrDBTtI",
+  "sjHN8WleMFw",
+  "ZnkXCYOquZQ",
+  "BOlftXKUB_M",
+  "3lUf2aUz6bo",
+  "Zue1Ffj8weQ",
+  "luMk2FgskFI",
+  "C5LT0lZ2aRg"
+];
+for (const id of additionalOwnerIds) curatedVideos.push([id, "Unverified community video · " + id]);
+
 function curatedCatalog() {
   const entries = new Map();
   for (const [id,title] of curatedVideos) {
