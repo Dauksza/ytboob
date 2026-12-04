@@ -1,15 +1,6 @@
 (() => {
   const notice = document.getElementById("age-notice");
-  const desktop = window.matchMedia("(min-width: 900px)");
-  function mountDesktopAds() {
-    if (!desktop.matches || !notice?.hidden) return;
-    for (const template of document.querySelectorAll("template[data-desktop-ads]")) {
-      template.replaceWith(template.content.cloneNode(true));
-    }
-  }
-  desktop.addEventListener("change", mountDesktopAds);
   function loadPreviews() {
-    mountDesktopAds();
     for (const image of document.querySelectorAll("img[data-preview-src]")) {
       image.src = image.dataset.previewSrc;
     }
