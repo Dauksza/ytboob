@@ -170,3 +170,24 @@ test('owner-supplied batch is deduplicated and labeled unverified',()=>{
   assert.equal(new Set(ids).size,ids.length);
   assert.ok(source.includes('Unverified community video · '));
 });
+
+test('low-yield display formats are not mounted and homepage has one gated rectangle',()=>{
+  const home=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
+  assert.equal((home.match(/\/ad-frame\/rectangle/g)||[]).length,1);
+  assert.match(home,/data-ad-src="https:\/\/ytboob\.chrisdauksza\.workers\.dev\/ad-frame\/rectangle"/);
+  assert.doesNotMatch(home,/id="responsive-ad"|\/ad-frame\/(shortRail|tallRail|leaderboard|banner|mobile)/);
+  const age=readFileSync(new URL('../public/age-notice.js',import.meta.url),'utf8');
+  assert.equal((age.match(/bauval\.org\/14\//g)||[]).length,1);
+  assert.equal((age.match(/bauval\.org\/21\//g)||[]).length,1);
+});
+test('directory retains native and at most one gated display rectangle, no rails',async()=>{
+  const rows=Array.from({length:5},(_,i)=>({id:'abcdefghij'+i,title:'Example '+i,category:'Yoga'}));
+  const r=await worker.fetch(request('/directory'),env(async()=>Response.json({rows,total:5,page:1,leaders:[]})));
+  const html=await r.text();
+  assert.equal(r.status,200);
+  assert.equal((html.match(/\/ad-frame\/rectangle/g)||[]).length,1);
+  assert.equal((html.match(/\/ad-frame\/native/g)||[]).length,1);
+  assert.doesNotMatch(html,/data-desktop-ads|\/ad-frame\/(shortRail|tallRail|leaderboard|banner|mobile)/);
+  assert.match(html,/data-ad-src="https:\/\/ytboob\.chrisdauksza\.workers\.dev\/ad-frame\/rectangle"/);
+  assert.equal((html.match(/data-play-video/g)||[]).length,5);
+});

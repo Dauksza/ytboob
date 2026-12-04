@@ -44,3 +44,6 @@ Fitness resources are separately crawlable at `/fitness`. Interaction telemetry 
 
 ### YouTube candidate import (local only)
 Set the environment variable `YOUTUBE_API_KEY` using a restricted YouTube Data API v3 key. Run `python tools/youtube_review_import.py --target 20000 --budget 5000` from the repository root. Output is a resumable pending human-review queue, not a published catalog. The target is a ceiling, not a promised result. Review each video before publication. Run with `--refresh` before 30 days or delete API-derived metadata, including local exports and backups, within the required period. A scheduled refresh is not installed. Never commit the queue or API credentials. Metadata screening does not verify visual content or actual playback.
+
+### Ad density test (2026-12-03)
+Retain the existing Native Banner and one Social Bar initialization per age-acknowledged page. Homepage and full directory each have at most one 300×250 display placement; the low-yield rail and responsive banner placements are disabled without deleting their endpoint configuration. Compare equivalent reporting windows, measuring provider-reported revenue per 1,000 site visits, impressions by zone, retention and Worker invocations. Do not refresh ads or generate traffic artificially. The changes reduce ad requests but do not guarantee higher earnings.
