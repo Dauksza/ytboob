@@ -15,9 +15,14 @@
     adsLoaded = true;
     const social = document.createElement("script");
     social.dataset.cfasync = "false";
+    social.async = true;
     social.src = "https://bauval.org/14/afc1eb06f607a14937bb02f1e4d3e050";
-    document.body.append(social);
+    document.body.append(social); // Provider-controlled placement; initialize once after age acknowledgment.
 
+    for (const frame of document.querySelectorAll("iframe[data-ad-src]")) {
+      frame.src = frame.dataset.adSrc;
+      frame.removeAttribute("data-ad-src");
+    }
     const nativeSlot = document.getElementById("container-ea3f2f90ab93f0d77ca0dfd056cff51c");
     if (nativeSlot && !nativeSlot.dataset.adsterraLoaded) {
       nativeSlot.dataset.adsterraLoaded = "true";

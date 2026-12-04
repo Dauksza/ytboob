@@ -29,3 +29,8 @@
 @media(max-width:600px){.directory-ad-rail{grid-template-columns:repeat(3,300px);justify-content:start;overflow-x:auto;padding-bottom:.5rem}}
 
 @media(max-width:899px){.directory-ad-rail{display:none}}
+
+/* Native placement is visible without opening the archive. Keep ads separate from controls. */
+.native-ad-top{display:block;text-align:center;margin:1rem auto 1.5rem;max-width:100%;overflow:hidden}
+.native-ad-top>small{display:block;color:var(--muted);font-size:11px;letter-spacing:.08em;margin-bottom:.35rem}
+.native-ad-top iframe{max-width:100%;border:0}
