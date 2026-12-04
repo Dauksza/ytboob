@@ -153,3 +153,11 @@ test('directory native placement precedes the first video and is gated',async()=
   assert.ok(html.indexOf('data-native-slot')<html.indexOf('id="submit-video"'));
   assert.match(html,/data-ad-src="https:\/\/ytboob\.chrisdauksza\.workers\.dev\/ad-frame\/native"/);
 });
+
+test('new catalog batch contains unique source IDs accessible through fallback',async()=>{
+  const expected=["AFrWtw7YNlA","IHkpIh7nj3M","vPgfotShE5s","d7pxa4A5kX8","VEPOOMwpu4g","vOjzbNAaNaU","BB9dJrLazBQ","lHwYuOWiGBI","gYYk16l6FmE","mMd9CGIhqDY","5_5q_vIgPkA","3kou4Oilgc4","an4YPhQKrw0","yilBM-v5lho","fBRd9-PoVDU","mcOVayjqVFE","xDr-czC0PE4","aJKN6lg9pHA","nCHgh0HfFC0","bsuMjccUA4A","ZR9AlxBkpHg","2A0fxH7AqAU","BIdiMg7r7S4","tmkZmRcmhhQ","qmI_ygVOoLU","cl5--sM3yAQ","AXu8klNl7aw","6JTyRzegq1k","sPueBjDLRq8","cNMCZGBquzI","FTo07ejsYoQ","LLDhuUNTQbw","nlUbK7uUnd4","COyq-InVLWA","6Mvm3g9PV8Q","SZUf4PYXjUg","Q1oJy3pWTyA","n4tQ6eN3k5E","BPobdbmzY9o","RiDhzDhsQU8","a83LhW_CX4g","rgeTSarKZ8c","ypbT6ctKdZI","tL5xfikyJgI","HtSSMx-LbQ4","aKsu112bzHE","FvaE0KofQEA","y2RcYo36boM","dF2dXejdKHM","TbYkJXqdUP0","ywzZXO-A7Pg","fTDtVGmJ_Jc","WCnuqnEkPfM","QALjeAXxDbY","guedmbnJAZM"];
+  assert.equal(new Set(expected).size,expected.length);
+  for(const id of expected){assert.match(id,/^[\w-]{11}$/);assert.ok(source.includes('"'+id+'"'));}
+  const r=await worker.fetch(request('/directory?format=json&sort=recent'),{});
+  const data=await r.json();assert.equal(r.status,200);assert.ok(data.total>=expected.length);
+});

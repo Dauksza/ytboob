@@ -643,6 +643,230 @@ curatedVideos.push(...[
   ]
 ]);
 
+// Additional public creator-linked fitness and fashion uploads; availability may change.
+curatedVideos.push(...[
+  [
+    "AFrWtw7YNlA",
+    "DEDICATE Yoga day 0: Introduction · Yoga With Adriene"
+  ],
+  [
+    "IHkpIh7nj3M",
+    "DEDICATE Yoga day 1: Discern · Yoga With Adriene"
+  ],
+  [
+    "vPgfotShE5s",
+    "DEDICATE Yoga day 3: Observe · Yoga With Adriene"
+  ],
+  [
+    "d7pxa4A5kX8",
+    "DEDICATE Yoga day 4: Feel · Yoga With Adriene"
+  ],
+  [
+    "VEPOOMwpu4g",
+    "DEDICATE Yoga day 5: Flow · Yoga With Adriene"
+  ],
+  [
+    "vOjzbNAaNaU",
+    "DEDICATE Yoga day 6: Core · Yoga With Adriene"
+  ],
+  [
+    "BB9dJrLazBQ",
+    "DEDICATE Yoga day 7: Surya · Yoga With Adriene"
+  ],
+  [
+    "lHwYuOWiGBI",
+    "DEDICATE Yoga day 8: Meditate · Yoga With Adriene"
+  ],
+  [
+    "gYYk16l6FmE",
+    "DEDICATE Yoga day 9: Divine · Yoga With Adriene"
+  ],
+  [
+    "mMd9CGIhqDY",
+    "DEDICATE Yoga day 10: Expand · Yoga With Adriene"
+  ],
+  [
+    "5_5q_vIgPkA",
+    "DEDICATE Yoga day 11: Courage · Yoga With Adriene"
+  ],
+  [
+    "3kou4Oilgc4",
+    "DEDICATE Yoga day 12: Curate · Yoga With Adriene"
+  ],
+  [
+    "an4YPhQKrw0",
+    "DEDICATE Yoga day 13: Space · Yoga With Adriene"
+  ],
+  [
+    "yilBM-v5lho",
+    "DEDICATE Yoga day 14: Grace · Yoga With Adriene"
+  ],
+  [
+    "fBRd9-PoVDU",
+    "DEDICATE Yoga day 15: Reveal · Yoga With Adriene"
+  ],
+  [
+    "mcOVayjqVFE",
+    "DEDICATE Yoga day 16: Dulce · Yoga With Adriene"
+  ],
+  [
+    "xDr-czC0PE4",
+    "DEDICATE Yoga day 24: Balance · Yoga With Adriene"
+  ],
+  [
+    "aJKN6lg9pHA",
+    "DEDICATE Yoga day 28: Dedicate · Yoga With Adriene"
+  ],
+  [
+    "nCHgh0HfFC0",
+    "TRUE Yoga day 2: Trust · Yoga With Adriene"
+  ],
+  [
+    "bsuMjccUA4A",
+    "TRUE Yoga day 3: Stretch · Yoga With Adriene"
+  ],
+  [
+    "ZR9AlxBkpHg",
+    "TRUE Yoga day 4: Floor · Yoga With Adriene"
+  ],
+  [
+    "2A0fxH7AqAU",
+    "TRUE Yoga day 5: High · Yoga With Adriene"
+  ],
+  [
+    "BIdiMg7r7S4",
+    "TRUE Yoga day 6: Kindle · Yoga With Adriene"
+  ],
+  [
+    "tmkZmRcmhhQ",
+    "TRUE Yoga day 7: Salud · Yoga With Adriene"
+  ],
+  [
+    "qmI_ygVOoLU",
+    "TRUE Yoga day 8: Salve · Yoga With Adriene"
+  ],
+  [
+    "cl5--sM3yAQ",
+    "TRUE Yoga day 9: Open · Yoga With Adriene"
+  ],
+  [
+    "AXu8klNl7aw",
+    "TRUE Yoga day 10: Detox · Yoga With Adriene"
+  ],
+  [
+    "6JTyRzegq1k",
+    "TRUE Yoga day 11: Soften · Yoga With Adriene"
+  ],
+  [
+    "sPueBjDLRq8",
+    "TRUE Yoga day 12: Center · Yoga With Adriene"
+  ],
+  [
+    "cNMCZGBquzI",
+    "TRUE Yoga day 13: Strength and Harmony · Yoga With Adriene"
+  ],
+  [
+    "FTo07ejsYoQ",
+    "TRUE Yoga day 14: Listen · Yoga With Adriene"
+  ],
+  [
+    "LLDhuUNTQbw",
+    "TRUE Yoga day 15: Believe · Yoga With Adriene"
+  ],
+  [
+    "nlUbK7uUnd4",
+    "TRUE Yoga day 16: Self Love · Yoga With Adriene"
+  ],
+  [
+    "COyq-InVLWA",
+    "TRUE Yoga day 18: Surrender · Yoga With Adriene"
+  ],
+  [
+    "6Mvm3g9PV8Q",
+    "TRUE Yoga day 19: Thought · Yoga With Adriene"
+  ],
+  [
+    "SZUf4PYXjUg",
+    "TRUE Yoga day 24: Be Kind · Yoga With Adriene"
+  ],
+  [
+    "Q1oJy3pWTyA",
+    "Revolution yoga day 11: Align practice · Yoga With Adriene"
+  ],
+  [
+    "n4tQ6eN3k5E",
+    "Revolution yoga day 12: In Sync practice · Yoga With Adriene"
+  ],
+  [
+    "BPobdbmzY9o",
+    "Deep Core Yoga · Yoga With Adriene"
+  ],
+  [
+    "RiDhzDhsQU8",
+    "Yoga for Abdominal Wall · Yoga With Adriene"
+  ],
+  [
+    "a83LhW_CX4g",
+    "10-minute core yoga workout · Yoga With Adriene"
+  ],
+  [
+    "rgeTSarKZ8c",
+    "Yoga: Finding Your Center · Yoga With Adriene"
+  ],
+  [
+    "ypbT6ctKdZI",
+    "Moon practice yoga · Yoga With Adriene"
+  ],
+  [
+    "tL5xfikyJgI",
+    "Yoga for New Beginnings · Yoga With Adriene"
+  ],
+  [
+    "HtSSMx-LbQ4",
+    "Yoga to Slow Your Roll · Yoga With Adriene"
+  ],
+  [
+    "aKsu112bzHE",
+    "Yoga for Tension Relief · Yoga With Adriene"
+  ],
+  [
+    "FvaE0KofQEA",
+    "Healing Yoga Break · Yoga With Adriene"
+  ],
+  [
+    "y2RcYo36boM",
+    "20-minute express Pilates workout for beginner to moderate levels · Move With Nicole"
+  ],
+  [
+    "dF2dXejdKHM",
+    "20-minute Pilates core workout · Move With Nicole"
+  ],
+  [
+    "TbYkJXqdUP0",
+    "30-minute full-body beginner Pilates · Move With Nicole"
+  ],
+  [
+    "ywzZXO-A7Pg",
+    "30-minute Pilates for beginners · Move With Nicole"
+  ],
+  [
+    "fTDtVGmJ_Jc",
+    "CHANEL Fall-Winter 2025/26 ready-to-wear fashion show"
+  ],
+  [
+    "WCnuqnEkPfM",
+    "CHANEL Cruise 2025/26 fashion show: Lake Como"
+  ],
+  [
+    "QALjeAXxDbY",
+    "CHANEL Cruise 2024/25 fashion show"
+  ],
+  [
+    "guedmbnJAZM",
+    "Gucci Fall Winter 2025 fashion show"
+  ]
+]);
+
 function curatedCatalog() {
   const entries = new Map();
   for (const [id,title] of curatedVideos) {
