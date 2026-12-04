@@ -191,3 +191,37 @@ test('directory retains native and at most one gated display rectangle, no rails
   assert.match(html,/data-ad-src="https:\/\/ytboob\.chrisdauksza\.workers\.dev\/ad-frame\/rectangle"/);
   assert.equal((html.match(/data-play-video/g)||[]).length,5);
 });
+
+test('popunder pilot is age-gated, route-limited and locally capped',async()=>{
+  const {runInNewContext}=await import('node:vm');
+  const script=readFileSync(new URL('../public/age-notice.js',import.meta.url),'utf8');
+  const local=new Map();
+  function visit(path,accepted,storage=local){
+    const scripts=[];let click;
+    const notice={hidden:false};
+    const button={addEventListener(name,fn){click=fn}};
+    const document={
+      createElement(){return {dataset:{},setAttribute(){}}},
+      body:{prepend(){},append(el){scripts.push(el.src)}},
+      head:{append(el){scripts.push(el.src)}},
+      getElementById(id){return id==='age-notice'?notice:id==='age-accept'?button:null},
+      querySelectorAll(){return []},
+      querySelector(){return null}
+    };
+    runInNewContext(script,{document,location:{pathname:path,hash:''},
+      sessionStorage:{getItem(){return accepted?'yes':null},setItem(){}},
+      localStorage:{getItem(k){return storage.get(k)},setItem(k,v){storage.set(k,v)}}
+    });
+    return {scripts,click};
+  }
+  const count=x=>x.scripts.filter(s=>s?.includes('abscloud.org/1/')).length;
+  const first=visit('/',false);
+  assert.equal(count(first),0);
+  first.click();
+  assert.equal(count(first),1);
+  assert.equal(count(visit('/directory',true)),0);
+  assert.equal(count(visit('/medical-education',true,new Map())),0);
+  assert.equal(count(visit('/fitness',true,new Map())),0);
+  local.set('ytboob-popunder-loaded-at-v1',String(Date.now()-86400001));
+  assert.equal(count(visit('/directory',true)),1);
+});

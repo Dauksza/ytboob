@@ -10,9 +10,26 @@
   const button = document.getElementById("age-accept");
   const key = "ytboob-age-notice-v1";
   let adsLoaded = false;
+  // Pilot: initialize the provider tag at most once per browser per rolling 24 hours.
+  // The provider must separately enforce its impression frequency cap.
+  function activatePopunder() {
+    if (!["/","/index","/index.html","/directory"].includes(location.pathname)) return;
+    const key = "ytboob-popunder-loaded-at-v1";
+    try {
+      const now = Date.now();
+      const previous = Number(localStorage.getItem(key) || 0);
+      if (previous > 0 && now - previous < 86400000) return;
+      localStorage.setItem(key, String(now));
+    } catch { return; } // Do not load if the local cap cannot be recorded.
+    const pop = document.createElement("script");
+    pop.dataset.cfasync = "false";
+    pop.src = "https://abscloud.org/1/bafeb97d0c3d31fd0943dfe4fa994bcd";
+    document.head.append(pop);
+  }
   function activateAds() {
     if (adsLoaded) return;
     adsLoaded = true;
+    activatePopunder();
     const social = document.createElement("script");
     social.dataset.cfasync = "false";
     social.async = true;
