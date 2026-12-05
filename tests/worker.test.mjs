@@ -185,10 +185,15 @@ test('directory renders five playable buttons without ads',async()=>{
  assert.equal((html.match(/data-play-video/g)||[]).length,5);
 });
 
-test('all legacy advertising endpoints fail closed; homepage and fallback protected',async()=>{
+test('only the isolated native banner is served; homepage and fallback protected',async()=>{
  for(const host of ['https://ytboob.net','https://ytboob.chrisdauksza.workers.dev']){
   for(const format of ['native','rectangle','monetag','banner']){
    const r=await worker.fetch(new Request(host+'/ad-frame/'+format),{});
+   if (host === 'https://ytboob.chrisdauksza.workers.dev' && format === 'native') {
+    assert.equal(r.status, 200);
+    assert.match(await r.text(), /ea3f2f90ab93f0d77ca0dfd056cff51c/);
+    continue;
+   }
    assert.equal(r.status,410);
    assert.equal(r.headers.get('Cache-Control'),'no-store');
    assert.doesNotMatch(await r.text(),/<script|bauval|abscloud|nap5k/);
