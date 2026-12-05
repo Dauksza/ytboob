@@ -203,7 +203,7 @@ test('only the isolated native banner is served; homepage and fallback protected
   const r=await worker.fetch(request(path),outage);
   assert.equal(r.status,200);
   assert.match(r.headers.get('Content-Security-Policy'),/script-src 'self'/);
-  assert.match(r.headers.get('Content-Security-Policy'),/frame-src https:\/\/www.youtube.com https:\/\/www.youtube-nocookie.com/);
+  assert.equal(r.headers.get('Content-Security-Policy').split('frame-src ')[1], 'https://ytboob.chrisdauksza.workers.dev/ad-frame/native https://www.youtube.com https://www.youtube-nocookie.com');
  }
 });
 
