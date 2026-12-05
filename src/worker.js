@@ -1217,8 +1217,15 @@ const displayFormats = {
   mobile: {key:"3c4dcd0feb10e3717b20dd051fc44614",width:320,height:50}
 };
 
-// Temporary incident response. Existing ad-frame URLs fail closed, including cached pages.
-function adFrame(request) {
+// Only the native placement may run, on the separate ad origin.
+function adFrame(request, url) {
+  if (url.hostname === adHost && url.pathname === "/ad-frame/native" && ["GET","HEAD"].includes(request.method)) {
+    const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Advertisement</title><style>body{margin:0}</style></head><body><div id="container-ea3f2f90ab93f0d77ca0dfd056cff51c"></div><script async data-cfasync="false" src="https://bauval.org/21/ea3f2f90ab93f0d77ca0dfd056cff51c"></script></body></html>';
+    return new Response(request.method === "HEAD" ? null : html, {headers:{
+      "Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Robots-Tag":"noindex",
+      "Content-Security-Policy":"sandbox allow-scripts allow-same-origin; frame-ancestors https://ytboob.net; object-src 'none'; base-uri 'none'"
+    }});
+  }
   return new Response(request.method === "HEAD" ? null : "Advertising temporarily disabled", {
     status: 410,
     headers: {"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-store","X-Robots-Tag":"noindex","Content-Security-Policy":"default-src 'none'; frame-ancestors 'none'"}
@@ -1226,7 +1233,7 @@ function adFrame(request) {
 }
 function navigationProtection(response) {
   const headers = new Headers(response.headers);
-  headers.set("Content-Security-Policy", "script-src 'self'; object-src 'none'; base-uri 'self'; frame-src https://www.youtube.com https://www.youtube-nocookie.com");
+  headers.set("Content-Security-Policy", "script-src 'self'; object-src 'none'; base-uri 'self'; frame-src https://ytboob.chrisdauksza.workers.dev/ad-frame/native https://www.youtube.com https://www.youtube-nocookie.com");
   headers.set("Cache-Control","no-store");
   return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
 }
