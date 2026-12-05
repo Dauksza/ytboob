@@ -9,9 +9,30 @@
   if (!notice) return;
   const button = document.getElementById("age-accept");
   const key = "ytboob-age-notice-v1";
-  // Emergency ad suspension: navigation and playback must never load third-party ad scripts.
+  function mountNativeBanner() {
+    const anchor = location.pathname === "/directory"
+      ? document.querySelector(".directory-first-video, main li")
+      : ["/", "/index", "/index.html"].includes(location.pathname)
+        ? document.querySelector(".catalog-hero") : null;
+    if (!anchor || document.getElementById("native-placement")) return;
+    const placement = document.createElement("aside");
+    placement.id = "native-placement";
+    placement.setAttribute("aria-label","Advertisement");
+    placement.style.cssText = "text-align:center;max-width:720px;margin:1rem auto";
+    const label = document.createElement("small");
+    label.textContent = "Advertisement";
+    const frame = document.createElement("iframe");
+    frame.title = "Native advertisement";
+    frame.loading = "lazy";
+    frame.setAttribute("sandbox","allow-scripts allow-same-origin");
+    frame.style.cssText = "display:block;width:100%;height:250px;border:0";
+    frame.src = "https://ytboob.chrisdauksza.workers.dev/ad-frame/native";
+    placement.append(label,frame);
+    anchor.after(placement);
+  }
   function enter(moveFocus) {
     notice.hidden = true;
+    mountNativeBanner();
     if (["/","/index","/index.html","/directory"].includes(location.pathname)) {
       try { fetch("/api/stats", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"eligible",minimal:true}),keepalive:true}).catch(()=>{}); } catch {}
     }
