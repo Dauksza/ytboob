@@ -47,6 +47,8 @@
         }
       ]
     }
+  },
+  "vars": {
+    "DIRECTORY_ADS_ENABLED": "true"
   }
 }
-

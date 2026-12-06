@@ -1,5 +1,5 @@
 (() => {
-  // Set DIRECTORY_ADS_APPROVED=true only after written platform and network approval.
+  // DIRECTORY_ADS_ENABLED controls mounting; the switch does not certify platform eligibility.
   const shell = document.querySelector('.feed-shell[data-ads-approved="true"]');
   const notice = document.getElementById("age-notice");
   if (!shell || !notice) return;

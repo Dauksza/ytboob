@@ -228,3 +228,14 @@ test('responsive directory uses one grid and defaults to no ad approval',async()
  assert.doesNotMatch(html,/data-ads-approved="true"/);
  assert.match(html,/feed-ad-engine\.js/);
 });
+
+test('production configuration enables only the directory display ad engine',async()=>{
+ const config=JSON.parse(readFileSync(new URL('../wrangler.jsonc',import.meta.url),'utf8'));
+ assert.equal(config.vars.DIRECTORY_ADS_ENABLED,'true');
+ const e=env(async()=>Response.json({rows:[{id:'abcdefghijk',title:'Example',category:'Yoga'}],total:1,page:1,leaders:[]}));
+ e.DIRECTORY_ADS_ENABLED='true';
+ const html=await (await worker.fetch(request('/directory'),e)).text();
+ assert.match(html,/data-ads-approved="true"/);
+ e.DIRECTORY_ADS_ENABLED='false';
+ assert.doesNotMatch(await (await worker.fetch(request('/directory'),e)).text(),/data-ads-approved="true"/);
+});
