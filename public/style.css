@@ -100,3 +100,10 @@
 /* The native hidden attribute must win over generic button styling. */
 [data-play-video][hidden],iframe[data-click-src][hidden]{display:none!important}
 .feed-shell[data-ads-approved="true"] .video-feed{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+
+/* Keep fixed-size creative slots centered and avoid stretching the content grid. */
+.feed-shell[data-ads-approved="true"] .video-feed{grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.feed-ad-unit{align-content:start;align-self:start;min-width:0}
+.feed-ad-unit iframe{background:transparent;color-scheme:dark}
+.feed-ad-top .feed-ad-unit{margin-inline:auto}
+.feed-ad-rail:empty,.feed-ad-top:empty{display:none!important}

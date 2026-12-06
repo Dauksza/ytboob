@@ -239,3 +239,10 @@ test('production configuration enables only the directory display ad engine',asy
  e.DIRECTORY_ADS_ENABLED='false';
  assert.doesNotMatch(await (await worker.fetch(request('/directory'),e)).text(),/data-ads-approved="true"/);
 });
+
+test('ad loader deduplicates placement formats and distinguishes nested frame from verified creative',()=>{
+ const js=readFileSync(new URL('../public/feed-ad-engine.js',import.meta.url),'utf8');
+ assert.match(js,/used\.has\(format\)/);assert.match(js,/creative-frame-unverified/);
+ assert.match(js,/ytboob-ad-script-error/);assert.match(js,/18000/);
+ assert.doesNotMatch(js,/allow-popups|allow-top-navigation/);
+});
