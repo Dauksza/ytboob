@@ -49,6 +49,7 @@
     }
   },
   "vars": {
-    "DIRECTORY_ADS_ENABLED": "true"
+    "DIRECTORY_ADS_ENABLED": "true",
+    "DIRECTORY_AD_FORMATS": "native,rectangle"
   }
 }

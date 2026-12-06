@@ -246,3 +246,14 @@ test('ad loader deduplicates placement formats and distinguishes nested frame fr
  assert.match(js,/ytboob-ad-script-error/);assert.match(js,/18000/);
  assert.doesNotMatch(js,/allow-popups|allow-top-navigation/);
 });
+
+test('production prioritizes historically earning native and rectangle placements',async()=>{
+ const config=JSON.parse(readFileSync(new URL('../wrangler.jsonc',import.meta.url),'utf8'));
+ assert.equal(config.vars.DIRECTORY_AD_FORMATS,"native,rectangle");
+ const e=env(async()=>Response.json({rows:[{id:'abcdefghijk',title:'Example',category:'Yoga'}],total:1,page:1,leaders:[]}));
+ e.DIRECTORY_ADS_ENABLED="true";e.DIRECTORY_AD_FORMATS="native,rectangle,popunder,social,native";
+ const html=await (await worker.fetch(request('/directory'),e)).text();
+ assert.match(html,/data-ad-formats="native,rectangle"/);
+ const js=readFileSync(new URL('../public/feed-ad-engine.js',import.meta.url),'utf8');
+ assert.match(js,/!enabled\.has\(format\)/);
+});

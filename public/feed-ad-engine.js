@@ -5,6 +5,7 @@
   const feed = shell.querySelector(".video-feed");
   const rail = shell.querySelector(".feed-ad-rail");
   const top = shell.querySelector(".feed-ad-top");
+  const enabled = new Set((shell.dataset.adFormats ?? "native,rectangle").split(","));
   const used = new Set(), pending = new Map();
   const debug = new URLSearchParams(location.search).has("addebug");
   let mounted = false;
@@ -50,7 +51,7 @@
     for(const {target,isIntersecting} of entries){if(!isIntersecting)continue;observer.unobserve(target);request(target);}
   },{rootMargin:"250px"}):null;
   function unit(format,width,height,wide=false,tag="li") {
-    if(used.has(format))return null; // One placement key per page.
+    if(!enabled.has(format)||used.has(format))return null; // One placement key per page.
     used.add(format);
     const el=document.createElement(tag);
     el.className="feed-ad-unit"+(wide?" feed-ad-wide":"");
