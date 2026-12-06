@@ -13,7 +13,7 @@
       frame.src = frame.dataset.playerSrc;
       frame.removeAttribute("data-player-src");
     }
-    if (moveFocus && ["/","/index","/index.html"].includes(location.pathname)) {
+    if (["/","/index","/index.html"].includes(location.pathname) && !location.search.includes("archive=1")) {
       location.assign("/directory");
       return;
     }
