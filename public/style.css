@@ -34,3 +34,20 @@
 .native-ad-top{display:block;text-align:center;margin:1rem auto 1.5rem;max-width:100%;overflow:hidden}
 .native-ad-top>small{display:block;color:var(--muted);font-size:11px;letter-spacing:.08em;margin-bottom:.35rem}
 .native-ad-top iframe{max-width:100%;border:0}
+
+/* Full-screen entry acknowledgment; no external resources on the entry screen. */
+#age-notice:not([hidden])~*{display:none!important}
+#age-notice[hidden]{display:none!important}
+#age-notice:not([hidden]){display:grid;place-items:center;min-height:100svh;margin:0;padding:clamp(16px,4vw,48px);background:radial-gradient(ellipse at top,#301d2b,#101014 70%)}
+.entry-card{width:min(100%,690px);padding:clamp(20px,5vw,44px);border:1px solid #41414a;border-radius:22px;background:#19191f}
+.entry-brand{font-size:28px;font-weight:950;letter-spacing:-1px;color:#fff;margin-bottom:18px}
+.entry-brand span{color:var(--pink)}
+.entry-rating{font-weight:800;font-size:12px;letter-spacing:1.5px;color:var(--yellow)}
+#age-title{font-size:clamp(32px,6vw,52px);letter-spacing:-.04em;line-height:1.06;margin-bottom:20px}
+.entry-card p{font-size:15px;line-height:1.6}
+.entry-card .entry-brand{font-size:28px}
+.entry-card .entry-rating{font-size:12px}
+.entry-confirm{border-top:1px solid #41414a;padding-top:18px;color:var(--ink)}
+.entry-card a{text-decoration:underline;text-underline-offset:3px}
+#age-accept{display:block;width:100%;min-height:54px;font-size:19px;letter-spacing:2px;background:var(--pink);color:#101014}
+.entry-exit{display:block;text-align:center;margin-top:16px;color:var(--muted)}
