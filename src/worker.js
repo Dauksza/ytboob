@@ -2,6 +2,29 @@ import { DurableObject } from "cloudflare:workers";
 
 const featuredVideo = {id:"ItR7drqsBzU", start:928};
 const curatedVideos = [
+  ["LOmgwJhVDEg", "Standing Yoga Stretch | 10-Minute Full Body Reset"],
+  ["2dn-mcgyC8s", "7 Minute Morning Meditation | Stillness to Start Your Day."],
+  ["E9AwOaDbclg", "Halloween Yoga | A Red Riding Hood Adventure"],
+  ["BIx5X9c9B_g", "30 Day yoga flow series EMPOWER starts today... and it's not too late to join in the hot sweaty fun."],
+  ["3OsBElyha7Y", "Sleep Better Tonight | 10-Minute Bedtime Flow"],
+  ["R0__e0QTtQw", "Nervous System Reset | 10 minute yoga practice"],
+  ["2vuertFraQI", "25 min Intermediate Yoga Flow - Deepen Your Practice"],
+  ["uHfexadxdXI", "15 min Evening Yoga - Wind Down & Stretch Before Bed"],
+  ["6o4rwGqxzWs", "20 Min. Full Body Stretch with Piano Music | Melt away Stress & Tension"],
+  ["aGcwjh4kETQ", "20 Min. Daily Yoga Stretch | Full Body Routine for All Levels"],
+  ["qxIw2jGSiQQ", "15 Min. Yoga Morgenroutine | Dein perfekter Start in den Tag (auch für Anfänger)"],
+  ["ni-3HCfAUnk", "12 Min Back Pain Relief Stretch | Release Tension & Feel Better Instantly"],
+  ["oIBjTOFVKSE", "Yoga zum Entspannen | Nervensystem beruhigen & Stress loslassen | 30 Min. CALM DOWN YOGA"],
+  ["uaWBg9mPDVE", "Yoga Ganzkörper Flow | Unterkörper stärken & Wirbelsäule mobilisieren | 45 Min. ROOT TO RISE"],
+  ["VW4d7Lqoz8Q", "20 Min. Pilates Workout for Better Posture | Daily Routine for a Strong Back & Healthy Spine"],
+  ["jZ3RMlKU5rE", "10 Min. Pilates Inner Thighs Workout | Lean & Strong Legs for all Levels"],
+  ["M5JYsdvygxI", "15 Min. Pilates Booty Workout | Toned & Round Butt without Equipment (no squats)"],
+  ["f-vouCZ5FUg", "10 Min. Pilates Abs & Core Workout | Daily Burn for all Levels"],
+  ["SPEBWOFleOI", "20 Min. Pilates for Beginners | Full Body Workout for everyday (No Equipment)"],
+  ["SAKuq1a1ZKg", "Geführte Meditation für Innere Ruhe & Stressabbau | Entspannung für jeden Tag ✨"],
+  ["e01Lfv0CD6k", "20 Min. Yoga Ganzkörper Flow 🇬🇷 | Kraft, Beweglichkeit, Balance | Mittelstufe & sportliche Anfänger"],
+  ["4pfCBO3BGvg", "10 Min. Daily Mobility Routine for all Levels | Do this Stretch every day (to stay flexible)"],
+  ["LziFPT6BqNA", "Yoga Slow Flow | Hüften öffnen, Ruhe finden & ganzheitlich wohlfühlen | 30 Min."],
   ["DN7HvEGSt10","The BIGGEST Bikini Haul Ever!"],
   ["5KBxNXFpPr0","SUMMER SWIM Try On with Cupshe | Midsize Curvy Size 8–10"],
   ["HvyiwOFhI80","BIKINI TRY ON HAUL 2025 | My Favorite Swimsuits for Summer"],
@@ -1217,13 +1240,20 @@ const displayFormats = {
   mobile: {key:"3c4dcd0feb10e3717b20dd051fc44614",width:320,height:50}
 };
 
-// Only the native placement may run, on the separate ad origin.
 function adFrame(request, url) {
-  if (url.hostname === adHost && url.pathname === "/ad-frame/native" && ["GET","HEAD"].includes(request.method)) {
-    const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Advertisement</title><style>body{margin:0}</style></head><body><div id="container-ea3f2f90ab93f0d77ca0dfd056cff51c"></div><script async data-cfasync="false" src="https://bauval.org/21/ea3f2f90ab93f0d77ca0dfd056cff51c"></script></body></html>';
+  const format = url.pathname.slice("/ad-frame/".length);
+  if (url.hostname === adHost && ["GET","HEAD"].includes(request.method) && (format === "native" || Object.hasOwn(displayFormats,format))) {
+    let markup;
+    if (format === "native") {
+      markup = '<div id="container-ea3f2f90ab93f0d77ca0dfd056cff51c"></div><script async data-cfasync="false" src="https://bauval.org/21/ea3f2f90ab93f0d77ca0dfd056cff51c"></script>';
+    } else {
+      const {key,width,height} = displayFormats[format];
+      markup = `<script>window.atOptions=${JSON.stringify({key,width,height,format:"iframe",params:{}})}</script><script data-cfasync="false" src="https://bauval.org/22/${key}"></script>`;
+    }
+    const html = '<!doctype html><meta charset="utf-8"><title>Advertisement</title><style>body{margin:0}</style>'+markup;
     return new Response(request.method === "HEAD" ? null : html, {headers:{
       "Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Robots-Tag":"noindex",
-      "Content-Security-Policy":"sandbox allow-scripts allow-same-origin; frame-ancestors https://ytboob.net; object-src 'none'; base-uri 'none'"
+      "Content-Security-Policy":"sandbox allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox; frame-ancestors https://ytboob.net; object-src 'none'; base-uri 'none'"
     }});
   }
   return new Response(request.method === "HEAD" ? null : "Advertising temporarily disabled", {
@@ -1233,7 +1263,7 @@ function adFrame(request, url) {
 }
 function navigationProtection(response) {
   const headers = new Headers(response.headers);
-  headers.set("Content-Security-Policy", "script-src 'self'; object-src 'none'; base-uri 'self'; frame-src https://ytboob.chrisdauksza.workers.dev/ad-frame/native https://www.youtube.com https://www.youtube-nocookie.com");
+  headers.set("Content-Security-Policy", "script-src 'self' https://abscloud.org/1/bafeb97d0c3d31fd0943dfe4fa994bcd https://bauval.org/14/afc1eb06f607a14937bb02f1e4d3e050; object-src 'none'; base-uri 'self'; frame-src https://ytboob.chrisdauksza.workers.dev/ad-frame/ https://www.youtube.com https://www.youtube-nocookie.com");
   headers.set("Cache-Control","no-store");
   return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
 }
@@ -1337,3 +1367,4 @@ export default {async fetch(request,env){
    return request.method==="HEAD" ? new Response(null,{status:failure.status,headers:failure.headers}) : failure;
  }
 }};
+
