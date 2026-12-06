@@ -6,7 +6,7 @@
   // Acknowledgment is not independent age verification.
   function enter(moveFocus) {
     notice.hidden = true;
-    if (["/","/index","/index.html","/directory"].includes(location.pathname)) {
+    if (location.pathname === "/directory" || (["/","/index","/index.html"].includes(location.pathname) && location.search.includes("archive=1"))) {
       try { fetch("/api/stats", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"eligible",minimal:true}),keepalive:true}).catch(()=>{}); } catch {}
     }
     for (const frame of document.querySelectorAll("iframe[data-player-src]")) {
@@ -14,7 +14,7 @@
       frame.removeAttribute("data-player-src");
     }
     if (["/","/index","/index.html"].includes(location.pathname) && !location.search.includes("archive=1")) {
-      location.assign("/directory");
+      location.replace("/directory");
       return;
     }
     if (moveFocus) {

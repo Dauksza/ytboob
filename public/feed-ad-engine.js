@@ -24,7 +24,7 @@
       const source = frame.contentWindow;
       pending.set(source,target);
       setTimeout(() => {
-        if (pending.has(source)) { pending.delete(source); target.remove(); }
+        if (pending.has(source)) { pending.delete(source); const parent=target.parentElement; if(parent?.matches("li.feed-ad-unit")) parent.remove(); else { target.remove(); if(parent && !parent.children.length) parent.hidden=true; } }
       }, 8000);
     }
   }, {rootMargin:"150px"});

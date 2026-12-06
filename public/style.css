@@ -96,3 +96,7 @@
 @media(max-width:1100px){.feed-shell{--feed-sidebar:120px;--feed-card:270px}.feed-ad-rail{display:none!important}}
 @media(max-width:800px){.feed-sidebar{display:none}.feed-body{padding:0 12px 20px}.feed-header{height:auto;min-height:62px;flex-wrap:wrap;gap:9px;padding:10px 12px}.feed-search{order:3;flex-basis:100%;max-width:none}.feed-submit{margin-left:auto}.feed-chips{top:112px;order:0;width:auto}.feed-shell{--feed-card:230px}}
 @media(max-width:520px){.feed-shell{--feed-card:300px;--feed-gap:16px}.feed-card{min-height:0}.feed-header .brand{font-size:22px}.feed-chip{font-size:12px}.feed-meta h3{font-size:15px}.feed-pagination nav{order:0;width:auto}}
+
+/* The native hidden attribute must win over generic button styling. */
+[data-play-video][hidden],iframe[data-click-src][hidden]{display:none!important}
+.feed-shell[data-ads-approved="true"] .video-feed{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
