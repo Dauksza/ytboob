@@ -29,6 +29,10 @@
   ],
   "routes": [
     {
+      "pattern": "ads.ytboob.net",
+      "custom_domain": true
+    },
+    {
       "pattern": "ytboob.net",
       "custom_domain": true
     }
@@ -45,3 +49,4 @@
     }
   }
 }
+

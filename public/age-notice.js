@@ -20,7 +20,7 @@
     anchor.after(placement);
     const pending = new Map();
     window.addEventListener("message", event => {
-      if (event.origin !== "null" || event.data?.type !== "ytboob-ad-content") return;
+      if (event.origin !== "https://ads.ytboob.net" || event.data?.type !== "ytboob-ad-content") return;
       const unit = pending.get(event.source);
       if (unit) { unit.hidden = false; pending.delete(event.source); }
     });
@@ -35,8 +35,8 @@
       frame.width = width;
       frame.height = height;
       frame.style.cssText = "display:block;max-width:100%;border:0";
-      frame.setAttribute("sandbox","allow-scripts allow-popups allow-popups-to-escape-sandbox");
-      frame.src = "/ad-frame/" + format;
+      frame.setAttribute("sandbox","allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox");
+      frame.src = "https://ads.ytboob.net/ad-frame/" + format;
       unit.append(label, frame);
       placement.append(unit);
       const source = frame.contentWindow;

@@ -1242,7 +1242,7 @@ const displayFormats = {
 
 function adFrame(request, url) {
   const format = url.pathname.slice("/ad-frame/".length);
-  if (url.hostname === "ytboob.net" && ["GET","HEAD"].includes(request.method) && (["native","social"].includes(format) || Object.hasOwn(displayFormats,format))) {
+  if (url.hostname === "ads.ytboob.net" && ["GET","HEAD"].includes(request.method) && (["native","social"].includes(format) || Object.hasOwn(displayFormats,format))) {
     let markup;
     if (format === "native") {
       markup = '<div id="container-ea3f2f90ab93f0d77ca0dfd056cff51c"></div><script async data-cfasync="false" src="https://bauval.org/21/ea3f2f90ab93f0d77ca0dfd056cff51c"></script>';
@@ -1271,7 +1271,7 @@ function adFrame(request, url) {
     const html = '<!doctype html><meta charset="utf-8"><meta name="referrer" content="origin"><title>Advertisement</title><style>body{margin:0;background:transparent}</style>'+monitor+markup;
     return new Response(request.method === "HEAD" ? null : html, {headers:{
       "Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Robots-Tag":"noindex",
-      "Content-Security-Policy":"sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox; frame-ancestors https://ytboob.net; object-src 'none'; base-uri 'none'"
+      "Content-Security-Policy":"sandbox allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox; frame-ancestors https://ytboob.net; object-src 'none'; base-uri 'none'"
     }});
   }
   return new Response(request.method === "HEAD" ? null : "Advertising temporarily disabled", {
@@ -1281,7 +1281,7 @@ function adFrame(request, url) {
 }
 function navigationProtection(response) {
   const headers = new Headers(response.headers);
-  headers.set("Content-Security-Policy", "script-src 'self'; object-src 'none'; base-uri 'self'; frame-src https://ytboob.net/ad-frame/ https://www.youtube.com https://www.youtube-nocookie.com");
+  headers.set("Content-Security-Policy", "script-src 'self'; object-src 'none'; base-uri 'self'; frame-src https://ads.ytboob.net/ad-frame/ https://www.youtube.com https://www.youtube-nocookie.com");
   headers.set("Cache-Control","no-store");
   return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
 }
@@ -1343,7 +1343,7 @@ function directoryFallback(request,url) {
 export default {async fetch(request,env){
  const u=new URL(request.url);
  if(u.pathname.startsWith('/ad-frame/')) return adFrame(request,u);
- if(u.hostname===adHost) {
+ if(u.hostname===adHost || u.hostname==="ads.ytboob.net") {
    if(!['GET','HEAD'].includes(request.method)) return new Response('Forbidden',{status:403});
    return Response.redirect('https://ytboob.net' + u.pathname + u.search,302);
  }

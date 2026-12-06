@@ -188,13 +188,13 @@ test('directory renders five playable buttons without ads',async()=>{
 });
 
 test('only approved isolated banners are served; homepage and fallback protected',async()=>{
- for(const host of ['https://ytboob.net','https://ytboob.chrisdauksza.workers.dev']){
+ for(const host of ['https://ads.ytboob.net','https://ytboob.net','https://ytboob.chrisdauksza.workers.dev']){
   for(const format of ['native','social','popunder','shortRail','tallRail','rectangle','mobile','banner','leaderboard','monetag','invalid']){
    const r=await worker.fetch(new Request(host+'/ad-frame/'+format),{});
-   if (host === 'https://ytboob.net' && !['popunder','monetag','invalid'].includes(format)) {
+   if (host === 'https://ads.ytboob.net' && !['popunder','monetag','invalid'].includes(format)) {
     assert.equal(r.status, 200);
     assert.match(await r.text(), format === 'native' ? /ea3f2f90ab93f0d77ca0dfd056cff51c/ : format === 'social' ? /afc1eb06/ : /window.atOptions=/);
-    assert.doesNotMatch(r.headers.get('Content-Security-Policy'),/allow-same-origin|allow-top-navigation/);
+    assert.doesNotMatch(r.headers.get('Content-Security-Policy'),/allow-top-navigation/);
     continue;
    }
    assert.equal(r.status,410);
@@ -206,7 +206,7 @@ test('only approved isolated banners are served; homepage and fallback protected
   const r=await worker.fetch(request(path),outage);
   assert.equal(r.status,200);
   assert.match(r.headers.get('Content-Security-Policy'),/script-src 'self'/);
-  assert.equal(r.headers.get('Content-Security-Policy').split('frame-src ')[1], 'https://ytboob.net/ad-frame/ https://www.youtube.com https://www.youtube-nocookie.com');
+  assert.equal(r.headers.get('Content-Security-Policy').split('frame-src ')[1], 'https://ads.ytboob.net/ad-frame/ https://www.youtube.com https://www.youtube-nocookie.com');
  }
 });
 
