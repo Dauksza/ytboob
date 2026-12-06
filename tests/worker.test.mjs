@@ -142,7 +142,7 @@ test('minimal interaction skips aggregate reads in the Durable Object',async()=>
 test('homepage has no mounted advertisements during suspension',()=>{
  const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
  assert.doesNotMatch(html,/data-native-slot|data-ad-src|abscloud\.org|bauval\.org/);
- assert.ok(html.includes('/age-notice.js?v=20261206-display'));
+ assert.ok(html.includes('/age-notice.js?v=20261206-entry'));
 });
 test('directory preserves playback and blocks third-party scripts',async()=>{
  const r=await worker.fetch(request('/directory'),env(async()=>Response.json({rows:[{id:'abcdefghijk',title:'Example',category:'Yoga'}],total:1,page:1,leaders:[]})));
@@ -171,12 +171,16 @@ test('owner-supplied batch is deduplicated and labeled unverified',()=>{
   assert.ok(source.includes('Unverified community video · '));
 });
 
-test('age notice mounts approved interactive units after entry',()=>{
+test('entry notice requires renewed acknowledgment without mounting third-party ads',()=>{
  const age=readFileSync(new URL('../public/age-notice.js',import.meta.url),'utf8');
- assert.doesNotMatch(age + source, /abscloud\.org|bafeb97d0c3d31fd0943dfe4fa994bcd/);
- assert.ok(age.includes('addFrame("social"'));
- assert.match(age,/notice.hidden = true;\s+mountAdvertising\(\)/);
- assert.ok(age.includes('notice.hidden = true'));
+ const home=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
+ assert.match(age,/ytboob-age-notice-v2/);
+ assert.match(age,/notice.hidden = true/);
+ assert.doesNotMatch(age,/ad-frame|mountAdvertising|bauval\.org/);
+ assert.match(home,/id="age-accept" type="button">ENTER</);
+ assert.match(home,/at least 18 years old/);
+ assert.match(home,/do not independently verify/);
+ assert.match(source,/id="age-accept" type="button">ENTER</);
 });
 test('directory renders five playable buttons without ads',async()=>{
  const rows=Array.from({length:5},(_,i)=>({id:'abcdefghij'+i,title:'Example '+i,category:'Yoga'}));
@@ -191,10 +195,10 @@ test('only approved isolated banners are served; homepage and fallback protected
  for(const host of ['https://ads.ytboob.net','https://ytboob.net','https://ytboob.chrisdauksza.workers.dev']){
   for(const format of ['native','social','popunder','shortRail','tallRail','rectangle','mobile','banner','leaderboard','monetag','invalid']){
    const r=await worker.fetch(new Request(host+'/ad-frame/'+format),{});
-   if (host === 'https://ads.ytboob.net' && !['popunder','monetag','invalid'].includes(format)) {
+   if (host === 'https://ads.ytboob.net' && !['social','popunder','monetag','invalid'].includes(format)) {
     assert.equal(r.status, 200);
     assert.match(await r.text(), format === 'native' ? /ea3f2f90ab93f0d77ca0dfd056cff51c/ : format === 'social' ? /afc1eb06/ : /window.atOptions=/);
-    assert.doesNotMatch(r.headers.get('Content-Security-Policy'),/allow-top-navigation/);
+    assert.doesNotMatch(r.headers.get('Content-Security-Policy'),/allow-top-navigation|allow-popups/);
     continue;
    }
    assert.equal(r.status,410);
@@ -215,3 +219,12 @@ test('only approved isolated banners are served; homepage and fallback protected
  assert.equal(response.status,204);
 });
 
+
+test('responsive directory uses one grid and defaults to no ad approval',async()=>{
+ const rows=Array.from({length:24},(_,i)=>({id:('abcdefgh'+String(i).padStart(3,'0')),title:'Example '+i,category:'Yoga'}));
+ const r=await worker.fetch(request('/directory'),env(async()=>Response.json({rows,total:48,page:1,leaders:[]})));
+ const html=await r.text();
+ assert.match(html,/class="video-feed"/);assert.equal((html.match(/data-play-video/g)||[]).length,24);
+ assert.doesNotMatch(html,/data-ads-approved="true"/);
+ assert.match(html,/feed-ad-engine\.js/);
+});

@@ -60,3 +60,6 @@ Remove the active 300×250 display rectangle from homepage, directory and fallba
 
 ### Emergency ad suspension (2026-12-04)
 User reported navigation redirecting to advertising. Temporarily remove all mounted third-party ad scripts and frames, return uncached 410 for legacy ad-frame endpoints, and enforce same-origin-only scripts on homepage and directory responses. Preserve normal navigation, YouTube frames, catalog and counters. Previously opened browser tabs must be closed or refreshed. Do not re-enable direct-page Popunder/Social Bar tags without isolated testing. Actual provider responsible is unconfirmed.
+
+## Feed layout and advertising
+The directory now uses 24-item pages, a responsive video grid, search and category navigation, and one active embedded player at a time. The entry screen is an acknowledgment, not independent age verification. The ad engine is disabled by default. Set the Worker variable DIRECTORY_ADS_APPROVED=true only after confirming that the catalog is eligible under YouTube terms, applicable law and the advertising network's placement rules. Approved layouts reserve up to 12 labeled placements per page, lazily load near the viewport and remove timed-out units. Social bar, popunders and iframe popup privileges are disabled. Test ad fill and click behavior before enabling production inventory.
