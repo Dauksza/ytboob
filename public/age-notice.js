@@ -18,6 +18,12 @@
     placement.setAttribute("aria-label", "Advertisements");
     placement.style.cssText = "display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:12px;margin:1rem auto;max-width:100%";
     anchor.after(placement);
+    const pending = new Map();
+    window.addEventListener("message", event => {
+      if (event.origin !== "null" || event.data?.type !== "ytboob-ad-content") return;
+      const unit = pending.get(event.source);
+      if (unit) { unit.hidden = false; pending.delete(event.source); }
+    });
     function addFrame(format, width, height) {
       const unit = document.createElement("div");
       unit.style.cssText = "max-width:100%;text-align:center";
@@ -25,14 +31,17 @@
       label.textContent = "Advertisement";
       const frame = document.createElement("iframe");
       frame.title = format + " advertisement";
-      frame.loading = "lazy";
+      frame.referrerPolicy = "origin";
       frame.width = width;
       frame.height = height;
       frame.style.cssText = "display:block;max-width:100%;border:0";
-      frame.setAttribute("sandbox","allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox");
-      frame.src = "https://ytboob.chrisdauksza.workers.dev/ad-frame/" + format;
+      frame.setAttribute("sandbox","allow-scripts allow-popups allow-popups-to-escape-sandbox");
+      frame.src = "/ad-frame/" + format;
       unit.append(label, frame);
       placement.append(unit);
+      const source = frame.contentWindow;
+      pending.set(source, unit);
+      setTimeout(() => { if (pending.has(source)) unit.hidden = true; }, 6500);
     }
     const width = placement.clientWidth;
     addFrame("native", Math.min(width,720), 250);
@@ -44,16 +53,7 @@
       addFrame("shortRail",160,300);
       addFrame("tallRail",160,600);
     }
-    for (const src of [
-      "https://bauval.org/14/afc1eb06f607a14937bb02f1e4d3e050",
-      "https://abscloud.org/1/bafeb97d0c3d31fd0943dfe4fa994bcd"
-    ]) {
-      const script = document.createElement("script");
-      script.async = true;
-      script.dataset.cfasync = "false";
-      script.src = src;
-      document.body.append(script);
-    }
+    addFrame("social", Math.min(width,360), 120);
   }
   function enter(moveFocus) {
     notice.hidden = true;
