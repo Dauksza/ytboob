@@ -27,7 +27,14 @@
     else if(type==="ytboob-ad-frame") {
       if(unit.dataset.adStatus!=="creative-detected") status(unit,"creative-frame-unverified");
     } else if(type==="ytboob-ad-script-loaded") {
-      if(unit.dataset.adStatus==="requested") status(unit,"script-loaded");
+      if(unit.dataset.adStatus==="requested") {
+        status(unit,"script-loaded");
+        setTimeout(()=>{
+          if(unit.dataset.adStatus!=="script-loaded")return;
+          pending.delete(event.source);
+          status(unit,"no-creative-detected");remove(unit);
+        },6500);
+      }
     } else if(type==="ytboob-ad-script-error") {
       status(unit,"script-error");pending.delete(event.source);remove(unit);
     }

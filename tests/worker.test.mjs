@@ -257,3 +257,28 @@ test('production prioritizes historically earning native and rectangle placement
  const js=readFileSync(new URL('../public/feed-ad-engine.js',import.meta.url),'utf8');
  assert.match(js,/!enabled\.has\(format\)/);
 });
+
+test('ad monitor recognizes native titles and populated inline frames and ignores empty frames', async()=>{
+  const response = await worker.fetch(new Request('https://ads.ytboob.net/ad-frame/native'),{});
+  const monitor = (await response.text()).match(/<script>([\s\S]*?)<\/script>/)[1];
+  const {runInNewContext} = await import('node:vm');
+  const messages = [];
+  let check;
+  const doc = {defaultView:{getComputedStyle:()=>({display:'block',visibility:'visible',backgroundImage:'none'})},querySelectorAll:()=>[]};
+  const element = (tag, text='', extra={}) => ({
+    tagName:tag, textContent:text, ownerDocument:doc,
+    getBoundingClientRect:()=>({width:300,height:50}),
+    matches:selector=>selector.includes('__title') && tag==='DIV', ...extra
+  });
+  runInNewContext(monitor,{
+    document:doc,parent:{postMessage:msg=>messages.push(msg.type)},
+    window:{addEventListener(){}},MutationObserver:class {observe(){}},
+    setTimeout:fn=>{check=fn;}
+  });
+  doc.querySelectorAll=()=>[element('IFRAME','',{src:'about:blank',contentDocument:{querySelectorAll:()=>[]}})];
+  check();assert.deepEqual(messages,[]);
+  doc.querySelectorAll=()=>[element('DIV','Real campaign headline')];
+  check();assert.equal(messages.pop(),'ytboob-ad-content');
+  doc.querySelectorAll=()=>[element('IFRAME','',{src:'about:blank',contentDocument:{querySelectorAll:()=>[element('IMG','',{complete:true,naturalWidth:300})]}})];
+  check();assert.equal(messages.pop(),'ytboob-ad-content');
+});
