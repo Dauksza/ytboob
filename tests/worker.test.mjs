@@ -203,13 +203,14 @@ test('legacy wrappers are retired and only the enabled directory can load Traffi
  for(const path of ['/','/index','/index.html','/directory']){
   const r=await worker.fetch(request(path),outage);
   assert.equal(r.status,200);
-  assert.doesNotMatch(r.headers.get('Content-Security-Policy'),/ads\.ytboob\.net|tybacogytygogi/);
+  assert.doesNotMatch(r.headers.get('Content-Security-Policy'),/ads\.ytboob\.net|tybacogytygogi|unsafe-inline/);
  }
  const e=env(async()=>Response.json({rows:[],total:0,page:1,leaders:[]}));
  e.DIRECTORY_ADS_ENABLED="true";
  const r=await worker.fetch(request('/directory'),e);
  assert.match(r.headers.get('Content-Security-Policy'),/script-src 'self' https:\/\/cdn\.tybacogytygogi\.com\/sdk\/v1\/ https:\/\/jssdk\.tybacogytygogi\.com;/);
- assert.doesNotMatch(r.headers.get('Content-Security-Policy'),/ads\.ytboob\.net|unsafe-inline/);
+ assert.match(r.headers.get('Content-Security-Policy'),/script-src-elem 'self' https:\/\/cdn\.tybacogytygogi\.com\/sdk\/v1\/ https:\/\/jssdk\.tybacogytygogi\.com 'unsafe-inline'; script-src-attr 'none';/);
+ assert.doesNotMatch(r.headers.get('Content-Security-Policy'),/ads\.ytboob\.net|unsafe-eval/);
  assert.doesNotMatch(await r.text(),/cdn\.tybacogytygogi\.com|data-ts-spot/);
 });
 

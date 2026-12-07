@@ -1250,7 +1250,11 @@ function navigationProtection(response, directAds=false) {
   const headers = new Headers(response.headers);
   const adScripts = directAds ? " https://cdn.tybacogytygogi.com/sdk/v1/ https://jssdk.tybacogytygogi.com" : "";
   const adFrames = directAds ? " https://tybacogytygogi.com https://*.tybacogytygogi.com" : "";
-  headers.set("Content-Security-Policy", "script-src 'self'"+adScripts+"; object-src 'none'; base-uri 'self'; frame-src https://www.youtube.com https://www.youtube-nocookie.com"+adFrames);
+  // TrafficStars writes a per-impression inline bootstrap into its own about:blank
+  // creative document, which inherits this page's policy. Permit script elements
+  // on the ad-enabled directory only; keep handler attributes and eval blocked.
+  const adElements = directAds ? "; script-src-elem 'self'"+adScripts+" 'unsafe-inline'; script-src-attr 'none'" : "";
+  headers.set("Content-Security-Policy", "script-src 'self'"+adScripts+adElements+"; object-src 'none'; base-uri 'self'; frame-src https://www.youtube.com https://www.youtube-nocookie.com"+adFrames);
   headers.set("Cache-Control","no-store");
   return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
 }
