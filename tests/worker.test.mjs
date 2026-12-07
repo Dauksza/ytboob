@@ -197,7 +197,9 @@ test('only approved isolated banners are served; homepage and fallback protected
    const r=await worker.fetch(new Request(host+'/ad-frame/'+format),{});
    if (host === 'https://ads.ytboob.net' && !['social','popunder','monetag','invalid'].includes(format)) {
     assert.equal(r.status, 200);
-    assert.match(await r.text(), format === 'native' ? /ea3f2f90ab93f0d77ca0dfd056cff51c/ : format === 'social' ? /afc1eb06/ : /window.atOptions=/);
+    const markup=await r.text();
+    if(format==='rectangle') assert.doesNotMatch(markup,/window\.atOptions=|<script[^>]+src="https:\/\/bauval\.org/);
+    assert.match(markup, format === 'native' ? /ea3f2f90ab93f0d77ca0dfd056cff51c/ : format === 'rectangle' ? /data-ts-spot="17df411bb2294ede9328598b19649662"/ : /window.atOptions=/);
     assert.doesNotMatch(r.headers.get('Content-Security-Policy'),/allow-top-navigation|allow-popups/);
     continue;
    }

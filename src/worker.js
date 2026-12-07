@@ -1254,6 +1254,9 @@ function adFrame(request, url) {
     let markup;
     if (format === "native") {
       markup = '<div id="container-ea3f2f90ab93f0d77ca0dfd056cff51c"></div><script async data-cfasync="false" src="https://bauval.org/21/ea3f2f90ab93f0d77ca0dfd056cff51c"></script>';
+    } else if (format === "rectangle") {
+      // TrafficStars 300x250 in-feed spot, served only inside the existing sandbox.
+      markup = '<script async defer data-cfasync="false" src="https://cdn.tybacogytygogi.com/sdk/v1/dd.ms.js" data-ts-spot="17df411bb2294ede9328598b19649662" data-ts-domain="tybacogytygogi.com"></script>';
     } else {
       const {key,width,height} = displayFormats[format];
       markup = `<script>window.atOptions=${JSON.stringify({key,width,height,format:"iframe",params:{}})}</script><script data-cfasync="false" src="https://bauval.org/22/${key}"></script>`;
@@ -1294,7 +1297,7 @@ function adFrame(request, url) {
           const state = inspect(document);
           if (state !== 'empty') send('ytboob-ad-' + state);
         };
-        const provider = el => el.tagName==='SCRIPT'&&el.src.startsWith('https://bauval.org/');
+        const provider = el => el.tagName==='SCRIPT'&&(el.src.startsWith('https://bauval.org/')||el.src==='https://cdn.tybacogytygogi.com/sdk/v1/dd.ms.js');
         window.addEventListener('load',e=>{if(provider(e.target))send('ytboob-ad-script-loaded');report();},true);
         window.addEventListener('error',e=>{if(provider(e.target))send('ytboob-ad-script-error');},true);
         new MutationObserver(report).observe(document.documentElement,{childList:true,subtree:true,attributes:true});
