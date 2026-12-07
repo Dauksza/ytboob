@@ -191,29 +191,26 @@ test('directory renders five playable buttons without ads',async()=>{
  assert.equal((html.match(/data-play-video/g)||[]).length,5);
 });
 
-test('only approved isolated banners are served; homepage and fallback protected',async()=>{
+test('legacy wrappers are retired and only the enabled directory can load TrafficStars',async()=>{
  for(const host of ['https://ads.ytboob.net','https://ytboob.net','https://ytboob.chrisdauksza.workers.dev']){
-  for(const format of ['native','social','popunder','shortRail','tallRail','rectangle','mobile','banner','leaderboard','monetag','invalid']){
+  for(const format of ['native','rectangle','banner','popunder']){
    const r=await worker.fetch(new Request(host+'/ad-frame/'+format),{});
-   if (host === 'https://ads.ytboob.net' && ['native','rectangle'].includes(format)) {
-    assert.equal(r.status, 200);
-    const markup=await r.text();
-    assert.doesNotMatch(markup,/window\.atOptions=|<script[^>]+src="https:\/\/bauval\.org/);
-    assert.match(markup, format === 'native' ? /data-ts-spot="5e6540a35aa546aa8bdef0fb52cfb0c8"/ : /data-ts-spot="17df411bb2294ede9328598b19649662"/);
-    assert.doesNotMatch(r.headers.get('Content-Security-Policy'),/allow-top-navigation|allow-popups/);
-    continue;
-   }
    assert.equal(r.status,410);
    assert.equal(r.headers.get('Cache-Control'),'no-store');
-   assert.doesNotMatch(await r.text(),/<script|bauval|abscloud|nap5k/);
+   assert.doesNotMatch(await r.text(),/<script/);
   }
  }
  for(const path of ['/','/index','/index.html','/directory']){
   const r=await worker.fetch(request(path),outage);
   assert.equal(r.status,200);
-  assert.match(r.headers.get('Content-Security-Policy'),/script-src 'self'/);
-  assert.equal(r.headers.get('Content-Security-Policy').split('frame-src ')[1], 'https://ads.ytboob.net/ad-frame/ https://www.youtube.com https://www.youtube-nocookie.com');
+  assert.doesNotMatch(r.headers.get('Content-Security-Policy'),/ads\.ytboob\.net|tybacogytygogi/);
  }
+ const e=env(async()=>Response.json({rows:[],total:0,page:1,leaders:[]}));
+ e.DIRECTORY_ADS_ENABLED="true";
+ const r=await worker.fetch(request('/directory'),e);
+ assert.match(r.headers.get('Content-Security-Policy'),/script-src 'self' https:\/\/cdn\.tybacogytygogi\.com\/sdk\/v1\/ https:\/\/jssdk\.tybacogytygogi\.com;/);
+ assert.doesNotMatch(r.headers.get('Content-Security-Policy'),/ads\.ytboob\.net|unsafe-inline/);
+ assert.doesNotMatch(await r.text(),/cdn\.tybacogytygogi\.com|data-ts-spot/);
 });
 
  test('eligible pageview telemetry is accepted and minimal',async()=>{
@@ -242,11 +239,13 @@ test('production configuration enables only the directory display ad engine',asy
  assert.doesNotMatch(await (await worker.fetch(request('/directory'),e)).text(),/data-ads-approved="true"/);
 });
 
-test('ad loader deduplicates placement formats and distinguishes nested frame from verified creative',()=>{
+test('ad loader uses only registered TrafficStars tags and no wrapper or popunders',()=>{
  const js=readFileSync(new URL('../public/feed-ad-engine.js',import.meta.url),'utf8');
- assert.match(js,/used\.has\(format\)/);assert.match(js,/creative-frame-unverified/);
- assert.match(js,/ytboob-ad-script-error/);assert.match(js,/18000/);
- assert.doesNotMatch(js,/allow-popups|allow-top-navigation/);
+ assert.match(js,/used\.has\(format\)/);
+ assert.match(js,/5e6540a35aa546aa8bdef0fb52cfb0c8/);
+ assert.match(js,/17df411bb2294ede9328598b19649662/);
+ assert.match(js,/cdn\.tybacogytygogi\.com\/sdk\/v1\/dd\.ms\.js/);
+ assert.doesNotMatch(js,/createElement\(["']iframe|\/ad-frame\/|ads\.ytboob|window\.open|allow-popups|allow-top-navigation/);
 });
 
 test('production prioritizes historically earning native and rectangle placements',async()=>{
@@ -260,27 +259,25 @@ test('production prioritizes historically earning native and rectangle placement
  assert.match(js,/!enabled\.has\(format\)/);
 });
 
-test('ad monitor recognizes native titles and populated inline frames and ignores empty frames', async()=>{
-  const response = await worker.fetch(new Request('https://ads.ytboob.net/ad-frame/native'),{});
-  const monitor = (await response.text()).match(/<script>([\s\S]*?)<\/script>/)[1];
-  const {runInNewContext} = await import('node:vm');
-  const messages = [];
-  let check;
-  const doc = {defaultView:{getComputedStyle:()=>({display:'block',visibility:'visible',backgroundImage:'none'})},querySelectorAll:()=>[]};
-  const element = (tag, text='', extra={}) => ({
-    tagName:tag, textContent:text, ownerDocument:doc,
-    getBoundingClientRect:()=>({width:300,height:50}),
-    matches:selector=>selector.includes('__title') && tag==='DIV', ...extra
-  });
-  runInNewContext(monitor,{
-    document:doc,parent:{postMessage:msg=>messages.push(msg.type)},
-    window:{addEventListener(){}},MutationObserver:class {observe(){}},
-    setTimeout:fn=>{check=fn;}
-  });
-  doc.querySelectorAll=()=>[element('IFRAME','',{src:'about:blank',contentDocument:{querySelectorAll:()=>[]}})];
-  check();assert.deepEqual(messages,[]);
-  doc.querySelectorAll=()=>[element('DIV','Real campaign headline')];
-  check();assert.equal(messages.pop(),'ytboob-ad-content');
-  doc.querySelectorAll=()=>[element('IFRAME','',{src:'about:blank',contentDocument:{querySelectorAll:()=>[element('IMG','',{complete:true,naturalWidth:300})]}})];
-  check();assert.equal(messages.pop(),'ytboob-ad-content');
+test('TrafficStars scripts are appended to two directory slots only after acknowledgment',async()=>{
+ const {runInNewContext}=await import('node:vm');
+ const script=readFileSync(new URL('../public/feed-ad-engine.js',import.meta.url),'utf8');
+ const notice={hidden:false};
+ const children=[];
+ const top={append:el=>children.push(el)};
+ const card={after:el=>children.push(el)};
+ const feed={clientWidth:360,querySelectorAll:()=>[card]};
+ let acknowledge;
+ const document={
+   querySelector:()=>({dataset:{adFormats:'native,rectangle'},querySelector:sel=>sel==='.video-feed'?feed:top}),
+   getElementById:id=>id==='age-notice'?notice:{addEventListener:(ev,cb)=>{assert.equal(ev,'click');acknowledge=cb;}},
+   createElement:tag=>({tag,dataset:{},children:[],append(el){this.children.push(el);},setAttribute(){},addEventListener(){}})
+ };
+ runInNewContext(script,{document,requestAnimationFrame:fn=>fn(),setTimeout:()=>1});
+ assert.equal(children.length,0);
+ notice.hidden=true;
+ acknowledge();
+ acknowledge();
+ assert.equal(children.length,2);
+ assert.deepEqual(children.map(el=>el.children.find(c=>c.tag==='script').dataset.tsSpot),['5e6540a35aa546aa8bdef0fb52cfb0c8','17df411bb2294ede9328598b19649662']);
 });
