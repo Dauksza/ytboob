@@ -1139,9 +1139,9 @@ async function directory(request, env) {
     if (options.sort !== "mixed") query.set("sort", options.sort);
     return '<a class="feed-chip"'+(category===options.category?' aria-current="page"':'')+' href="/directory'+(query.size?'?'+escapeHtml(query.toString()):'')+'">'+escapeHtml(category||"All")+'</a>';
   }).join("");
-  const enabledFormats = String(env.DIRECTORY_AD_FORMATS ?? "native,rectangle").split(",").map(s=>s.trim()).filter(s=>Object.hasOwn(trafficStarsSpots,s));
+  const enabledFormats = String(env.DIRECTORY_AD_FORMATS ?? "native,rectangle").split(",").map(s=>s.trim()).filter(s=>trafficStarsFormats.has(s));
   const approval = env.DIRECTORY_ADS_ENABLED === "true" ? ' data-ads-approved="true" data-ad-formats="' + escapeHtml([...new Set(enabledFormats)].join(",")) + '"' : '';
-  const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + pageTitle + '</title>' + robotsMeta + '<meta name="rating" content="adult"><meta name="description" content="' + description + '"><link rel="canonical" href="https://ytboob.net' + browsePath + '"><meta property="og:site_name" content="YTBOOB.net"><meta property="og:type" content="website"><meta property="og:title" content="' + pageTitle + '"><meta property="og:description" content="' + description + '"><meta property="og:url" content="https://ytboob.net' + browsePath + '"><meta property="og:image" content="https://ytboob.net/og-image.png"><meta name="twitter:card" content="summary_large_image"><link rel="alternate" type="application/json" title="Directory catalog" href="/directory?format=json"><link rel="stylesheet" href="/style.css?v=20261206-native1"></head><body><section id="age-notice" aria-labelledby="age-title"><div class="entry-card"><p class="entry-brand">YT<span>BOOB</span>.NET</p><p class="entry-rating">18+ ONLY · CONTENT NOTICE</p><h1 id="age-title">Before you enter</h1><p>YTBOOB is an independent directory of links to videos uploaded to YouTube by third parties. We do not host or own the linked videos and are not affiliated with YouTube or Google.</p><p>Linked videos may contain nudity, mature themes or material some viewers find offensive. YouTube maintains its own content policies and moderation procedures. We do not independently verify every video or guarantee its content, availability, accuracy or suitability.</p><p>External websites may have separate privacy practices, terms and advertising. To the extent permitted by applicable law, YTBOOB disclaims liability arising from your voluntary access to third-party content.</p><p class="entry-confirm"><strong>By clicking ENTER, you affirm that you are at least 18 years old, understand this notice and voluntarily choose to continue under our <a href="/terms">Terms of Use</a> and <a href="/privacy">Privacy Policy</a>.</strong></p><button id="age-accept" type="button">ENTER</button><a class="entry-exit" href="about:blank">Leave site</a><noscript><p>JavaScript is required to acknowledge this notice.</p></noscript></div></section><script defer src="/age-notice.js?v=20261206-native1"></script><div class="feed-shell"' + approval + '><header class="feed-header"><a class="brand" href="/">YT<span>BOOB</span><small>.NET</small></a><form class="feed-search" action="/directory" method="get" role="search"><input aria-label="Search video titles" type="search" name="q" value="' + escapeHtml(options.q) + '" placeholder="Search videos" maxlength="160"><button type="submit">Search</button></form><a class="feed-submit" href="#submit-video">+ Submit</a></header><div class="feed-body"><aside class="feed-sidebar"><nav aria-label="Main navigation"><a href="/directory">Home</a><a href="/directory?sort=recent">Recently added</a><a href="/directory?sort=title">Title A–Z</a><a href="#submit-video">Submit a link</a><a href="/fitness">Fitness resources</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a></nav></aside><main class="feed-main"><nav class="feed-chips" aria-label="Video categories">' + chips + '</nav><h1 class="feed-heading" id="browse-videos">' + escapeHtml(collection) + '</h1><div class="feed-summary"><span>' + total + ' matching videos</span><a href="/directory?sort=recent">Newest</a></div>' + recoveryNotice + '<div class="feed-ad-top" hidden></div><ul class="video-feed">' + items + '</ul>' + (items ? '' : '<p>No matching videos.</p>') + '<div class="feed-pagination">' + navigation + '</div><details class="feed-submission" id="submit-video"' + (feedback ? ' open' : '') + '><summary>Submit a video · Link contest</summary><form method="post" action="/directory"><label for="video">YouTube video URL</label><input required id="video" name="video" type="url" maxlength="2048" placeholder="https://www.youtube.com/watch?v=…"><label>Public contest handle (optional)<input name="handle" minlength="3" maxlength="24" placeholder="your-handle"></label><button type="submit">Share link</button></form>' + (feedback ? '<p role="status">' + feedback + '</p>' : '') + '<h2>Link contest leaderboard</h2>' + standings + '</details><footer><p id="traffic">Loading traffic totals…</p><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/directory?format=json">Catalog JSON</a></footer></main><aside class="feed-ad-rail" hidden aria-label="Advertisements"></aside></div></div><script defer src="/traffic.js"></script><script defer src="/directory-ads.js?v=20261206-native1"></script><script defer src="/feed-ad-engine.js?v=20261207-trafficstars"></script></body></html>';
+  const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + pageTitle + '</title>' + robotsMeta + '<meta name="rating" content="adult"><meta name="description" content="' + description + '"><link rel="canonical" href="https://ytboob.net' + browsePath + '"><meta property="og:site_name" content="YTBOOB.net"><meta property="og:type" content="website"><meta property="og:title" content="' + pageTitle + '"><meta property="og:description" content="' + description + '"><meta property="og:url" content="https://ytboob.net' + browsePath + '"><meta property="og:image" content="https://ytboob.net/og-image.png"><meta name="twitter:card" content="summary_large_image"><link rel="alternate" type="application/json" title="Directory catalog" href="/directory?format=json"><link rel="stylesheet" href="/style.css?v=20261206-native1"></head><body><section id="age-notice" aria-labelledby="age-title"><div class="entry-card"><p class="entry-brand">YT<span>BOOB</span>.NET</p><p class="entry-rating">18+ ONLY · CONTENT NOTICE</p><h1 id="age-title">Before you enter</h1><p>YTBOOB is an independent directory of links to videos uploaded to YouTube by third parties. We do not host or own the linked videos and are not affiliated with YouTube or Google.</p><p>Linked videos may contain nudity, mature themes or material some viewers find offensive. YouTube maintains its own content policies and moderation procedures. We do not independently verify every video or guarantee its content, availability, accuracy or suitability.</p><p>External websites may have separate privacy practices, terms and advertising. To the extent permitted by applicable law, YTBOOB disclaims liability arising from your voluntary access to third-party content.</p><p class="entry-confirm"><strong>By clicking ENTER, you affirm that you are at least 18 years old, understand this notice and voluntarily choose to continue under our <a href="/terms">Terms of Use</a> and <a href="/privacy">Privacy Policy</a>.</strong></p><button id="age-accept" type="button">ENTER</button><a class="entry-exit" href="about:blank">Leave site</a><noscript><p>JavaScript is required to acknowledge this notice.</p></noscript></div></section><script defer src="/age-notice.js?v=20261206-native1"></script><div class="feed-shell"' + approval + '><header class="feed-header"><a class="brand" href="/">YT<span>BOOB</span><small>.NET</small></a><form class="feed-search" action="/directory" method="get" role="search"><input aria-label="Search video titles" type="search" name="q" value="' + escapeHtml(options.q) + '" placeholder="Search videos" maxlength="160"><button type="submit">Search</button></form><a class="feed-submit" href="#submit-video">+ Submit</a></header><div class="feed-body"><aside class="feed-sidebar"><nav aria-label="Main navigation"><a href="/directory">Home</a><a href="/directory?sort=recent">Recently added</a><a href="/directory?sort=title">Title A–Z</a><a href="#submit-video">Submit a link</a><a href="/fitness">Fitness resources</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a></nav></aside><main class="feed-main"><nav class="feed-chips" aria-label="Video categories">' + chips + '</nav><h1 class="feed-heading" id="browse-videos">' + escapeHtml(collection) + '</h1><div class="feed-summary"><span>' + total + ' matching videos</span><a href="/directory?sort=recent">Newest</a></div>' + recoveryNotice + '<div class="feed-ad-top" hidden></div><ul class="video-feed">' + items + '</ul>' + (items ? '' : '<p>No matching videos.</p>') + '<div class="feed-pagination">' + navigation + '</div><details class="feed-submission" id="submit-video"' + (feedback ? ' open' : '') + '><summary>Submit a video · Link contest</summary><form method="post" action="/directory"><label for="video">YouTube video URL</label><input required id="video" name="video" type="url" maxlength="2048" placeholder="https://www.youtube.com/watch?v=…"><label>Public contest handle (optional)<input name="handle" minlength="3" maxlength="24" placeholder="your-handle"></label><button type="submit">Share link</button></form>' + (feedback ? '<p role="status">' + feedback + '</p>' : '') + '<h2>Link contest leaderboard</h2>' + standings + '</details><footer><p id="traffic">Loading traffic totals…</p><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/directory?format=json">Catalog JSON</a></footer></main><aside class="feed-ad-rail" hidden aria-label="Advertisements"></aside></div></div><script defer src="/traffic.js"></script><script defer src="/directory-ads.js?v=20261206-native1"></script><script defer src="/feed-ad-engine.js?v=20261207-direct"></script></body></html>';
   return new Response(request.method === "HEAD" ? null : html,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}});
 }
 
@@ -1239,73 +1239,18 @@ export class Counter extends DurableObject {
   }
 }
 const adHost = "ytboob.chrisdauksza.workers.dev";
-const trafficStarsSpots = {
-  native: "5e6540a35aa546aa8bdef0fb52cfb0c8",
-  rectangle: "17df411bb2294ede9328598b19649662"
-};
-const trafficStarsSdk = "https://cdn.tybacogytygogi.com/sdk/v1/dd.ms.js";
-
-function adFrame(request, url) {
-  const format = url.pathname.slice("/ad-frame/".length);
-  if (url.hostname === "ads.ytboob.net" && ["GET","HEAD"].includes(request.method) && Object.hasOwn(trafficStarsSpots,format)) {
-    const markup = `<script data-cfasync="false" src="${trafficStarsSdk}" data-ts-spot="${trafficStarsSpots[format]}" data-ts-domain="tybacogytygogi.com" async defer></script>`;
-    const monitor = `<script>
-      (() => {
-        const send = type => parent.postMessage({type},'https://ytboob.net');
-        function visible(el) {
-          const box = el.getBoundingClientRect();
-          const style = el.ownerDocument.defaultView.getComputedStyle(el);
-          return box.width >= 24 && box.height >= 12 && style.visibility !== 'hidden' && style.display !== 'none';
-        }
-        function inspect(doc, depth = 0) {
-          let opaqueFrame = false;
-          for (const el of doc.querySelectorAll('img,video,canvas,svg,a,[class$="__title"],[class$="__img"],iframe')) {
-            if (!visible(el)) continue;
-            if (el.tagName === 'IFRAME') {
-              if (depth >= 3) continue;
-              try {
-                const child = el.contentDocument;
-                if (child) {
-                  const state = inspect(child, depth + 1);
-                  if (state === 'content') return state;
-                  opaqueFrame ||= state === 'frame';
-                } else if (/^https?:/.test(el.src)) opaqueFrame = true;
-              } catch { opaqueFrame ||= /^https?:/.test(el.src); }
-            } else if (el.tagName === 'IMG') {
-              if (el.complete && el.naturalWidth > 2) return 'content';
-            } else if (el.matches('[class$="__img"]')) {
-              if (doc.defaultView.getComputedStyle(el).backgroundImage !== 'none') return 'content';
-            } else if (el.matches('a,[class$="__title"]')) {
-              if (el.textContent.trim()) return 'content';
-            } else return 'content';
-          }
-          return opaqueFrame ? 'frame' : 'empty';
-        }
-        const report = () => {
-          const state = inspect(document);
-          if (state !== 'empty') send('ytboob-ad-' + state);
-        };
-        const provider = el => el.tagName==='SCRIPT'&&el.src===${JSON.stringify(trafficStarsSdk)};
-        window.addEventListener('load',e=>{if(provider(e.target))send('ytboob-ad-script-loaded');report();},true);
-        window.addEventListener('error',e=>{if(provider(e.target))send('ytboob-ad-script-error');},true);
-        new MutationObserver(report).observe(document.documentElement,{childList:true,subtree:true,attributes:true});
-        setTimeout(report,1000);setTimeout(report,5000);setTimeout(report,15000);
-      })();
-    </script>`;
-    const html = '<!doctype html><meta charset="utf-8"><meta name="referrer" content="origin"><title>Advertisement</title><style>html,body{margin:0;background:transparent;color-scheme:dark}iframe{border:0;display:block}</style>'+monitor+markup;
-    return new Response(request.method === "HEAD" ? null : html, {headers:{
-      "Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Robots-Tag":"noindex",
-      "Content-Security-Policy":"sandbox allow-scripts allow-same-origin; frame-ancestors https://ytboob.net; object-src 'none'; base-uri 'none'"
-    }});
-  }
-  return new Response(request.method === "HEAD" ? null : "Advertising temporarily disabled", {
-    status: 410,
-    headers: {"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-store","X-Robots-Tag":"noindex","Content-Security-Policy":"default-src 'none'; frame-ancestors 'none'"}
+const trafficStarsFormats = new Set(["native","rectangle"]);
+function retiredAdFrame(request) {
+  return new Response(request.method === "HEAD" ? null : "Ad wrapper retired", {
+    status:410,
+    headers:{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-store","X-Robots-Tag":"noindex","Content-Security-Policy":"default-src 'none'; frame-ancestors 'none'"}
   });
 }
-function navigationProtection(response) {
+function navigationProtection(response, directAds=false) {
   const headers = new Headers(response.headers);
-  headers.set("Content-Security-Policy", "script-src 'self'; object-src 'none'; base-uri 'self'; frame-src https://ads.ytboob.net/ad-frame/ https://www.youtube.com https://www.youtube-nocookie.com");
+  const adScripts = directAds ? " https://cdn.tybacogytygogi.com/sdk/v1/ https://jssdk.tybacogytygogi.com" : "";
+  const adFrames = directAds ? " https://tybacogytygogi.com https://*.tybacogytygogi.com" : "";
+  headers.set("Content-Security-Policy", "script-src 'self'"+adScripts+"; object-src 'none'; base-uri 'self'; frame-src https://www.youtube.com https://www.youtube-nocookie.com"+adFrames);
   headers.set("Cache-Control","no-store");
   return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
 }
@@ -1366,13 +1311,13 @@ function directoryFallback(request,url) {
 }
 export default {async fetch(request,env){
  const u=new URL(request.url);
- if(u.pathname.startsWith('/ad-frame/')) return adFrame(request,u);
+ if(u.pathname.startsWith('/ad-frame/')) return retiredAdFrame(request);
  if(u.hostname===adHost || u.hostname==="ads.ytboob.net") {
    if(!['GET','HEAD'].includes(request.method)) return new Response('Forbidden',{status:403});
    return Response.redirect('https://ytboob.net' + u.pathname + u.search,302);
  }
  if(u.pathname==="/directory") {
-   try { return navigationProtection(await directory(request,env)); }
+   try { return navigationProtection(await directory(request,env), env.DIRECTORY_ADS_ENABLED === 'true' && u.searchParams.get('format') !== 'json'); }
    catch(error) {
      console.error("Directory route failed",error);
      if (!["GET","HEAD"].includes(request.method)) return unavailable("The directory could not complete this request. Please try again.");
