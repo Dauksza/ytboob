@@ -286,6 +286,8 @@ test('TrafficStars scripts are appended to two directory slots only after acknow
 test('creative check detects an ad written into a blank-URL frame without counting empty frames',async()=>{
  const {runInNewContext}=await import('node:vm');
  const js=readFileSync(new URL('../public/feed-ad-engine.js',import.meta.url),'utf8');
+ assert.match(js,/width:100%;justify-items:stretch/);
+ assert.match(js,/tsNativeResponsive="true"/);
  const detector=js.slice(js.indexOf('  function hasCreative('),js.indexOf('  function unit('));
  const hasCreative=runInNewContext(detector+'; hasCreative',{});
  const root=(...elements)=>({querySelectorAll:()=>elements});
