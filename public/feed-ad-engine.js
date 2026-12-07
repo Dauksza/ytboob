@@ -3,7 +3,6 @@
   const notice = document.getElementById("age-notice");
   if (!shell || !notice) return;
   const feed = shell.querySelector(".video-feed");
-  const rail = shell.querySelector(".feed-ad-rail");
   const top = shell.querySelector(".feed-ad-top");
   const enabled = new Set((shell.dataset.adFormats ?? "native,rectangle").split(","));
   const used = new Set(), pending = new Map();
@@ -85,16 +84,10 @@
     if(mounted||!notice.hidden)return;
     mounted=true;
     const cards=[...feed.querySelectorAll(".feed-card")];if(!cards.length)return;
-    const width=feed.clientWidth;
-    const desktop=window.innerWidth>1100&&width>=820;
-    // Native is the historically productive placement; give it early visibility.
-    if(width>=300)append(top,"native",Math.min(width,720),250,true);
-    if(desktop){append(rail,"tallRail",160,600,true);append(rail,"shortRail",160,300);}
-    const available=feed.clientWidth;
-    if(available>=300)insert(cards,3,"rectangle",300,250);
-    if(available>=728)insert(cards,8,"leaderboard",728,90,true);
-    if(available>=468)insert(cards,16,"banner",468,60,true);
-    if(!desktop&&available>=320)insert(cards,available>=468?21:8,"mobile",320,50,true);
+    if(feed.clientWidth>=300){
+      append(top,"native",300,250,true);
+      insert(cards,3,"rectangle",300,250);
+    }
   }
   function schedule(){requestAnimationFrame(mount);}
   if(notice.hidden)schedule();else document.getElementById("age-accept").addEventListener("click",schedule,{once:true});
