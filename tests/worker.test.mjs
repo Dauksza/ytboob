@@ -281,3 +281,18 @@ test('TrafficStars scripts are appended to two directory slots only after acknow
  assert.equal(children.length,2);
  assert.deepEqual(children.map(el=>el.children.find(c=>c.tag==='script').dataset.tsSpot),['5e6540a35aa546aa8bdef0fb52cfb0c8','17df411bb2294ede9328598b19649662']);
 });
+
+test('creative check detects an ad written into a blank-URL frame without counting empty frames',async()=>{
+ const {runInNewContext}=await import('node:vm');
+ const js=readFileSync(new URL('../public/feed-ad-engine.js',import.meta.url),'utf8');
+ const detector=js.slice(js.indexOf('  function hasCreative('),js.indexOf('  function unit('));
+ const hasCreative=runInNewContext(detector+'; hasCreative',{});
+ const root=(...elements)=>({querySelectorAll:()=>elements});
+ const box=()=>({width:300,height:250});
+ const frame={tagName:'IFRAME',getBoundingClientRect:box,getAttribute:()=>null,contentDocument:root()};
+ assert.equal(hasCreative(root(frame)),false);
+ frame.contentDocument=root({tagName:'IMG',getBoundingClientRect:()=>({width:1,height:1}),complete:true,naturalWidth:1});
+ assert.equal(hasCreative(root(frame)),false);
+ frame.contentDocument=root({tagName:'IMG',getBoundingClientRect:box,complete:true,naturalWidth:300});
+ assert.equal(hasCreative(root(frame)),true);
+});
