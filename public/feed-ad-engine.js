@@ -4,91 +4,81 @@
   if (!shell || !notice) return;
   const feed = shell.querySelector(".video-feed");
   const top = shell.querySelector(".feed-ad-top");
+  if (!feed || !top) return;
   const enabled = new Set((shell.dataset.adFormats ?? "native,rectangle").split(","));
-  const used = new Set(), pending = new Map();
-  const debug = new URLSearchParams(location.search).has("addebug");
+  const used = new Set();
+  const sdk = "https://cdn.tybacogytygogi.com/sdk/v1/dd.ms.js";
+  const spot = {native:"5e6540a35aa546aa8bdef0fb52cfb0c8",rectangle:"17df411bb2294ede9328598b19649662"};
   let mounted = false;
-  function status(unit, value) {
-    unit.dataset.adStatus = value;
-    if (debug) console.info("[YTBOOB ads]", unit.dataset.format, value);
-  }
-  function remove(unit) {
-    const parent=unit.parentElement;
-    unit.remove();
-    if (parent && !parent.children.length && parent.matches(".feed-ad-top,.feed-ad-rail")) parent.hidden=true;
-  }
-  window.addEventListener("message", event => {
-    if (event.origin !== "https://ads.ytboob.net") return;
-    const unit=pending.get(event.source);
-    if(!unit) return;
-    const type=event.data?.type;
-    if(type==="ytboob-ad-content") status(unit,"creative-detected");
-    else if(type==="ytboob-ad-frame") {
-      if(unit.dataset.adStatus!=="creative-detected") status(unit,"creative-frame-unverified");
-    } else if(type==="ytboob-ad-script-loaded") {
-      if(unit.dataset.adStatus==="requested") {
-        status(unit,"script-loaded");
-        setTimeout(()=>{
-          if(unit.dataset.adStatus!=="script-loaded")return;
-          pending.delete(event.source);
-          status(unit,"no-creative-detected");remove(unit);
-        },6500);
-      }
-    } else if(type==="ytboob-ad-script-error") {
-      status(unit,"script-error");pending.delete(event.source);remove(unit);
-    }
-  });
-  function request(unit) {
-    if(unit.dataset.adStatus!=="waiting") return;
-    const frame=unit.querySelector("iframe");
-    if(!unit.getClientRects().length)return;
-    status(unit,"requested");
-    pending.set(frame.contentWindow,unit);
-    frame.src="https://ads.ytboob.net/ad-frame/"+unit.dataset.format;
-    const source=frame.contentWindow;
-    setTimeout(()=>{
-      pending.delete(source);
-      const value=unit.dataset.adStatus;
-      if(value==="creative-detected"||value==="creative-frame-unverified") return;
-      status(unit,"no-creative-detected");remove(unit);
-    },18000);
-  }
-  const observer=typeof IntersectionObserver==="function"?new IntersectionObserver(entries=>{
-    for(const {target,isIntersecting} of entries){if(!isIntersecting)continue;observer.unobserve(target);request(target);}
-  },{rootMargin:"250px"}):null;
-  function unit(format,width,height,wide=false,tag="li") {
-    if(!enabled.has(format)||used.has(format))return null; // One placement key per page.
+  function unit(format, tag) {
+    if(!enabled.has(format)||used.has(format))return null;
     used.add(format);
     const el=document.createElement(tag);
-    el.className="feed-ad-unit"+(wide?" feed-ad-wide":"");
-    el.dataset.format=format;el.dataset.adStatus="waiting";
-    const label=document.createElement("small");label.textContent="Advertisement";
-    const frame=document.createElement("iframe");
-    frame.title=format+" advertisement";frame.width=width;frame.height=height;
-    frame.referrerPolicy="origin";
-    frame.setAttribute("sandbox","allow-scripts allow-same-origin");
-    el.append(label,frame);return el;
-  }
-  function observe(el){if(observer)observer.observe(el);else request(el);}
-  function append(parent,format,width,height,eager=false){
-    const el=unit(format,width,height,false,"div");if(!el)return;
-    parent.hidden=false;parent.append(el);
-    if(eager)request(el);else observe(el);
-  }
-  function insert(cards,after,format,width,height,wide=false){
-    if(!cards.length)return;
-    const el=unit(format,width,height,wide);if(!el)return;
-    cards[Math.min(after,cards.length)-1].after(el);observe(el);
+    el.className="feed-ad-unit";
+    el.dataset.format=format;
+    el.dataset.adStatus="requested";
+    const label=document.createElement("small");
+    label.textContent="Advertisement";
+    label.hidden=true;
+    el.append(label);
+    const script=document.createElement("script");
+    script.async=true;
+    script.defer=true;
+    script.setAttribute("data-cfasync","false");
+    script.dataset.tsSpot=spot[format];
+    script.dataset.tsDomain="tybacogytygogi.com";
+    script.src=sdk;
+    let failed = false;
+    let observer;
+    let timer;
+    function remove() {
+      clearTimeout(timer);
+      observer?.disconnect();
+      if(el.parentElement===top)top.hidden=true;
+      el.remove();
+    }
+    function check() {
+      const rendered = [...el.querySelectorAll("img,video,canvas,iframe,a")].some(child=>{
+        const rect = child.getBoundingClientRect();
+        if(rect.width<24||rect.height<12)return false;
+        if(child.tagName==="IMG")return child.complete&&child.naturalWidth>2;
+        if(child.tagName==="IFRAME")return /^https?:/.test(child.src)||child.hasAttribute("srcdoc");
+        if(child.tagName==="A")return Boolean(child.textContent.trim());
+        return true;
+      });
+      if(!rendered)return;
+      el.dataset.adStatus="creative-detected";
+      label.hidden=false;
+      clearTimeout(timer);
+      observer?.disconnect();
+    }
+    script.addEventListener("load",()=>{
+      if(el.dataset.adStatus==="requested")el.dataset.adStatus="script-loaded";
+      check();
+    },{once:true});
+    script.addEventListener("error",()=>{failed=true;remove();},{once:true});
+    if(typeof MutationObserver==="function"){
+      observer=new MutationObserver(check);
+      observer.observe(el,{childList:true,subtree:true,attributes:true});
+    }
+    el.addEventListener("load",check,true);
+    timer=setTimeout(()=>{
+      if(!failed)check();
+      if(el.dataset.adStatus!=="creative-detected")remove();
+    },18000);
+    el.append(script);
+    return el;
   }
   function mount(){
     if(mounted||!notice.hidden)return;
     mounted=true;
-    const cards=[...feed.querySelectorAll(".feed-card")];if(!cards.length)return;
-    if(feed.clientWidth>=300){
-      append(top,"native",300,250,true);
-      insert(cards,3,"rectangle",300,250);
-    }
+    const cards=[...feed.querySelectorAll(".feed-card")];
+    if(!cards.length||feed.clientWidth<300)return;
+    const first=unit("native","div");
+    const second=unit("rectangle","li");
+    if(first){top.hidden=false;top.append(first);}
+    if(second)cards[Math.min(3,cards.length)-1].after(second);
   }
   function schedule(){requestAnimationFrame(mount);}
-  if(notice.hidden)schedule();else document.getElementById("age-accept").addEventListener("click",schedule,{once:true});
+  if(notice.hidden)schedule();else document.getElementById("age-accept")?.addEventListener("click",schedule,{once:true});
 })();
