@@ -37,10 +37,12 @@
     used.add(format);
     const el=document.createElement(tag);
     el.className="feed-ad-unit";
+    if(format==="native")el.setAttribute("style","width:100%;justify-items:stretch");
     el.dataset.format=format;
     el.dataset.adStatus="requested";
     const label=document.createElement("small");
     label.textContent="Advertisement";
+    if(format==="native")label.setAttribute("style","justify-self:center");
     label.hidden=true;
     el.append(label);
     const script=document.createElement("script");
@@ -49,6 +51,7 @@
     script.setAttribute("data-cfasync","false");
     script.dataset.tsSpot=spot[format];
     script.dataset.tsDomain="tybacogytygogi.com";
+    if(format==="native")script.dataset.tsNativeResponsive="true";
     script.src=sdk;
     let failed = false;
     let observer;
