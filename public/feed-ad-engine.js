@@ -8,7 +8,7 @@
   const enabled = new Set((shell.dataset.adFormats ?? "native,rectangle").split(","));
   const used = new Set();
   const sdk = "https://cdn.tybacogytygogi.com/sdk/v1/dd.ms.js";
-  const spot = {native:"5e6540a35aa546aa8bdef0fb52cfb0c8",rectangle:"17df411bb2294ede9328598b19649662"};
+  const spot = {native:"eb6a84516c254c2297d622c8050dfa9c",rectangle:"17df411bb2294ede9328598b19649662"};
   let mounted = false;
   function hasCreative(root,depth=0) {
     if(depth>3)return false;

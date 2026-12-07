@@ -243,7 +243,7 @@ test('production configuration enables only the directory display ad engine',asy
 test('ad loader uses only registered TrafficStars tags and no wrapper or popunders',()=>{
  const js=readFileSync(new URL('../public/feed-ad-engine.js',import.meta.url),'utf8');
  assert.match(js,/used\.has\(format\)/);
- assert.match(js,/5e6540a35aa546aa8bdef0fb52cfb0c8/);
+ assert.match(js,/eb6a84516c254c2297d622c8050dfa9c/);
  assert.match(js,/17df411bb2294ede9328598b19649662/);
  assert.match(js,/cdn\.tybacogytygogi\.com\/sdk\/v1\/dd\.ms\.js/);
  assert.doesNotMatch(js,/createElement\(["']iframe|\/ad-frame\/|ads\.ytboob|window\.open|allow-popups|allow-top-navigation/);
@@ -280,7 +280,7 @@ test('TrafficStars scripts are appended to two directory slots only after acknow
  acknowledge();
  acknowledge();
  assert.equal(children.length,2);
- assert.deepEqual(children.map(el=>el.children.find(c=>c.tag==='script').dataset.tsSpot),['5e6540a35aa546aa8bdef0fb52cfb0c8','17df411bb2294ede9328598b19649662']);
+ assert.deepEqual(children.map(el=>el.children.find(c=>c.tag==='script').dataset.tsSpot),['eb6a84516c254c2297d622c8050dfa9c','17df411bb2294ede9328598b19649662']);
 });
 
 test('creative check detects an ad written into a blank-URL frame without counting empty frames',async()=>{
