@@ -209,7 +209,8 @@ test('legacy wrappers are retired and only the enabled directory can load Traffi
  e.DIRECTORY_ADS_ENABLED="true";
  const r=await worker.fetch(request('/directory'),e);
  assert.match(r.headers.get('Content-Security-Policy'),/script-src 'self' https:\/\/cdn\.tybacogytygogi\.com\/sdk\/v1\/ https:\/\/jssdk\.tybacogytygogi\.com;/);
- assert.match(r.headers.get('Content-Security-Policy'),/script-src-elem 'self' https:\/\/cdn\.tybacogytygogi\.com\/sdk\/v1\/ https:\/\/jssdk\.tybacogytygogi\.com 'unsafe-inline'; script-src-attr 'none';/);
+ assert.match(r.headers.get('Content-Security-Policy'),/script-src 'self' https:\/\/cdn\.tybacogytygogi\.com\/sdk\/v1\/ https:\/\/jssdk\.tybacogytygogi\.com;/);
+ assert.doesNotMatch(r.headers.get('Content-Security-Policy'),/unsafe-inline|frame-src[^;]*tybacogytygogi/);
  assert.doesNotMatch(r.headers.get('Content-Security-Policy'),/ads\.ytboob\.net|unsafe-eval/);
  assert.doesNotMatch(await r.text(),/cdn\.tybacogytygogi\.com|data-ts-spot/);
 });
@@ -240,16 +241,37 @@ test('production configuration enables only the directory display ad engine',asy
  assert.doesNotMatch(await (await worker.fetch(request('/directory'),e)).text(),/data-ads-approved="true"/);
 });
 
-test('ad loader uses only registered TrafficStars tags and no wrapper or popunders',()=>{
+
+test('TrafficStars uses only direct native tags, with the in-feed spot on narrow phones',async()=>{
+ const {runInNewContext}=await import('node:vm');
  const js=readFileSync(new URL('../public/feed-ad-engine.js',import.meta.url),'utf8');
- assert.match(js,/used\.has\(format\)/);
- assert.match(js,/eb6a84516c254c2297d622c8050dfa9c/);
- assert.match(js,/17df411bb2294ede9328598b19649662/);
- assert.match(js,/cdn\.tybacogytygogi\.com\/sdk\/v1\/dd\.ms\.js/);
- assert.doesNotMatch(js,/createElement\(["']iframe|\/ad-frame\/|ads\.ytboob|window\.open|allow-popups|allow-top-navigation/);
+ assert.doesNotMatch(js,/createElement\(["']iframe|\/ad-frame\/|ads\.ytboob|window\.open|setTimeout|clientWidth/);
+ for(const phone of [true,false]){
+   const notice={hidden:false}, children=[], after=[];
+   const top={append:el=>children.push(el)};
+   const cards=[0,1,2,3].map(i=>({after:el=>{children.push(el); after.push(i);}}));
+   const feed={clientWidth:phone?288:920,querySelectorAll:()=>cards};
+   let acknowledge;
+   const document={
+     querySelector:()=>({dataset:{adFormats:'native,rectangle'},querySelector:sel=>sel==='.video-feed'?feed:top}),
+     getElementById:id=>id==='age-notice'?notice:{addEventListener:(ev,cb)=>{assert.equal(ev,'click');acknowledge=cb;}},
+     createElement:tag=>({tag,dataset:{},children:[],append(el){this.children.push(el);},setAttribute(){},addEventListener(){}})
+   };
+   runInNewContext(js,{document,window:{matchMedia:()=>({matches:phone})},requestAnimationFrame:fn=>fn()});
+   assert.equal(children.length,0);
+   notice.hidden=true; acknowledge(); acknowledge();
+   assert.equal(children.length,2);
+   assert.deepEqual(after,[phone?1:3]);
+   const tags=children.map(el=>el.children.find(c=>c.tag==='script'));
+   assert.deepEqual(tags.map(c=>c.dataset.tsSpot),['eb6a84516c254c2297d622c8050dfa9c','80145ad65c77449f840df93bf96c05cf']);
+   for(const tag of tags){
+     assert.equal(tag.dataset.tsNativeResponsive,'true');
+     assert.equal(tag.src,'https://cdn.tybacogytygogi.com/sdk/v1/dd.ms.js');
+   }
+ }
 });
 
-test('production prioritizes historically earning native and rectangle placements',async()=>{
+test('production prioritizes the two registered native placement positions',async()=>{
  const config=JSON.parse(readFileSync(new URL('../wrangler.jsonc',import.meta.url),'utf8'));
  assert.equal(config.vars.DIRECTORY_AD_FORMATS,"native,rectangle");
  const e=env(async()=>Response.json({rows:[{id:'abcdefghijk',title:'Example',category:'Yoga'}],total:1,page:1,leaders:[]}));
@@ -257,45 +279,6 @@ test('production prioritizes historically earning native and rectangle placement
  const html=await (await worker.fetch(request('/directory'),e)).text();
  assert.match(html,/data-ad-formats="native,rectangle"/);
  const js=readFileSync(new URL('../public/feed-ad-engine.js',import.meta.url),'utf8');
- assert.match(js,/!enabled\.has\(format\)/);
+ assert.ok(js.includes('!enabled.has(format)'));
 });
 
-test('TrafficStars scripts are appended to two directory slots only after acknowledgment',async()=>{
- const {runInNewContext}=await import('node:vm');
- const script=readFileSync(new URL('../public/feed-ad-engine.js',import.meta.url),'utf8');
- const notice={hidden:false};
- const children=[];
- const top={append:el=>children.push(el)};
- const card={after:el=>children.push(el)};
- const feed={clientWidth:360,querySelectorAll:()=>[card]};
- let acknowledge;
- const document={
-   querySelector:()=>({dataset:{adFormats:'native,rectangle'},querySelector:sel=>sel==='.video-feed'?feed:top}),
-   getElementById:id=>id==='age-notice'?notice:{addEventListener:(ev,cb)=>{assert.equal(ev,'click');acknowledge=cb;}},
-   createElement:tag=>({tag,dataset:{},children:[],append(el){this.children.push(el);},setAttribute(){},addEventListener(){}})
- };
- runInNewContext(script,{document,requestAnimationFrame:fn=>fn(),setTimeout:()=>1});
- assert.equal(children.length,0);
- notice.hidden=true;
- acknowledge();
- acknowledge();
- assert.equal(children.length,2);
- assert.deepEqual(children.map(el=>el.children.find(c=>c.tag==='script').dataset.tsSpot),['eb6a84516c254c2297d622c8050dfa9c','17df411bb2294ede9328598b19649662']);
-});
-
-test('creative check detects an ad written into a blank-URL frame without counting empty frames',async()=>{
- const {runInNewContext}=await import('node:vm');
- const js=readFileSync(new URL('../public/feed-ad-engine.js',import.meta.url),'utf8');
- assert.match(js,/width:100%;justify-items:stretch/);
- assert.match(js,/tsNativeResponsive="true"/);
- const detector=js.slice(js.indexOf('  function hasCreative('),js.indexOf('  function unit('));
- const hasCreative=runInNewContext(detector+'; hasCreative',{});
- const root=(...elements)=>({querySelectorAll:()=>elements});
- const box=()=>({width:300,height:250});
- const frame={tagName:'IFRAME',getBoundingClientRect:box,getAttribute:()=>null,contentDocument:root()};
- assert.equal(hasCreative(root(frame)),false);
- frame.contentDocument=root({tagName:'IMG',getBoundingClientRect:()=>({width:1,height:1}),complete:true,naturalWidth:1});
- assert.equal(hasCreative(root(frame)),false);
- frame.contentDocument=root({tagName:'IMG',getBoundingClientRect:box,complete:true,naturalWidth:300});
- assert.equal(hasCreative(root(frame)),true);
-});
