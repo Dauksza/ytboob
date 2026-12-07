@@ -225,7 +225,7 @@ test('responsive directory uses one grid and defaults to no ad approval',async()
  const rows=Array.from({length:24},(_,i)=>({id:('abcdefgh'+String(i).padStart(3,'0')),title:'Example '+i,category:'Yoga'}));
  const r=await worker.fetch(request('/directory'),env(async()=>Response.json({rows,total:48,page:1,leaders:[]})));
  const html=await r.text();
- assert.match(html,/class="video-feed"/);assert.equal((html.match(/data-play-video/g)||[]).length,24);
+ assert.match(html,/class="video-feed" aria-labelledby="browse-videos"/);assert.equal((html.match(/data-play-video/g)||[]).length,24);
  assert.doesNotMatch(html,/data-ads-approved="true"/);
  assert.match(html,/feed-ad-engine\.js/);
 });
@@ -242,28 +242,28 @@ test('production configuration enables only the directory display ad engine',asy
 });
 
 
-test('TrafficStars uses only direct native tags, with the in-feed spot on narrow phones',async()=>{
+test('TrafficStars inserts its two native tags only after complete video rows',async()=>{
  const {runInNewContext}=await import('node:vm');
  const js=readFileSync(new URL('../public/feed-ad-engine.js',import.meta.url),'utf8');
  assert.doesNotMatch(js,/createElement\(["']iframe|\/ad-frame\/|ads\.ytboob|window\.open|setTimeout|clientWidth/);
- for(const phone of [true,false]){
+ for(const [columns,count] of [[2,24],[3,24],[4,24],[2,4],[3,2]]){
    const notice={hidden:false}, children=[], after=[];
-   const top={append:el=>children.push(el)};
-   const cards=[0,1,2,3].map(i=>({after:el=>{children.push(el); after.push(i);}}));
-   const feed={clientWidth:phone?288:920,querySelectorAll:()=>cards};
+   const cards=Array.from({length:count},(_,i)=>({after:el=>{children.push(el); after.push(i);}}));
+   const feed={querySelectorAll:()=>cards};
    let acknowledge;
    const document={
-     querySelector:()=>({dataset:{adFormats:'native,rectangle'},querySelector:sel=>sel==='.video-feed'?feed:top}),
+     querySelector:()=>({dataset:{adFormats:'native,rectangle'},querySelector:()=>feed}),
      getElementById:id=>id==='age-notice'?notice:{addEventListener:(ev,cb)=>{assert.equal(ev,'click');acknowledge=cb;}},
      createElement:tag=>({tag,dataset:{},children:[],append(el){this.children.push(el);},setAttribute(){},addEventListener(){}})
    };
-   runInNewContext(js,{document,window:{matchMedia:()=>({matches:phone})},requestAnimationFrame:fn=>fn()});
+   runInNewContext(js,{document,window:{getComputedStyle:()=>({getPropertyValue:()=>String(columns)})},requestAnimationFrame:fn=>fn()});
    assert.equal(children.length,0);
    notice.hidden=true; acknowledge(); acknowledge();
-   assert.equal(children.length,2);
-   assert.deepEqual(after,[phone?1:3]);
+   const expected=count<=columns?[]:count>3*columns?[columns-1,3*columns-1]:[columns-1];
+   assert.equal(children.length,expected.length);
+   assert.deepEqual(after,expected);
    const tags=children.map(el=>el.children.find(c=>c.tag==='script'));
-   assert.deepEqual(tags.map(c=>c.dataset.tsSpot),['eb6a84516c254c2297d622c8050dfa9c','80145ad65c77449f840df93bf96c05cf']);
+   assert.deepEqual(tags.map(c=>c.dataset.tsSpot),['eb6a84516c254c2297d622c8050dfa9c','80145ad65c77449f840df93bf96c05cf'].slice(0,expected.length));
    for(const tag of tags){
      assert.equal(tag.dataset.tsNativeResponsive,'true');
      assert.equal(tag.src,'https://cdn.tybacogytygogi.com/sdk/v1/dd.ms.js');
