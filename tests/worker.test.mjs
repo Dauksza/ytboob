@@ -202,7 +202,7 @@ test('legacy wrappers are retired and only the enabled directory can load Traffi
  }
  for(const path of ['/','/index','/index.html','/directory']){
   const r=await worker.fetch(request(path),outage);
-  assert.equal(r.status,200);
+  assert.equal(r.status,path==='/directory'?503:200);
   assert.doesNotMatch(r.headers.get('Content-Security-Policy'),/ads\.ytboob\.net|tybacogytygogi|unsafe-inline/);
  }
  const e=env(async()=>Response.json({rows:[],total:0,page:1,leaders:[]}));
@@ -282,3 +282,59 @@ test('production prioritizes the two registered native placement positions',asyn
  assert.ok(js.includes('!enabled.has(format)'));
 });
 
+
+test('canonical HTML survives temporarily as usable unindexed outage response', async()=>{
+  for (const e of [outage, {}]) for (const path of ['/directory','/directory?category=Yoga','/directory?page=2']){
+    const result=await worker.fetch(request(path),e);
+    assert.equal(result.status,503);
+    assert.equal(result.headers.get('Retry-After'),'120');
+    assert.equal(result.headers.get('Cache-Control'),'no-store');
+    const html=await result.text();
+    assert.match(html,/class="feed-card"/);
+    assert.doesNotMatch(html,/noindex/i);
+    const head=await worker.fetch(request(path,{method:'HEAD'}),e);
+    assert.equal(head.status,503);
+    assert.equal(head.headers.get('Retry-After'),'120');
+    assert.equal(await head.text(),'');
+  }
+  const search=await worker.fetch(request('/directory?q=a'),outage);
+  assert.equal(search.status,200);
+  assert.match(await search.text(),/noindex,follow/);
+});
+test('healthy directory and useful categories are crawlable beneath the adult notice', async()=>{
+  const e=env(async()=>Response.json({rows:[{id:'abcdefghijk',title:'Example',category:'Yoga'}],total:1,page:1,leaders:[]}));
+  const response=await worker.fetch(request('/directory?category=Yoga'),e);
+  const html=await response.text();
+  assert.equal(response.status,200);
+  assert.match(html,/<link rel="canonical" href="https:\/\/ytboob\.net\/directory\?category=Yoga">/);
+  assert.match(html,/<meta name="rating" content="adult">/);
+  assert.match(html,/<section id="age-notice" role="dialog" aria-modal="true"/);
+  assert.match(html,/<div class="feed-shell feed-videos-first" inert data-age-gated/);
+  assert.match(html,/<img[^>]+ data-preview-src="https:\/\/i\.ytimg\.com/);
+  assert.doesNotMatch(html,/<img[^>]+\ssrc="https:\/\/i\.ytimg\.com|<meta name="robots" content="noindex/);
+  const sitemap=readFileSync(new URL('../public/sitemap.xml',import.meta.url),'utf8');
+  for(const slug of ['Yoga','Bikini%20haul','Skirt%20haul']) assert.ok(sitemap.includes('/directory?category='+slug+'</loc>'));
+});
+test('overlay starts inert and unlocks only with existing acknowledgment or Enter', async()=>{
+  const {runInNewContext}=await import('node:vm');
+  const js=readFileSync(new URL('../public/age-notice.js',import.meta.url),'utf8');
+  for(const accepted of [false,true]){
+    const notice={hidden:false};
+    let inert=true, focused=false, enter, saved=false, telemetry=0;
+    const shell={removeAttribute(name){assert.equal(name,'inert'); inert=false}};
+    const button={focus(){focused=true},addEventListener(event,fn){assert.equal(event,'click');enter=fn}};
+    const document={
+      getElementById:id=>id==='age-notice'?notice:id==='age-accept'?button:null,
+      querySelector:s=>s==='[data-age-gated]'?shell:null,
+      querySelectorAll:()=>[]
+    };
+    runInNewContext(js,{document,location:{pathname:'/directory',search:'',hash:''},
+      sessionStorage:{getItem:()=>accepted?'yes':null,setItem(){saved=true}},
+      fetch:()=>{telemetry++;return Promise.resolve()}});
+    if(!accepted){
+      assert.ok(inert); assert.ok(!notice.hidden); assert.ok(focused);assert.equal(telemetry,0);
+      enter(); assert.ok(saved);
+    }
+    assert.ok(!inert); assert.ok(notice.hidden); assert.equal(telemetry,1);
+  }
+});
