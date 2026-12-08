@@ -50,7 +50,7 @@
 
   record("view");
   document.addEventListener("click", event => {
-    if (event.target.closest("[data-play-video]")) {
+    if (event.target.closest("[data-play-video],[data-play-trigger]")) {
       record("play");
       return;
     }
