@@ -36,9 +36,13 @@
 .native-ad-top iframe{max-width:100%;border:0}
 
 /* Full-screen entry acknowledgment; no external resources on the entry screen. */
-#age-notice:not([hidden])~*{display:none!important}
+body:not(.directory-overlay-gate) #age-notice:not([hidden])~*{display:none!important}
 #age-notice[hidden]{display:none!important}
 #age-notice:not([hidden]){display:grid;place-items:center;min-height:100svh;margin:0;padding:clamp(16px,4vw,48px);background:radial-gradient(ellipse at top,#301d2b,#101014 70%)}
+/* Preserve server-rendered directory text beneath an opaque, keyboard-safe dialog. */
+body.directory-overlay-gate:has(#age-notice:not([hidden])){overflow:hidden;overscroll-behavior:none}
+.directory-overlay-gate #age-notice:not([hidden]){position:fixed;inset:0;z-index:10000;overflow:auto;overscroll-behavior:contain;align-items:safe center;background-color:#101014}
+.directory-overlay-gate [data-age-gated][inert]{pointer-events:none;user-select:none}
 .entry-card{width:min(100%,690px);padding:clamp(20px,5vw,44px);border:1px solid #41414a;border-radius:22px;background:#19191f}
 .entry-brand{font-size:28px;font-weight:950;letter-spacing:-1px;color:#fff;margin-bottom:18px}
 .entry-brand span{color:var(--pink)}

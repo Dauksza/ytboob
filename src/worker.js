@@ -930,6 +930,155 @@ const additionalOwnerIds = [
 ];
 for (const id of additionalOwnerIds) curatedVideos.push([id, "Unverified community video · " + id]);
 
+// Verified creator-channel additions (oldest to newest for the recent sort).
+const officialVideoAdditions = [
+["u5QbMDvSK3w","20 MIN MORNING YOGA FLOW || Yoga Flow To Stretch & Feel Good (Pregnancy Friendly)","Yoga"],
+["NXtxjMjMs0Y","45 MIN FULL BODY WORKOUT || At-Home Intermediate Pilates (No Equipment)","Yoga"],
+["V79hmrotg3A","You'll use this perspective idea all the time","Figure drawing"],
+["-RO1pX5yaaA","How 4 Skills Let You Draw Anything","Figure drawing"],
+["FCc5rdM40sY","A Closer Look at Whistler's Fire Wheel","Documentary"],
+["yRIUy-st9Vc","25 MIN PILATES WORKOUT || Express Pilates With Weights (Intermediate)","Yoga"],
+["pjAYCCxMvqg","Watercolour Owl for the Sketchbook 🦉","Figure drawing"],
+["yA8jddCB6xg","Under the surface of Whistler's paintings 🔍","Documentary"],
+["sNo703a7ZIo","Let's Make Perspective Intuitive & Stress Free","Figure drawing"],
+["CR3fJewgA4w","Simeon Barclay on performance, memory and the Yorkshire Moors | Turner Prize 2026 Nominee","Documentary"],
+["N8VeLWag2l0","Danny Boyle Taught Him How to Direct a Movie in ONE HOUR | Kevin Macdonald","Film"],
+["DOiR9QRplNQ","The #1 Thing GREAT Directors Do Differently! What 40 Years in Hollywood Taught Me | Kyra Sedgwick","Film"],
+["0-nVLWwh09Y","20 Minute Full Body Yoga","Yoga"],
+["4bfwNmWdT_8","8 Min Yoga Stretch and Strengthen to FEEL INCREDIBLE!","Yoga"],
+["VprvLdfSWvQ","Sketchbook frogs in ink!","Figure drawing"],
+["zgSc4Mybgm8","10 Min Simple Yoga Stretch","Yoga"],
+["dWsFkFBPDuA","Stop Waiting for Hollywood—MAKE YOUR MOVIE! | Thomas Jane","Film"],
+["QpHTMv0LxF0","20 Min Yin Yoga Restorative Blend for Nervous System Relaxation","Yoga"],
+["eHncD1PBfhU","13 Min Yoga Flow and Stretch to FEEL INCREDIBLE!","Yoga"],
+["E9zLvdffGfk","30 MIN PILATES WORKOUT || Intermediate Pilates (No Equipment)","Yoga"],
+["hz64NUiG69s","The Ellipse Rule Pros Never Break","Figure drawing"],
+["GhQG_zse1Jg","He Went From BLOCKBUSTER to Writing SAW & Directing Horror Films | Marcus Dunstan","Film"],
+["F_54M42aU-w","The BRUTAL Truth About Directing an Indie Film | Katie Aselton","Film"],
+["bVsnvKSU4Ks","This artist was also a chess master | Art Institute Shorts","Documentary"],
+["evb1FUMu04c","Public Notice 3 | Artwork Spotlight","Documentary"],
+["v0rXPX8r1PE","5 Minute Gentle Yoga Full Body Stretch","Yoga"],
+["3CP1AYOJOZg","Conversation: Material Manipulation — Deconstructing Willem de Kooning's Drawings","Documentary"],
+["XGoaGA9o44w","The BRUTAL Truth About Indie Film Distribution | John Kim","Film"],
+["D4ss5EqBNqY","A Guide to Pens and Pencils for Drawing","Figure drawing"],
+["4esjO5RU8T4","How QUENTIN TARANTINO MENTORED Her: Typing INGLOURIOUS BASTERDS at 18 | Krystin Ver Linden","Film"],
+["RsJMmye8iRk","8 Min Morning Yoga to FEEL INCREDIBLE!","Yoga"],
+["_9W1_cuE26k","8 Min Easy Going Morning Yoga to Start Your Day Feeling Your Best!","Yoga"],
+["tRl5OP9ZnQs","How JOHN SINGLETON Risked EVERYTHING to Make HUSTLE & FLOW | Craig Brewer","Film"],
+["VZ56n-vThxM","Vespa sketching with ink 🛵","Figure drawing"],
+["iGbBmfW1XwY","Accessible Yoga for wheel chair users, this who need to need to sit, or have injury","Yoga"],
+["kYQ6Ctg9Mik","Spa day for the lions | Art Institute Shorts","Documentary"],
+["N2MRML-Dk2I","30 MIN PILATES WORKOUT || Intermediate Mat Pilates (No Equipment)","Yoga"],
+["n7tHH1oRFUc","How an Indie Film Made $30K in ONE MONTH on YOUTUBE | Linda Nelson","Film"],
+["nZe82iC-Ehw","2 Min Yoga Stretch for Upper Body Tension","Yoga"],
+["geh7tpY0xqg","Everything I know about LINE WEIGHT","Figure drawing"],
+["kTaXXE1cF68","6 Min Glorious Full Body Morning Yoga","Yoga"],
+["e7PH72vmqyE","5 Min Morning Yoga Gentle Wake Up","Yoga"],
+["et6cNcpOzdA","What Hollywood Was REALLY Like During Its Golden Age | George Stevens Jr.","Film"],
+["bZJpVWrwkQ8","Lecture: Ray Johnson’s Books as Social Objects","Documentary"],
+["4QAa60wgPiM","The DUMBEST “NO” in Film History: Blockbuster REJECTED Netflix for $50 MILLION | Taylor Morden","Film"],
+["3DJE97YsY5k","Drawing Icons with Stephen Bauman and Steve Forster","Figure drawing"],
+["AtDA1f2U5p0","Conversation: New Stories for Ancient Art","Documentary"],
+["s91s6sapec0","How to Sketch a Face in Pen and Ink Portrait Drawing Tips","Figure drawing"],
+["zLM_SsHR3HE","Fast Portrait Sketches by Vladimir London","Figure drawing"],
+["8TLvlp4m0gE","The Master Study Course: Norman Rockwell","Figure drawing"],
+["GjB-EXyTTck","The INSANE Rise and Fall of THE BOONDOCK SAINTS Director | Troy Duffy","Film"],
+["LLBDT2xc2lY","Inking Brainiac with Ryan Benjamin and Todd Beats","Figure drawing"],
+["wAhBFC9mDkg","Tove Lo: Tiny Desk Concert","Music"],
+["_dqmtzrWokU","How to Sketch a Face in Three Quarters View Portrait Drawing Tips","Figure drawing"],
+["3_5B6LiHH3E","A Graphic Dialogue | LOUIS VUITTON","Fashion"],
+["cpJYkP8whwI","Hunter Schafer Breaks Down 18 Looks, From The Hunger Games to Euphoria | Life in Looks | Vogue","Fashion"],
+["f4v7uAepfnY","The Keith Haring Collection | LOUIS VUITTON","Fashion"],
+["J9eTPXSkQUw","3 Skull Forms that Transform Your Portraits","Figure drawing"],
+["LEITa76TZDw","The Secret to Perfect Ellipses","Figure drawing"],
+["SG8TNtj8UWE","20 MIN PILATES CORE & ABS WORKOUT || Intermediate Pilates (No Equipment)","Yoga"],
+["6pf5ArMjFoY","Sketching Mechas and Line Weight Tips with Len Nicholas","Figure drawing"],
+["r5W4W6aWw_M","Mike D: Tiny Desk Concert","Music"],
+["1nAUs7uA6_o","How to Sketch a Face in Three Quarters View Using Ink Pen","Figure drawing"],
+["KObmyIZHH-I","Parsifal: In Apprentices' Hands – Lily","Dance"],
+["t0lx8uzoefM","David Eugene Edwards’ voice offers gravitas to the heavy metal genre.","Music"],
+["0T4LbXGHGiw","A dream come to life 🩰✨ The Nutcracker – Sugarplum Pas de Deux (Mayara Magri and Reece Clarke)","Dance"],
+["_l1DbqVacBc","Will Liverman: Tiny Desk Concert","Music"],
+["C3A0t_2FGlU","Sketchbook tour   Vladimir London Portrait Drawings","Figure drawing"],
+["QSgg3_Mo1tY","The 3 Shadows That Make Drawings Look 3D with Brent Eviston","Figure drawing"],
+["R8UlMsSuZaE","Paint Less, Say More: Sterling Hundley's Lift-Out Method","Figure drawing"],
+["tZ26rvzAhE4","The Producer Behind GOOD WILL HUNTING Reveals How Hollywood Really Works | Chris Moore","Film"],
+["U1_ehWFng6A","Connor Storrie's Best Dressed Vogue Cover","Fashion"],
+["lN96f4SwJyk","Patti Smith: Tiny Desk Concert","Music"],
+["whJTqbfXLRQ","Monogram Rouge I LOUIS VUITTON","Fashion"],
+["YWH1kgRWHgk","A voice that commands the night 🌙 The Magic Flute – Queen of the Night aria (Kathryn Lewek)","Dance"],
+["qN1VMEKgvWY","The Nutcracker – Hans and Clara in Waltz of the Snowflakes","Dance"],
+["LJg5dTCNXK0","More than a fairytale 📖 The Magic Flute #Mozart #Opera #RoyalBalletAndOpera #TheMagicFlute","Dance"],
+["lWS8vWzFYsU","How to Sketch a Face in Pen and Ink Using Ink Pen","Figure drawing"],
+["EKHdWp1MNOs","Inside the Home of Carolina Herrera’s Creative Director, Filled with Wonderful Objects | Vogue","Fashion"],
+["V0inPIhTeZQ","Vibrant Color Mixing with Broken Color with Tiffanie Mang","Figure drawing"],
+["a2SZXL1at0I","Kim Gordon: Tiny Desk Concert","Music"],
+["exXWwCq6wxg","Ella Newton Severgnini on her Sugar Plum Fairy debut","Dance"],
+["Lo4Xt8orRfA","Artist Conversation: KAWS and Chris Ware on Comics, Cartoons, and Willem de Kooning","Documentary"],
+["Mtc-k6eeXVo","KATSEYE's Lara Reveals Her Pop Star Beat | Beauty Secrets | Vogue","Fashion"],
+["uny_guEaVaI","How SWISS ARMY MAN Got Made When Hollywood Wouldn't Take the Risk | Miranda Bailey","Film"],
+["vnb4ZqB-UM8","What Norman Rockwell Can Teach You with Court Jones","Figure drawing"],
+["_VaJHsyRqfE","Member Lecture: Embroidered Traditions from Morocco to Afghanistan","Documentary"],
+["0yCqzu1eikk","Dior Fall 2027 Show at Trinity College Dublin","Fashion"],
+["6GVf3QVv_1M","Fujifilm X-T6 Hands-On: It Looks the Same. It Isn't. | Omar Gonzalez","Photography"],
+["8qynmwB49sQ","The CHANEL Métiers d’art 2027 Show in Rome — CHANEL Shows","Fashion"],
+["J5vFMnMvW78","Chanel Beads - Full Performance (Live on KEXP)","Music"],
+["K1PbJvrKInw","9 Min Everyday Yoga to FEEL INCREDIBLE!","Yoga"],
+["sOOXpMinBRI","The Star-Studded Chanel Front Row","Fashion"],
+["UPZgfuQfqBc","Insights: Sir Peter Wright and The Nutcracker","Dance"],
+["wFcy3MTd2C4","FUJIFILM X-T6: Here’s What You Need to Know","Photography"],
+["xHSdE7xah7Y","Blocking In a Scene: Light, Color, and Value with Marco Bucci","Figure drawing"],
+["_Wxk-A7awBw","Spend a little time getting to know the new Nikon Z70 APS-C camera 👆","Photography"],
+["0qoESt5Khm4","CHANEL Métiers d'art 2027 Show - Looking for a Hat at Maison Michel — CHANEL Shows","Fashion"],
+["3qb1JBPsHLw","How to Get More Out of Quick Gestures with Josh Black","Figure drawing"],
+["5E-yIjq2U-8","Interpol: Tiny Desk Concert","Music"],
+["b4h-5TnPxGo","Nikon Just Built a Wildlife Photographer’s Dream Camera","Photography"],
+["bwM82Lzu2to","The Finale of the CHANEL Métiers d’art 2027 Show in Rome — CHANEL Shows","Fashion"],
+["dgJ2h7Zt78E","Drawing Expressions Without Losing Your Character with Lucas Peinador","Figure drawing"],
+["Fb7MS_6oeAc","What’s not to love about a @LeicaCameraGlobal release? Introducing the Q3 43 Monochrom","Photography"],
+["fTw-6l0wI5M","Art + History","Documentary"],
+["iSsytTGpCpg","How to be a great art teacher to yourself","Figure drawing"],
+["JaihVxiw1mI","Zendaya Cover Shoot Behind the Scenes","Fashion"],
+["jY0bP49Qjzo","Nikon Finally Made a Pro Crop Sensor Camera? | Z70 Hands-On | Joe McNally","Photography"],
+["Kg2t6fz4gQw","Inside Zendaya's Louis Vuitton Bag | In the Bag | Vogue","Fashion"],
+["lOBDbNtyWkk","Why Some Character Designs Are So Iconic","Figure drawing"],
+["Oft2cFCbIf4","CHANEL Métiers d'art 2027 Show - Opening Scene — CHANEL Shows","Fashion"],
+["XUfvcJkOLHQ","Fashion Editorial Photography | Carly Starnes | Coffee with Creators","Photography"],
+["z1nJfFkJG6Q","Member Lecture: Mary Cassatt—After Impressionism","Documentary"],
+["_GIdlLHWwag","CHANEL Métiers d'art 2027 Show - At le19M with Mariacarla Boscono — CHANEL Shows","Fashion"],
+["4uOOgPu439c","Inside LISA’s Las Vegas Residency Looks | Vogue","Fashion"],
+["BcMG_pn5_HM","How to Create Dreamy, Glamorous & Dramatic Winter Portraits | Samuel Bouret","Photography"],
+["cJUaMIKfYKM","Fall 2027 Show","Fashion"],
+["h--czNM1elc","Backstage moments at the #DiorFall27 show","Fashion"],
+["J6ePxLpaEMQ","Bags from the #DiorFall27 show at Trinity College Dublin","Fashion"],
+["KrMbLnCGEpY","Nick Hakim - Barii (Live on KEXP)","Music"],
+["L1ga4tqnMDo","The Royal Opera – Un ballo in maschera (A Masked Ball) trailer","Dance"],
+["ScRohB8gfKs","What does it take to become a character artist? 🎭 Spotlight On Bennet Gartside #RoyalBalletAndOpera","Dance"],
+["ZlzHXgDY2mU","Nick Hakim - Full Performance (Live on KEXP)","Music"],
+["8he0Wf7-bF4","Details from the #DiorFall27 collection","Fashion"],
+["BCb6AxWayXA","CHANEL Métiers d'art 2027 Show - On the Other Side at Atelier Montex — CHANEL Shows","Fashion"],
+["JjS6uzb5N6o","Look 40 from the #DiorFall27 collection","Fashion"],
+["KCJgJemoY84","CHANEL Métiers d'art 2027 Show - Petal by Petal at Lemarié — CHANEL Shows","Fashion"],
+["KLWgyCaLqTs","A guaranteed white Christmas ❄️ The Making of The Nutcracker: Snow #RoyalBalletAndOpera","Dance"],
+["PVzAh7w0sE8","How to Sketch a Face from Imagination Using Ink Pen","Figure drawing"],
+["RlTNacabeK8","Michael in Paris! Trinity Fashion Society’s chair discovers #DiorFall27 ahead of the show in Dublin","Fashion"],
+["hp9eSzY19mA","A lesson in beetling #DiorFall27","Fashion"],
+["K4hRIvs_iNU","Who needs baubles when you have ballet shoes? 🎄🩰","Dance"],
+["8NCnsNBmgBA","‘If you think you don’t like classical music, think again.’ Emily Bear and Jakub Hrůša on Behemoth!","Dance"],
+["DgCzjp8odEM","Turn Your Astrophotos Into This | Complete Editing Workflow","Photography"],
+["E6Ag5IWUtNE","Vertical or Horizontal Headshots? | Ask David Bergman","Photography"],
+["ePSkkM3U2HU","The Animeros  - La Camita (Live on KEXP)","Music"],
+["J5bL-HVm53k","A friendly face? Go to Idris. A talented photographer? Idris also.","Photography"],
+["kucLcpuwcY4","Erykah Badu & The Alchemist: Tiny Desk Concert","Music"],
+["Lc_BtsLYOa4","How to Sketch a Face Step by Step for Beginners","Figure drawing"],
+["MDcDXzkODBI","The Animeros - Full Performance (Live on KEXP)","Music"],
+["O4fh5_m3G78","Brittany Snow’s “Home for the Holidays” Makeup Look | Beauty Secrets | Vogue","Fashion"],
+["qnXLKtlGChc","10 min Morning Yoga - Spine Health & Better Posture","Yoga"],
+["TevazGGDBbQ","Donegal tweeds woven by Magee 1866 on the #DiorFall27 runway","Fashion"]
+];
+const officialVideoCategories = new Map(officialVideoAdditions.map(([id,,category]) => [id,category]));
+for (const [id,title] of officialVideoAdditions) curatedVideos.push([id,title]);
+
 function curatedCatalog() {
   const entries = new Map();
   for (const [id,title] of curatedVideos) {
@@ -1003,6 +1152,7 @@ function stableMix(value) {
 }
 
 function classifyTitle(title,id="") {
+  if (officialVideoCategories.has(id)) return officialVideoCategories.get(id);
   const text=String(title||"").toLowerCase();
   if (text.includes("bikini") || text.includes("swimwear") || text.includes("swimsuit") || text.includes("swim ")) return "Bikini haul";
   if (text.includes("skirt")) return "Skirt haul";
@@ -1099,7 +1249,8 @@ async function directory(request, env) {
   const collection = options.category || "18+ YouTube Video Directory";
   const pageTitle = escapeHtml(collection + (page > 1 ? " · Page " + page : "") + " | YTBOOB.net");
   const description = escapeHtml(options.category ? "Browse " + options.category.toLowerCase() + " videos from original YouTube uploads on YTBOOB.net." : "Browse original YouTube uploads in the YTBOOB.net 18+ video directory, including figure drawing, body painting, music and film.");
-  const robotsMeta = options.q || options.sort !== "mixed" || fallbackUsed || total === 0 || options.page !== page ? '<meta name="robots" content="noindex,follow">' : "";
+  const retryCanonicalBrowse = fallbackUsed && !options.q && options.sort === "mixed";
+  const robotsMeta = !retryCanonicalBrowse && (options.q || options.sort !== "mixed" || fallbackUsed || total === 0 || options.page !== page) ? '<meta name="robots" content="noindex,follow">' : "";
   const metadata = url.searchParams.get("format") === "json";
   if (metadata) {
     const videos = rows.map(({id,title,category}) => ({
@@ -1148,8 +1299,9 @@ async function directory(request, env) {
   }).join("");
   const enabledFormats = String(env.DIRECTORY_AD_FORMATS ?? "native,rectangle").split(",").map(s=>s.trim()).filter(s=>trafficStarsFormats.has(s));
   const approval = env.DIRECTORY_ADS_ENABLED === "true" ? ' data-ads-approved="true" data-ad-formats="' + escapeHtml([...new Set(enabledFormats)].join(",")) + '"' : '';
-  const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + pageTitle + '</title>' + robotsMeta + '<meta name="rating" content="adult"><meta name="description" content="' + description + '"><link rel="canonical" href="https://ytboob.net' + browsePath + '"><meta property="og:site_name" content="YTBOOB.net"><meta property="og:type" content="website"><meta property="og:title" content="' + pageTitle + '"><meta property="og:description" content="' + description + '"><meta property="og:url" content="https://ytboob.net' + browsePath + '"><meta property="og:image" content="https://ytboob.net/og-image.png"><meta name="twitter:card" content="summary_large_image"><link rel="alternate" type="application/json" title="Directory catalog" href="/directory?format=json"><link rel="stylesheet" href="/style.css?v=20261207-videosfirst1"></head><body><section id="age-notice" aria-labelledby="age-title"><div class="entry-card"><p class="entry-brand">YT<span>BOOB</span>.NET</p><p class="entry-rating">18+ ONLY · CONTENT NOTICE</p><h1 id="age-title">Before you enter</h1><p>YTBOOB is an independent directory of links to videos uploaded to YouTube by third parties. We do not host or own the linked videos and are not affiliated with YouTube or Google.</p><p>Linked videos may contain nudity, mature themes or material some viewers find offensive. YouTube maintains its own content policies and moderation procedures. We do not independently verify every video or guarantee its content, availability, accuracy or suitability.</p><p>External websites may have separate privacy practices, terms and advertising. To the extent permitted by applicable law, YTBOOB disclaims liability arising from your voluntary access to third-party content.</p><p class="entry-confirm"><strong>By clicking ENTER, you affirm that you are at least 18 years old, understand this notice and voluntarily choose to continue under our <a href="/terms">Terms of Use</a> and <a href="/privacy">Privacy Policy</a>.</strong></p><button id="age-accept" type="button">ENTER</button><a class="entry-exit" href="about:blank">Leave site</a><noscript><p>JavaScript is required to acknowledge this notice.</p></noscript></div></section><script defer src="/age-notice.js?v=20261206-native1"></script><div class="feed-shell feed-videos-first"' + approval + '><header class="feed-header"><a class="brand" href="/directory" aria-label="YTBOOB directory">YT<span>BOOB</span><small>.NET</small></a><form class="feed-search" action="/directory" method="get" role="search"><input aria-label="Search video titles" type="search" name="q" value="' + escapeHtml(options.q) + '" placeholder="Search videos" maxlength="160"><button type="submit">Search</button></form><a class="feed-submit" href="#submit-video">+ Submit</a></header><div class="feed-body"><main class="feed-main"><nav class="feed-chips" aria-label="Video categories">' + chips + '</nav><div class="feed-intro"><div><h1 class="feed-heading" id="browse-videos">' + escapeHtml(collection) + '</h1><p class="feed-count">' + total + ' videos</p></div><nav class="feed-sort" aria-label="Video sort">' + sortNav + '</nav></div>' + recoveryNotice + '<ul class="video-feed" aria-labelledby="browse-videos">' + items + '</ul>' + (items ? '' : '<p>No matching videos.</p>') + '<div class="feed-pagination">' + navigation + '</div><details class="feed-submission" id="submit-video"' + (feedback ? ' open' : '') + '><summary>Submit a video · Link contest</summary><form method="post" action="/directory"><label for="video">YouTube video URL</label><input required id="video" name="video" type="url" maxlength="2048" placeholder="https://www.youtube.com/watch?v=…"><label>Public contest handle (optional)<input name="handle" minlength="3" maxlength="24" placeholder="your-handle"></label><button type="submit">Share link</button></form>' + (feedback ? '<p role="status">' + feedback + '</p>' : '') + '<h2>Link contest leaderboard</h2>' + standings + '</details><footer><p id="traffic">Loading traffic totals…</p><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/fitness">Fitness resources</a> · <a href="/directory?format=json">Catalog JSON</a></footer></main></div></div><script defer src="/traffic.js"></script><script defer src="/directory-ads.js?v=20261206-native1"></script><script defer src="/feed-ad-engine.js?v=20261207-videosfirst1"></script></body></html>';
-  return new Response(request.method === "HEAD" ? null : html,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}});
+  const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + pageTitle + '</title>' + robotsMeta + '<meta name="rating" content="adult"><meta name="description" content="' + description + '"><link rel="canonical" href="https://ytboob.net' + browsePath + '"><meta property="og:site_name" content="YTBOOB.net"><meta property="og:type" content="website"><meta property="og:title" content="' + pageTitle + '"><meta property="og:description" content="' + description + '"><meta property="og:url" content="https://ytboob.net' + browsePath + '"><meta property="og:image" content="https://ytboob.net/og-image.png"><meta name="twitter:card" content="summary_large_image"><link rel="alternate" type="application/json" title="Directory catalog" href="/directory?format=json"><link rel="stylesheet" href="/style.css?v=20261208-crawl1"></head><body class="directory-overlay-gate"><section id="age-notice" role="dialog" aria-modal="true" aria-labelledby="age-title"><div class="entry-card"><p class="entry-brand">YT<span>BOOB</span>.NET</p><p class="entry-rating">18+ ONLY · CONTENT NOTICE</p><h1 id="age-title">Before you enter</h1><p>YTBOOB is an independent directory of links to videos uploaded to YouTube by third parties. We do not host or own the linked videos and are not affiliated with YouTube or Google.</p><p>Linked videos may contain nudity, mature themes or material some viewers find offensive. YouTube maintains its own content policies and moderation procedures. We do not independently verify every video or guarantee its content, availability, accuracy or suitability.</p><p>External websites may have separate privacy practices, terms and advertising. To the extent permitted by applicable law, YTBOOB disclaims liability arising from your voluntary access to third-party content.</p><p class="entry-confirm"><strong>By clicking ENTER, you affirm that you are at least 18 years old, understand this notice and voluntarily choose to continue under our <a href="/terms">Terms of Use</a> and <a href="/privacy">Privacy Policy</a>.</strong></p><button id="age-accept" type="button">ENTER</button><a class="entry-exit" href="about:blank">Leave site</a><noscript><p>JavaScript is required to acknowledge this notice.</p></noscript></div></section><script defer src="/age-notice.js?v=20261208-crawl1"></script><div class="feed-shell feed-videos-first" inert data-age-gated' + approval + '><header class="feed-header"><a class="brand" href="/directory" aria-label="YTBOOB directory">YT<span>BOOB</span><small>.NET</small></a><form class="feed-search" action="/directory" method="get" role="search"><input aria-label="Search video titles" type="search" name="q" value="' + escapeHtml(options.q) + '" placeholder="Search videos" maxlength="160"><button type="submit">Search</button></form><a class="feed-submit" href="#submit-video">+ Submit</a></header><div class="feed-body"><main class="feed-main"><nav class="feed-chips" aria-label="Video categories">' + chips + '</nav><div class="feed-intro"><div><h1 class="feed-heading" id="browse-videos">' + escapeHtml(collection) + '</h1><p class="feed-count">' + total + ' videos</p></div><nav class="feed-sort" aria-label="Video sort">' + sortNav + '</nav></div>' + recoveryNotice + '<ul class="video-feed" aria-labelledby="browse-videos">' + items + '</ul>' + (items ? '' : '<p>No matching videos.</p>') + '<div class="feed-pagination">' + navigation + '</div><details class="feed-submission" id="submit-video"' + (feedback ? ' open' : '') + '><summary>Submit a video · Link contest</summary><form method="post" action="/directory"><label for="video">YouTube video URL</label><input required id="video" name="video" type="url" maxlength="2048" placeholder="https://www.youtube.com/watch?v=…"><label>Public contest handle (optional)<input name="handle" minlength="3" maxlength="24" placeholder="your-handle"></label><button type="submit">Share link</button></form>' + (feedback ? '<p role="status">' + feedback + '</p>' : '') + '<h2>Link contest leaderboard</h2>' + standings + '</details><footer><p id="traffic">Loading traffic totals…</p><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/fitness">Fitness resources</a> · <a href="/directory?format=json">Catalog JSON</a></footer></main></div></div><script defer src="/traffic.js"></script><script defer src="/directory-ads.js?v=20261206-native1"></script><script defer src="/feed-ad-engine.js?v=20261207-videosfirst1"></script></body></html>';
+  // Keep the built-in library usable without treating a partial catalog as the indexed page.
+  return new Response(request.method === "HEAD" ? null : html,{status:retryCanonicalBrowse ? 503 : 200,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store",...(retryCanonicalBrowse ? {"Retry-After":"120"} : {})}});
 }
 
 export class Counter extends DurableObject {
@@ -1308,12 +1460,12 @@ function directoryFallback(request,url) {
       if (n > 1) next.set("page",String(n));
       return '<a href="/directory'+(next.size?'?'+escapeHtml(next.toString()):'')+'">'+(n<page?'Previous':'Next')+'</a>';
     };
-    const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="rating" content="adult"><title>18+ YouTube Video Directory | YTBOOB.net</title><meta name="robots" content="noindex"><link rel="stylesheet" href="/style.css?v=20261206-native1"></head><body><section id="age-notice" aria-labelledby="age-title"><div class="entry-card"><p class="entry-brand">YT<span>BOOB</span>.NET</p><p class="entry-rating">18+ ONLY · CONTENT NOTICE</p><h1 id="age-title">Before you enter</h1><p>YTBOOB is an independent directory of links to videos uploaded to YouTube by third parties. We do not host or own the linked videos and are not affiliated with YouTube or Google.</p><p>Linked videos may contain nudity, mature themes or material some viewers find offensive. YouTube maintains its own content policies and moderation procedures. We do not independently verify every video or guarantee its content, availability, accuracy or suitability.</p><p>External websites may have separate privacy practices, terms and advertising. To the extent permitted by applicable law, YTBOOB disclaims liability arising from your voluntary access to third-party content.</p><p class="entry-confirm"><strong>By clicking ENTER, you affirm that you are at least 18 years old, understand this notice and voluntarily choose to continue under our <a href="/terms">Terms of Use</a> and <a href="/privacy">Privacy Policy</a>.</strong></p><button id="age-accept" type="button">ENTER</button><a class="entry-exit" href="about:blank">Leave site</a><noscript><p>JavaScript is required to acknowledge this notice.</p></noscript></div></section><script defer src="/age-notice.js?v=20261206-native1"></script><header><a class="brand" href="/">YTBOOB.NET</a><nav><a href="/">Home</a> · <a href="/directory">Directory</a></nav></header><main style="max-width:980px;margin:2rem auto;padding:1rem"><h1>18+ YouTube video directory</h1><form method="get" action="/directory"><label>Search titles <input name="q" type="search" value="'+escapeHtml(q)+'"></label><label>Category <select name="category"><option value="">All categories</option>'+choices+'</select></label><label>Sort <select name="sort"><option value="mixed">Mixed</option><option value="recent"'+(sort==="recent"?' selected':'')+'>Newest added</option><option value="title"'+(sort==="title"?' selected':'')+'>Title A–Z</option></select></label><button>Search</button></form><p>'+total+' matching videos · Page '+page+' of '+pages+'</p><ul class="video-feed">'+cards+'</ul><nav aria-label="Result pages">'+(page>1?pageLink(page-1):'')+' '+(page<pages?pageLink(page+1):'')+'</nav></main><script defer src="/directory-ads.js"></script></body></html>';
-    return new Response(request.method==="HEAD"?null:html,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}});
+    const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="rating" content="adult"><title>18+ YouTube Video Directory | YTBOOB.net</title><link rel="stylesheet" href="/style.css?v=20261206-native1"></head><body><section id="age-notice" aria-labelledby="age-title"><div class="entry-card"><p class="entry-brand">YT<span>BOOB</span>.NET</p><p class="entry-rating">18+ ONLY · CONTENT NOTICE</p><h1 id="age-title">Before you enter</h1><p>YTBOOB is an independent directory of links to videos uploaded to YouTube by third parties. We do not host or own the linked videos and are not affiliated with YouTube or Google.</p><p>Linked videos may contain nudity, mature themes or material some viewers find offensive. YouTube maintains its own content policies and moderation procedures. We do not independently verify every video or guarantee its content, availability, accuracy or suitability.</p><p>External websites may have separate privacy practices, terms and advertising. To the extent permitted by applicable law, YTBOOB disclaims liability arising from your voluntary access to third-party content.</p><p class="entry-confirm"><strong>By clicking ENTER, you affirm that you are at least 18 years old, understand this notice and voluntarily choose to continue under our <a href="/terms">Terms of Use</a> and <a href="/privacy">Privacy Policy</a>.</strong></p><button id="age-accept" type="button">ENTER</button><a class="entry-exit" href="about:blank">Leave site</a><noscript><p>JavaScript is required to acknowledge this notice.</p></noscript></div></section><script defer src="/age-notice.js?v=20261206-native1"></script><header><a class="brand" href="/">YTBOOB.NET</a><nav><a href="/">Home</a> · <a href="/directory">Directory</a></nav></header><main style="max-width:980px;margin:2rem auto;padding:1rem"><h1>18+ YouTube video directory</h1><form method="get" action="/directory"><label>Search titles <input name="q" type="search" value="'+escapeHtml(q)+'"></label><label>Category <select name="category"><option value="">All categories</option>'+choices+'</select></label><label>Sort <select name="sort"><option value="mixed">Mixed</option><option value="recent"'+(sort==="recent"?' selected':'')+'>Newest added</option><option value="title"'+(sort==="title"?' selected':'')+'>Title A–Z</option></select></label><button>Search</button></form><p>'+total+' matching videos · Page '+page+' of '+pages+'</p><ul class="video-feed">'+cards+'</ul><nav aria-label="Result pages">'+(page>1?pageLink(page-1):'')+' '+(page<pages?pageLink(page+1):'')+'</nav></main><script defer src="/directory-ads.js"></script></body></html>';
+    return new Response(request.method==="HEAD"?null:html,{status:503,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","Retry-After":"120"}});
   } catch (error) {
     console.error("Directory fallback failed",error);
     const html = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YTBOOB video directory</title><body><h1>18+ YouTube video directory</h1><p>The directory is recovering. Try again shortly.</p><a href="/">Return home</a></body></html>';
-    return new Response(request.method==="HEAD"?null:html,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}});
+    return new Response(request.method==="HEAD"?null:html,{status:503,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","Retry-After":"120"}});
   }
 }
 export default {async fetch(request,env){
