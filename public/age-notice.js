@@ -22,7 +22,7 @@
   }
   function save(mode) {
     const value = JSON.stringify({mode, expires:Date.now()+ttl});
-    try { localStorage.setItem(key,value); } catch { try { sessionStorage.setItem(key,value); } catch {} }
+    try { window.localStorage.setItem(key,value); } catch { try { window.sessionStorage.setItem(key,value); } catch {} }
   }
   function record(kind) {
     try { fetch("/api/stats",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind,minimal:true}),keepalive:true}).catch(()=>{}); } catch {}
