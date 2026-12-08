@@ -372,3 +372,13 @@ test('ad-free switch is disabled for missing or invalid support link', async()=>
     assert.doesNotMatch(body,/Support with PayPal|Viewing options/);
   }
 });
+
+test('ad-free support accepts a current PayPal payment link and drops tracking parameters', async()=>{
+  const e={...env(async()=>Response.json({rows:[{id:'abcdefghijk',title:'Example',category:'Yoga'}],total:1,page:1})),DIRECTORY_ADS_ENABLED:'true'};
+  const r=await worker.fetch(request('/directory?view=ad-free'),{...e,DIRECTORY_SUPPORT_URL:'https://www.paypal.com/ncp/payment/EXAMPLE123?tracking=ignore'});
+  const html=await r.text();
+  assert.match(html,/href="https:\/\/www\.paypal\.com\/ncp\/payment\/EXAMPLE123"/);
+  assert.doesNotMatch(html,/feed-ad-engine\.js|tracking=ignore/);
+  const fake=await worker.fetch(request('/directory?view=ad-free'),{...e,DIRECTORY_SUPPORT_URL:'https://example.com/ncp/payment/EXAMPLE123'});
+  assert.match(await fake.text(),/data-ads-approved="true"/);
+});
