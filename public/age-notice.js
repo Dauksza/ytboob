@@ -3,23 +3,45 @@
   if (!notice) return;
   const button = document.getElementById("age-accept");
   const noAds = document.getElementById("age-accept-no-ads");
-  const key = "ytboob-age-notice-v2";
-  // Acknowledgment is not independent age verification.
-  function enter(moveFocus) {
-    const gatedDirectory = document.querySelector("[data-age-gated]");
-    if (gatedDirectory) gatedDirectory.removeAttribute("inert");
+  const key = "ytboob-age-notice-v3";
+  const ttl = 30 * 86400000;
+  const directory = location.pathname === "/directory";
+  const home = location.pathname === "/";
+  const supportsMode = directory || home;
+  const gated = [...document.body.children].filter(el => el !== notice && !["SCRIPT","STYLE","LINK"].includes(el.tagName));
+  for (const el of gated) el.inert = true;
+  let acknowledged = false;
+  function stored() {
+    for (const storageName of ["localStorage","sessionStorage"]) {
+      try {
+        const value = JSON.parse(window[storageName].getItem(key));
+        if (value && value.expires > Date.now() && ["ads","ad-free"].includes(value.mode)) return value;
+      } catch {}
+    }
+    return null;
+  }
+  function save(mode) {
+    const value = JSON.stringify({mode, expires:Date.now()+ttl});
+    try { window.localStorage.setItem(key,value); } catch { try { window.sessionStorage.setItem(key,value); } catch {} }
+  }
+  function record(kind) {
+    try { fetch("/api/stats",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind,minimal:true}),keepalive:true}).catch(()=>{}); } catch {}
+  }
+  function enter(moveFocus, mode) {
+    if (acknowledged) return;
+    acknowledged = true;
+    for (const el of gated) el.inert = false;
+    document.querySelector("[data-age-gated]")?.removeAttribute("inert");
     notice.hidden = true;
-    if (location.pathname === "/directory" || (["/","/index","/index.html"].includes(location.pathname) && location.search.includes("archive=1"))) {
-      try { fetch("/api/stats", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"eligible",minimal:true}),keepalive:true}).catch(()=>{}); } catch {}
+    if (directory) {
+      if (mode === "ad-free") record("adFree");
+      else if (document.querySelector('.feed-shell[data-ads-approved="true"]')) record("eligible");
     }
     for (const frame of document.querySelectorAll("iframe[data-player-src]")) {
       frame.src = frame.dataset.playerSrc;
       frame.removeAttribute("data-player-src");
     }
-    if (["/","/index","/index.html"].includes(location.pathname) && !location.search.includes("archive=1")) {
-      location.replace("/directory");
-      return;
-    }
+    document.dispatchEvent(new CustomEvent("ytboob:acknowledged",{detail:{mode}}));
     if (moveFocus) {
       const heading = document.querySelector("main h1");
       if (heading) { heading.tabIndex = -1; heading.focus(); }
@@ -27,24 +49,29 @@
     const target = document.getElementById(location.hash.slice(1));
     if (target) target.scrollIntoView();
   }
-  try { if (sessionStorage.getItem(key) === "yes") { enter(false); return; } } catch {}
-  if (document.querySelector("[data-age-gated]")) button.focus();
-  function choose(adFree) {
-    try { sessionStorage.setItem(key, "yes"); } catch {}
-    if (noAds) {
-      const params = new URLSearchParams(location.search);
-      const onDirectory = location.pathname === "/directory";
-      if ((onDirectory && (params.get("view") === "ad-free") !== adFree) || (!onDirectory && adFree)) {
-        if (adFree) params.set("view", "ad-free");
-        else params.delete("view");
-        if (!onDirectory) params.delete("archive");
-        const query = params.toString();
-        location.replace("/directory" + (query ? "?" + query : "") + location.hash);
-        return;
+  function applyMode(mode, moveFocus) {
+    if (supportsMode) {
+      const url = new URL(location.href);
+      const currentlyAdFree = url.searchParams.get("view") === "ad-free";
+      if (currentlyAdFree !== (mode === "ad-free")) {
+        if (mode === "ad-free") url.searchParams.set("view","ad-free");
+        else url.searchParams.delete("view");
+        if (directory) { location.replace(url.href); return; }
+        history.replaceState(null,"",url.href);
       }
     }
-    enter(true);
+    enter(moveFocus,mode);
   }
-  button.addEventListener("click", () => choose(false));
-  if (noAds) noAds.addEventListener("click", () => choose(true));
+  const previous = stored();
+  if (previous) {
+    const explicit = new URLSearchParams(location.search).get("view");
+    const mode = supportsMode && ["ads","ad-free"].includes(explicit) ? explicit : previous.mode;
+    if (mode !== previous.mode) save(mode);
+    applyMode(mode,false);
+    return;
+  }
+  function choose(mode) { save(mode); applyMode(mode,true); }
+  button?.addEventListener("click",()=>choose("ads"));
+  noAds?.addEventListener("click",()=>choose("ad-free"));
+  button?.focus();
 })();

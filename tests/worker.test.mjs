@@ -143,7 +143,7 @@ test('minimal interaction skips aggregate reads in the Durable Object',async()=>
 test('homepage has no mounted advertisements during suspension',()=>{
  const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
  assert.doesNotMatch(html,/data-native-slot|data-ad-src|abscloud\.org|bauval\.org/);
- assert.ok(html.includes('/age-notice.js?v=20261208-choice1'));
+ assert.ok(html.includes('/age-notice.js?v=20261208-entry3'));
 });
 test('directory preserves playback and blocks third-party scripts',async()=>{
  const r=await worker.fetch(request('/directory'),env(async()=>Response.json({rows:[{id:'abcdefghijk',title:'Example',category:'Yoga'}],total:1,page:1,leaders:[]})));
@@ -175,7 +175,7 @@ test('owner-supplied batch is deduplicated and labeled unverified',()=>{
 test('entry notice requires renewed acknowledgment without mounting third-party ads',()=>{
  const age=readFileSync(new URL('../public/age-notice.js',import.meta.url),'utf8');
  const home=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
- assert.match(age,/ytboob-age-notice-v2/);
+ assert.match(age,/ytboob-age-notice-v3/);
  assert.match(age,/notice.hidden = true/);
  assert.doesNotMatch(age,/ad-frame|mountAdvertising|bauval\.org/);
  assert.match(home,/id="age-accept" type="button">Enter with site ads</);
@@ -204,14 +204,14 @@ test('legacy wrappers are retired and only the enabled directory can load Traffi
  }
  for(const path of ['/','/index','/index.html','/directory']){
   const r=await worker.fetch(request(path),outage);
-  assert.equal(r.status,path==='/directory'?503:200);
-  assert.doesNotMatch(r.headers.get('Content-Security-Policy'),/ads\.ytboob\.net|tybacogytygogi|unsafe-inline/);
+  assert.equal(r.status,path==='/directory'?503:path==='/'?200:301);
+  assert.doesNotMatch(r.headers.get('Content-Security-Policy')||'',/ads\.ytboob\.net|tybacogytygogi|unsafe-inline/);
  }
  const e=env(async()=>Response.json({rows:[],total:0,page:1,leaders:[]}));
  e.DIRECTORY_ADS_ENABLED="true";
  const r=await worker.fetch(request('/directory'),e);
- assert.match(r.headers.get('Content-Security-Policy'),/script-src 'self' https:\/\/cdn\.tybacogytygogi\.com\/sdk\/v1\/ https:\/\/jssdk\.tybacogytygogi\.com;/);
- assert.match(r.headers.get('Content-Security-Policy'),/script-src 'self' https:\/\/cdn\.tybacogytygogi\.com\/sdk\/v1\/ https:\/\/jssdk\.tybacogytygogi\.com;/);
+ assert.match(r.headers.get('Content-Security-Policy'),/script-src 'self' https:\/\/cdn\.tybacogytygogi\.com\/sdk\/v1\/ https:\/\/jssdk\.tybacogytygogi\.com https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js;/);
+ assert.match(r.headers.get('Content-Security-Policy'),/script-src 'self' https:\/\/cdn\.tybacogytygogi\.com\/sdk\/v1\/ https:\/\/jssdk\.tybacogytygogi\.com https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js;/);
  assert.doesNotMatch(r.headers.get('Content-Security-Policy'),/unsafe-inline|frame-src[^;]*tybacogytygogi/);
  assert.doesNotMatch(r.headers.get('Content-Security-Policy'),/ads\.ytboob\.net|unsafe-eval/);
  assert.doesNotMatch(await r.text(),/cdn\.tybacogytygogi\.com|data-ts-spot/);
@@ -244,32 +244,23 @@ test('production configuration enables only the directory display ad engine',asy
 });
 
 
-test('TrafficStars inserts its two native tags only after complete video rows',async()=>{
- const {runInNewContext}=await import('node:vm');
+test('TrafficStars preserves native positions and counts mounts and observed fills',()=>{
  const js=readFileSync(new URL('../public/feed-ad-engine.js',import.meta.url),'utf8');
- assert.doesNotMatch(js,/createElement\(["']iframe|\/ad-frame\/|ads\.ytboob|window\.open|setTimeout|clientWidth/);
- for(const [columns,count] of [[2,24],[3,24],[4,24],[2,4],[3,2]]){
-   const notice={hidden:false}, children=[], after=[];
-   const cards=Array.from({length:count},(_,i)=>({after:el=>{children.push(el); after.push(i);}}));
-   const feed={querySelectorAll:()=>cards};
-   let acknowledge;
-   const document={
-     querySelector:()=>({dataset:{adFormats:'native,rectangle'},querySelector:()=>feed}),
-     getElementById:id=>id==='age-notice'?notice:{addEventListener:(ev,cb)=>{assert.equal(ev,'click');acknowledge=cb;}},
-     createElement:tag=>({tag,dataset:{},children:[],append(el){this.children.push(el);},setAttribute(){},addEventListener(){}})
-   };
-   runInNewContext(js,{document,window:{getComputedStyle:()=>({getPropertyValue:()=>String(columns)})},requestAnimationFrame:fn=>fn()});
-   assert.equal(children.length,0);
-   notice.hidden=true; acknowledge(); acknowledge();
-   const expected=count<=columns?[]:count>3*columns?[columns-1,3*columns-1]:[columns-1];
-   assert.equal(children.length,expected.length);
-   assert.deepEqual(after,expected);
-   const tags=children.map(el=>el.children.find(c=>c.tag==='script'));
-   assert.deepEqual(tags.map(c=>c.dataset.tsSpot),['eb6a84516c254c2297d622c8050dfa9c','80145ad65c77449f840df93bf96c05cf'].slice(0,expected.length));
-   for(const tag of tags){
-     assert.equal(tag.dataset.tsNativeResponsive,'true');
-     assert.equal(tag.src,'https://cdn.tybacogytygogi.com/sdk/v1/dd.ms.js');
-   }
+ assert.doesNotMatch(js,/createElement\(["']iframe|\/ad-frame\/|ads\.ytboob|window\.open/);
+ for(const [columns,count,mode] of [[2,24,'ads'],[3,24,'ads'],[4,24,'ads'],[2,4,'ads'],[3,2,'ads'],[2,24,'ad-free']]){
+  const notice={hidden:false},children=[],after=[],events=[],observers=[];
+  const cards=Array.from({length:count},(_,i)=>({after(el){el.isConnected=true;children.push(el);after.push(i)}}));
+  const feed={querySelectorAll:()=>cards};let acknowledge;
+  const document={querySelector:()=>({dataset:{adFormats:'native,rectangle'},querySelector:()=>feed}),getElementById:()=>notice,addEventListener:(ev,cb)=>{assert.equal(ev,'ytboob:acknowledged');acknowledge=cb},createElement:tag=>({tag,dataset:{},children:[],append(el){this.children.push(el)},setAttribute(){},addEventListener(){},removeEventListener(){},querySelector(){return this.image}})};
+  class MutationObserver{constructor(cb){this.cb=cb;observers.push(this)}observe(){}disconnect(){}}
+  runInNewContext(js,{document,window:{getComputedStyle:()=>({getPropertyValue:()=>String(columns)})},requestAnimationFrame:fn=>fn(),location:{search:mode==='ad-free'?'?view=ad-free':''},URLSearchParams,MutationObserver,setTimeout:()=>0,fetch:(_u,init)=>{events.push(JSON.parse(init.body).kind);return Promise.resolve()}});
+  assert.equal(children.length,0);notice.hidden=true;acknowledge({detail:{mode}});acknowledge({detail:{mode}});
+  const expected=mode==='ad-free'||count<=columns?[]:count>3*columns?[columns-1,3*columns-1]:[columns-1];
+  assert.deepEqual(after,expected);assert.equal(events.filter(e=>e==='adRequest').length,expected.length);
+  const tags=children.map(el=>el.children.find(c=>c.tag==='script'));
+  assert.deepEqual(tags.map(c=>c.dataset.tsSpot),['eb6a84516c254c2297d622c8050dfa9c','80145ad65c77449f840df93bf96c05cf'].slice(0,expected.length));
+  children.forEach((unit,i)=>{unit.image={complete:true,naturalWidth:300,getClientRects:()=>[{}]};observers[i].cb();observers[i].cb()});
+  assert.equal(events.filter(e=>e==='adFilled').length,expected.length);
  }
 });
 
@@ -317,28 +308,22 @@ test('healthy directory and useful categories are crawlable beneath the adult no
   const sitemap=readFileSync(new URL('../public/sitemap.xml',import.meta.url),'utf8');
   for(const slug of ['Yoga','Bikini%20haul','Skirt%20haul']) assert.ok(sitemap.includes('/directory?category='+slug+'</loc>'));
 });
-test('overlay starts inert and unlocks only with existing acknowledgment or Enter', async()=>{
-  const {runInNewContext}=await import('node:vm');
-  const js=readFileSync(new URL('../public/age-notice.js',import.meta.url),'utf8');
-  for(const accepted of [false,true]){
-    const notice={hidden:false};
-    let inert=true, focused=false, enter, saved=false, telemetry=0;
-    const shell={removeAttribute(name){assert.equal(name,'inert'); inert=false}};
-    const button={focus(){focused=true},addEventListener(event,fn){assert.equal(event,'click');enter=fn}};
-    const document={
-      getElementById:id=>id==='age-notice'?notice:id==='age-accept'?button:null,
-      querySelector:s=>s==='[data-age-gated]'?shell:null,
-      querySelectorAll:()=>[]
-    };
-    runInNewContext(js,{document,location:{pathname:'/directory',search:'',hash:''},
-      sessionStorage:{getItem:()=>accepted?'yes':null,setItem(){saved=true}},
-      fetch:()=>{telemetry++;return Promise.resolve()}});
-    if(!accepted){
-      assert.ok(inert); assert.ok(!notice.hidden); assert.ok(focused);assert.equal(telemetry,0);
-      enter(); assert.ok(saved);
-    }
-    assert.ok(!inert); assert.ok(notice.hidden); assert.equal(telemetry,1);
-  }
+function simulateGate({pathname='/directory',search='',accepted=null,approved=true}={}){
+ const js=readFileSync(new URL('../public/age-notice.js',import.meta.url),'utf8');
+ const notice={tagName:'SECTION',hidden:false},shell={tagName:'MAIN',inert:true,removeAttribute(){this.inert=false}};
+ const callbacks={},events=[],historyCalls=[];let focused=false,saved=null,redirected=null;
+ const document={body:{children:[notice,shell]},getElementById:id=>id==='age-notice'?notice:id.startsWith('age-accept')?{focus(){focused=true},addEventListener:(_,fn)=>{callbacks[id]=fn}}:null,querySelector:sel=>sel==='[data-age-gated]'?shell:approved&&sel.includes('data-ads-approved')?shell:null,querySelectorAll:()=>[],dispatchEvent(){}};
+ const storage={getItem:()=>accepted,setItem:(_key,value)=>{saved=JSON.parse(value)}};
+ const location={pathname,search,hash:'#submit-video',href:origin+pathname+search+'#submit-video',replace(to){redirected=to}};
+ runInNewContext(js,{document,location,URL,URLSearchParams,window:{localStorage:storage,sessionStorage:storage},history:{replaceState(...args){historyCalls.push(args[2])}},CustomEvent:class{},fetch:(_u,init)=>{events.push(JSON.parse(init.body).kind);return Promise.resolve()}});
+ return {notice,shell,callbacks,events,historyCalls,get saved(){return saved},get redirected(){return redirected},get focused(){return focused}};
+}
+test('overlay persists acknowledgment and counts approved views only',()=>{
+ const manual=simulateGate();assert.ok(manual.shell.inert);assert.ok(manual.focused);assert.deepEqual(manual.events,[]);
+ manual.callbacks['age-accept']();assert.equal(manual.shell.inert,false);assert.equal(manual.notice.hidden,true);assert.deepEqual(manual.events,['eligible']);assert.ok(manual.saved.expires>Date.now()+29*86400000);
+ const cached=simulateGate({accepted:JSON.stringify({mode:'ads',expires:Date.now()+86400000})});assert.equal(cached.notice.hidden,true);assert.deepEqual(cached.events,['eligible']);
+ const disabled=simulateGate({approved:false});disabled.callbacks['age-accept']();assert.deepEqual(disabled.events,[]);
+ const expired=simulateGate({accepted:JSON.stringify({mode:'ads',expires:Date.now()-1000})});assert.equal(expired.notice.hidden,false);
 });
 
 test('optional PayPal mode keeps default ads and strips all site ad code in the alternate view', async()=>{
@@ -349,14 +334,14 @@ test('optional PayPal mode keeps default ads and strips all site ad code in the 
   const html=await standard.text();
   assert.match(html,/data-ads-approved="true"/);
   assert.match(html,/feed-ad-engine\.js/);
-  assert.match(html,/src="\/directory-player\.js\?v=1"/);
+  assert.match(html,/src="\/directory-player\.js\?v=20261208-entry3"/);
   assert.match(html,/category=Yoga&amp;view=ad-free/);
   assert.doesNotMatch(html,/Support with PayPal/);
   const alternate=await worker.fetch(request('/directory?category=Yoga&view=ad-free'),e);
   const preview=await alternate.text();
   assert.equal(alternate.status,200);
   assert.match(preview,/class="feed-card"/);
-  assert.match(preview,/src="\/directory-player\.js\?v=1"/);
+  assert.match(preview,/src="\/directory-player\.js\?v=20261208-entry3"/);
   assert.match(preview,/data-click-src="https:\/\/www\.youtube-nocookie\.com\/embed\/abcdefghijk\?autoplay=1"/);
   assert.match(preview,/inert data-age-gated/);
   assert.match(preview,/https:\/\/www\.paypal\.com\/donate\?hosted_button_id=EXAMPLE123/);
@@ -373,8 +358,8 @@ test('ad-free switch is disabled for missing or invalid support link', async()=>
   for (const url of [undefined,'http://www.paypal.com/donate?hosted_button_id=EXAMPLE123','https://www.paypal.com.evil.example/donate?hosted_button_id=EXAMPLE123','https://www.paypal.com/donate?business=example@example.com']) {
     const r=await worker.fetch(request('/directory?view=ad-free'),{...e,DIRECTORY_SUPPORT_URL:url});
     const body=await r.text();
-    assert.match(body,/data-ads-approved="true"/);
-    assert.doesNotMatch(body,/Support with PayPal|Viewing options/);
+    assert.doesNotMatch(body,/data-ads-approved="true"/);
+    assert.doesNotMatch(body,/Support with PayPal|feed-ad-engine\.js/);assert.match(body,/Viewing options/);
   }
 });
 
@@ -385,14 +370,13 @@ test('ad-free support accepts a current PayPal payment link and drops tracking p
   assert.match(html,/href="https:\/\/www\.paypal\.com\/ncp\/payment\/EXAMPLE123"/);
   assert.doesNotMatch(html,/feed-ad-engine\.js|tracking=ignore/);
   const fake=await worker.fetch(request('/directory?view=ad-free'),{...e,DIRECTORY_SUPPORT_URL:'https://example.com/ncp/payment/EXAMPLE123'});
-  assert.match(await fake.text(),/data-ads-approved="true"/);
+  assert.doesNotMatch(await fake.text(),/data-ads-approved="true"/);
 });
 
 test('age screen advertises both choices only on the directory when the alternate view is enabled',async()=>{
   const e=env(async()=>Response.json({rows:[{id:'abcdefghijk',title:'Example',category:'Yoga'}],total:1,page:1}));
   const regular=(await (await worker.fetch(request('/directory'),e)).text()).split('</section>')[0];
-  assert.match(regular,/>ENTER</);
-  assert.doesNotMatch(regular,/age-accept-no-ads/);
+  assert.match(regular,/>Enter with site ads</);assert.match(regular,/age-accept-no-ads/);
   const turnedOn={...e,DIRECTORY_SUPPORT_URL:'https://www.paypal.com/ncp/payment/EXAMPLE123'};
   for(const path of ['/directory','/directory?view=ad-free']){
     const gate=(await (await worker.fetch(request(path),turnedOn)).text()).split('</section>')[0];
@@ -401,58 +385,44 @@ test('age screen advertises both choices only on the directory when the alternat
     assert.match(gate,/>Enter without site ads</);
   }
 });
-test('age screen routes both choices only after acknowledgment and preserves filters',()=>{
-  const js=readFileSync(new URL('../public/age-notice.js',import.meta.url),'utf8');
-  for(const [pathname,search,choice,destination] of [
-    ['/','', 'age-accept-no-ads','/directory?view=ad-free#submit-video'],
-    ['/','', 'age-accept','/directory'],
-    ['/directory','?category=Yoga&page=2','age-accept-no-ads','/directory?category=Yoga&page=2&view=ad-free#submit-video'],
-    ['/directory','?category=Yoga&view=ad-free&page=2','age-accept','/directory?category=Yoga&page=2#submit-video'],
-    ['/directory','?view=ad-free','age-accept-no-ads',null],
-    ['/directory','','age-accept',null],
-  ]){
-    const notice={hidden:false};const callbacks={};let saved=false,redirected=null;
-    const document={getElementById:id=>id==='age-notice'?notice:id.startsWith('age-accept')?{addEventListener:(_,cb)=>{callbacks[id]=cb}}:null,querySelector:()=>null,querySelectorAll:()=>[]};
-    const location={pathname,search,hash:'#submit-video',replace(to){assert.ok(saved);redirected=to}};
-    runInNewContext(js,{document,location,URLSearchParams,sessionStorage:{getItem:()=>null,setItem(){saved=true}},fetch:()=>Promise.resolve()});
-    assert.equal(redirected,null);assert.equal(saved,false);assert.equal(notice.hidden,false);
-    callbacks[choice]();assert.ok(saved);assert.equal(redirected,destination);
-    if(destination && pathname==='/directory') assert.equal(notice.hidden,false);
-    if(!destination) assert.equal(notice.hidden,true);
-  }
+test('entry preserves homepage and directory filters across modes',()=>{
+ const home=simulateGate({pathname:'/'});home.callbacks['age-accept-no-ads']();assert.equal(home.redirected,null);assert.equal(home.notice.hidden,true);assert.deepEqual(home.historyCalls,[origin+'/?view=ad-free#submit-video']);
+ const dir=simulateGate({search:'?category=Yoga&page=2'});dir.callbacks['age-accept-no-ads']();assert.equal(dir.redirected,origin+'/directory?category=Yoga&page=2&view=ad-free#submit-video');assert.equal(dir.notice.hidden,false);
+ const next=simulateGate({search:'?view=ad-free',accepted:JSON.stringify(dir.saved),approved:false});assert.equal(next.notice.hidden,true);assert.deepEqual(next.events,['adFree']);
+ const back=simulateGate({search:'?view=ads',accepted:JSON.stringify(dir.saved)});assert.equal(back.saved.mode,'ads');assert.deepEqual(back.events,['eligible']);
 });
 
-test('shared directory player loads only after the age gate and switches clips',()=>{
-  const js=readFileSync(new URL('../public/directory-player.js',import.meta.url),'utf8');
-  for (const entry of ['age-accept','age-accept-no-ads','already-entered']) {
-    const notice={hidden:entry==='already-entered'};
-    const callbacks={};
-    const image={dataset:{previewSrc:'preview.jpg'},removeAttribute(name){assert.equal(name,'data-preview-src'); delete this.dataset.previewSrc;}};
-    const buttons=['first','second'].map(id=>({hidden:false,
-      nextElementSibling:{hidden:true,dataset:{clickSrc:id},removeAttribute(name){assert.equal(name,'src'); delete this.src;}},
-      addEventListener(_,click){this.play=click;}
-    }));
-    const document={
-      getElementById:id=>id==='age-notice'?notice:{addEventListener(_,callback){callbacks[id]=callback;}},
-      querySelectorAll:selector=>selector==='img[data-preview-src]'?(image.dataset.previewSrc?[image]:[]):buttons
-    };
-    runInNewContext(js,{document});
-    if (entry!=='already-entered') {
-      callbacks[entry](); // A cross-mode click leaves this page gated as it redirects.
-      buttons[0].play();
-      assert.equal(image.src,undefined);
-      assert.equal(buttons[0].nextElementSibling.src,undefined);
-      notice.hidden=true;
-      callbacks[entry]();
-    }
-    assert.equal(image.src,'preview.jpg');
-    buttons[0].play();
-    assert.equal(buttons[0].nextElementSibling.src,'first');
-    assert.equal(buttons[0].nextElementSibling.hidden,false);
-    assert.equal(buttons[0].hidden,true);
-    buttons[1].play();
-    assert.equal(buttons[0].nextElementSibling.src,undefined);
-    assert.equal(buttons[0].hidden,false);
-    assert.equal(buttons[1].nextElementSibling.src,'second');
-  }
+test('player defers thumbnails until acknowledgment and supports both click targets',()=>{
+ const js=readFileSync(new URL('../public/directory-player.js',import.meta.url),'utf8');
+ for(const entered of [false,true]){
+  const notice={hidden:entered},callbacks={};
+  const image={dataset:{previewSrc:'preview.jpg'},removeAttribute(){delete this.dataset.previewSrc}};
+  const cards=['first','second'].map(id=>{const button={hidden:false},player={hidden:true,dataset:{clickSrc:id},removeAttribute(){delete this.src}},card={querySelector:s=>s==='[data-play-video]'?button:player};const trigger={closest:s=>s==='.feed-card'?card:trigger};return {button,player,trigger}});
+  const document={getElementById:()=>notice,querySelectorAll:()=>image.dataset.previewSrc?[image]:[],addEventListener:(ev,fn)=>{callbacks[ev]=fn}};
+  runInNewContext(js,{document});const play=i=>callbacks.click({target:cards[i].trigger});
+  if(!entered){play(0);assert.equal(image.src,undefined);assert.equal(cards[0].player.src,undefined);notice.hidden=true;callbacks['ytboob:acknowledged']()}
+  assert.equal(image.src,'preview.jpg');play(0);assert.equal(cards[0].player.src,'first');assert.equal(cards[0].button.hidden,true);play(1);assert.equal(cards[0].player.src,undefined);assert.equal(cards[0].button.hidden,false);assert.equal(cards[1].player.src,'second');
+ }
+});
+test('funnel events increment daily aggregates',async()=>{
+ const db=new DatabaseSync(':memory:');
+ const sql={exec(query,...args){const stmt=db.prepare(query);const rows=stmt.columns().length?stmt.all(...args):(stmt.run(...args),[]);return {toArray:()=>rows,one:()=>rows[0]}}};
+ const counter=new Counter({storage:{sql,transactionSync:fn=>fn()}},{});
+ const send=event=>counter.fetch(new Request('https://internal/',{method:'POST',body:JSON.stringify(event)}));
+ try{for(const kind of ['eligible','adFree','adRequest','adRequest','adFilled'])assert.equal((await send({kind,minimal:true})).status,204);
+ const totals=await (await send({kind:'read'})).json();assert.equal(totals.eligibleToday,1);assert.equal(totals.adFreeToday,1);assert.equal(totals.adRequestsToday,2);assert.equal(totals.adFilledToday,1)}finally{db.close()}
+});
+test('canonical aliases permanently redirect',async()=>{
+ for(const [path,destination] of [['/index','/'],['/index.html','/'],['/directory/','/directory']]){
+ const r=await worker.fetch(request(path),{});assert.equal(r.status,301);assert.equal(r.headers.get('Location'),origin+destination)}
+});
+
+test('Cloudflare analytics beacon is permitted without weakening ad-free script controls',async()=>{
+ const e={...env(async()=>Response.json({rows:[],total:0,page:1,leaders:[]})),DIRECTORY_ADS_ENABLED:'true'};
+ const r=await worker.fetch(request('/directory?view=ad-free'),e);
+ const csp=r.headers.get('Content-Security-Policy');
+ assert.match(csp,/https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js/);
+ assert.match(csp,/script-src-attr 'none'/);
+ assert.match(csp,/object-src 'none'/);
+ assert.doesNotMatch(csp,/tybacogytygogi|unsafe-inline|unsafe-eval/);
 });

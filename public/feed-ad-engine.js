@@ -8,6 +8,9 @@
   // "rectangle" remains the deployment flag for the feed position, not its format.
   const spots = {native:"eb6a84516c254c2297d622c8050dfa9c",rectangle:"80145ad65c77449f840df93bf96c05cf"};
   let mounted = false;
+  function record(kind) {
+    fetch("/api/stats",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind,minimal:true}),keepalive:true}).catch(()=>{});
+  }
 
   function insert(format, afterCard) {
     if (!enabled.has(format)) return;
@@ -31,11 +34,26 @@
     }, {once:true});
 
     afterCard.after(unit);
+    let filled = false;
+    const checkFill = () => {
+      if (filled || !unit.isConnected) return;
+      const img = unit.querySelector(".mn-thumb__img");
+      if (!img || !img.complete || !img.naturalWidth || !img.getClientRects().length) return;
+      filled = true;
+      observer.disconnect();
+      unit.removeEventListener("load",checkFill,true);
+      record("adFilled");
+    };
+    const observer = new MutationObserver(checkFill);
+    observer.observe(unit,{subtree:true,childList:true,attributes:true});
+    unit.addEventListener("load",checkFill,true);
     unit.append(script);
+    record("adRequest");
+    setTimeout(()=>{observer.disconnect();unit.removeEventListener("load",checkFill,true);},60000);
   }
 
   function mount() {
-    if (mounted || !notice.hidden) return;
+    if (mounted || !notice.hidden || new URLSearchParams(location.search).get("view") === "ad-free") return;
     const cards = [...feed.querySelectorAll(".feed-card")];
     if (cards.length < 3) return;
     mounted = true;
@@ -46,6 +64,6 @@
     if (cards.length > 3 * columns) insert("rectangle", cards[3 * columns - 1]);
   }
 
+  document.addEventListener("ytboob:acknowledged",event=>{if(event.detail.mode==="ads")requestAnimationFrame(mount);});
   if (notice.hidden) mount();
-  else document.getElementById("age-accept")?.addEventListener("click", () => requestAnimationFrame(mount), {once:true});
 })();
