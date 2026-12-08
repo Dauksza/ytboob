@@ -1461,7 +1461,7 @@ function navigationProtection(response, directAds=false) {
   const headers = new Headers(response.headers);
   const adScripts = directAds ? " https://cdn.tybacogytygogi.com/sdk/v1/ https://jssdk.tybacogytygogi.com" : "";
   // Native placements render in the page. Only video playback needs frames.
-  headers.set("Content-Security-Policy", "script-src 'self'"+adScripts+"; script-src-attr 'none'; object-src 'none'; base-uri 'self'; frame-src https://www.youtube.com https://www.youtube-nocookie.com");
+  headers.set("Content-Security-Policy", "script-src 'self'"+adScripts+" https://static.cloudflareinsights.com/beacon.min.js; script-src-attr 'none'; object-src 'none'; base-uri 'self'; frame-src https://www.youtube.com https://www.youtube-nocookie.com");
   headers.set("Cache-Control","no-store");
   return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
 }
