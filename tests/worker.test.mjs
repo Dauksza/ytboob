@@ -349,12 +349,15 @@ test('optional PayPal mode keeps default ads and strips all site ad code in the 
   const html=await standard.text();
   assert.match(html,/data-ads-approved="true"/);
   assert.match(html,/feed-ad-engine\.js/);
+  assert.match(html,/src="\/directory-player\.js\?v=1"/);
   assert.match(html,/category=Yoga&amp;view=ad-free/);
   assert.doesNotMatch(html,/Support with PayPal/);
   const alternate=await worker.fetch(request('/directory?category=Yoga&view=ad-free'),e);
   const preview=await alternate.text();
   assert.equal(alternate.status,200);
   assert.match(preview,/class="feed-card"/);
+  assert.match(preview,/src="\/directory-player\.js\?v=1"/);
+  assert.match(preview,/data-click-src="https:\/\/www\.youtube-nocookie\.com\/embed\/abcdefghijk\?autoplay=1"/);
   assert.match(preview,/inert data-age-gated/);
   assert.match(preview,/https:\/\/www\.paypal\.com\/donate\?hosted_button_id=EXAMPLE123/);
   assert.match(preview,/name="view" value="ad-free"/);
@@ -416,5 +419,40 @@ test('age screen routes both choices only after acknowledgment and preserves fil
     callbacks[choice]();assert.ok(saved);assert.equal(redirected,destination);
     if(destination && pathname==='/directory') assert.equal(notice.hidden,false);
     if(!destination) assert.equal(notice.hidden,true);
+  }
+});
+
+test('shared directory player loads only after the age gate and switches clips',()=>{
+  const js=readFileSync(new URL('../public/directory-player.js',import.meta.url),'utf8');
+  for (const entry of ['age-accept','age-accept-no-ads','already-entered']) {
+    const notice={hidden:entry==='already-entered'};
+    const callbacks={};
+    const image={dataset:{previewSrc:'preview.jpg'},removeAttribute(name){assert.equal(name,'data-preview-src'); delete this.dataset.previewSrc;}};
+    const buttons=['first','second'].map(id=>({hidden:false,
+      nextElementSibling:{hidden:true,dataset:{clickSrc:id},removeAttribute(name){assert.equal(name,'src'); delete this.src;}},
+      addEventListener(_,click){this.play=click;}
+    }));
+    const document={
+      getElementById:id=>id==='age-notice'?notice:{addEventListener(_,callback){callbacks[id]=callback;}},
+      querySelectorAll:selector=>selector==='img[data-preview-src]'?(image.dataset.previewSrc?[image]:[]):buttons
+    };
+    runInNewContext(js,{document});
+    if (entry!=='already-entered') {
+      callbacks[entry](); // A cross-mode click leaves this page gated as it redirects.
+      buttons[0].play();
+      assert.equal(image.src,undefined);
+      assert.equal(buttons[0].nextElementSibling.src,undefined);
+      notice.hidden=true;
+      callbacks[entry]();
+    }
+    assert.equal(image.src,'preview.jpg');
+    buttons[0].play();
+    assert.equal(buttons[0].nextElementSibling.src,'first');
+    assert.equal(buttons[0].nextElementSibling.hidden,false);
+    assert.equal(buttons[0].hidden,true);
+    buttons[1].play();
+    assert.equal(buttons[0].nextElementSibling.src,undefined);
+    assert.equal(buttons[0].hidden,false);
+    assert.equal(buttons[1].nextElementSibling.src,'second');
   }
 });
