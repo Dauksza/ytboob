@@ -1176,10 +1176,14 @@ function browseForm(options) {
     <button>Search</button> <a href="/directory">Clear</a></form>`;
 }
 
-// Keep the experiment off unless an approved hosted PayPal link is configured.
+// Keep the experiment off unless a valid hosted PayPal link is configured.
 function directorySupportUrl(env) {
   try {
     const url = new URL(env.DIRECTORY_SUPPORT_URL);
+    if (url.origin === "https://www.paypal.com" && !url.username && !url.password &&
+        /^\/ncp\/payment\/[A-Za-z0-9]{6,32}$/.test(url.pathname)) {
+      return "https://www.paypal.com" + url.pathname;
+    }
     const id = url.searchParams.get("hosted_button_id") || "";
     if (url.origin === "https://www.paypal.com" && !url.username && !url.password &&
         ["/donate", "/donate/"].includes(url.pathname) && /^[A-Za-z0-9]{6,32}$/.test(id)) {
@@ -1291,9 +1295,9 @@ async function directory(request, env) {
   const modeNav = supportUrl ? '<nav class="feed-sort" aria-label="Viewing options">' +
     modeControl(false,"With site ads") + modeControl(true,"Without site ads") + '</nav>' : '';
   const supportBanner = adFree ? '<aside aria-label="Support YTBOOB" style="border:1px solid var(--muted);border-radius:10px;margin:1rem 0;padding:.8rem 1rem">' +
-    '<strong>Help keep this view free of site ads.</strong> ' +
+    '<strong>Help keep this view free of site ads.</strong> A few dollars helps cover server costs and the time it takes to maintain the catalog. ' +
     '<a class="button" href="' + escapeHtml(supportUrl) + '" rel="nofollow noopener noreferrer">Support with PayPal</a>' +
-    '<p style="margin:.3rem 0 0">Tipping is optional. YouTube may still show its own ads in videos.</p></aside>' : '';
+    '<p style="margin:.3rem 0 0">Tipping is optional and doesn’t unlock anything. YouTube may still show its own ads in videos.</p></aside>' : '';
   const navLink = (n,label) => {
     const query = new URLSearchParams();
     if (options.q) query.set("q", options.q);
