@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
 
+const authModule = 'data:text/javascript;base64,' + readFileSync(new URL('../src/submission-auth.js', import.meta.url)).toString('base64');
 const source = readFileSync(new URL('../src/worker.js', import.meta.url), 'utf8')
+  .replace('"./submission-auth.js"',JSON.stringify(authModule))
   .replace('import { DurableObject } from "cloudflare:workers";', 'class DurableObject { constructor(ctx, env) { this.ctx = ctx; this.env = env; } }');
 const {default: worker, Counter} = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
 const origin = 'https://ytboob.net';
@@ -49,9 +51,9 @@ test('directory storage outage preserves nonempty fallback, including missing bi
     assert.equal(await head.text(),'');
   }
 });
-test('failed submission cannot masquerade as a successful directory GET', async()=>{
+test('legacy link submissions are disabled without restricting directory browsing', async()=>{
   const r=await worker.fetch(request('/directory',{method:'POST',headers:{Origin:origin,'Content-Type':'application/x-www-form-urlencoded'},body:'video=invalid'}),{});
-  assert.equal(r.status,503);
+  assert.equal(r.status,410);
   assert.equal((await worker.fetch(request('/directory',{method:'PUT'}),{})).status,405);
 });
 test('stats Durable Object counts views and unique browsers', async()=>{
@@ -281,4 +283,3 @@ test('production prioritizes the two registered native placement positions',asyn
  const js=readFileSync(new URL('../public/feed-ad-engine.js',import.meta.url),'utf8');
  assert.ok(js.includes('!enabled.has(format)'));
 });
-
