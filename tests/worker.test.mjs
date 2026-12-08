@@ -338,3 +338,47 @@ test('overlay starts inert and unlocks only with existing acknowledgment or Ente
     assert.ok(!inert); assert.ok(notice.hidden); assert.equal(telemetry,1);
   }
 });
+
+test('optional PayPal mode keeps default ads and strips all site ad code in the alternate view', async()=>{
+  const rows=[{id:'abcdefghijk',title:'Example',category:'Yoga'}];
+  const e={...env(async()=>Response.json({rows,total:48,page:1,leaders:[]})),DIRECTORY_ADS_ENABLED:'true',
+    DIRECTORY_SUPPORT_URL:'https://www.paypal.com/donate?hosted_button_id=EXAMPLE123'};
+  const standard=await worker.fetch(request('/directory?category=Yoga'),e);
+  const html=await standard.text();
+  assert.match(html,/data-ads-approved="true"/);
+  assert.match(html,/feed-ad-engine\.js/);
+  assert.match(html,/category=Yoga&amp;view=ad-free/);
+  assert.doesNotMatch(html,/Support with PayPal/);
+  const alternate=await worker.fetch(request('/directory?category=Yoga&view=ad-free'),e);
+  const preview=await alternate.text();
+  assert.equal(alternate.status,200);
+  assert.match(preview,/class="feed-card"/);
+  assert.match(preview,/inert data-age-gated/);
+  assert.match(preview,/https:\/\/www\.paypal\.com\/donate\?hosted_button_id=EXAMPLE123/);
+  assert.match(preview,/name="view" value="ad-free"/);
+  assert.match(preview,/page=2&amp;view=ad-free/);
+  assert.match(preview,/rel="canonical" href="https:\/\/ytboob\.net\/directory\?category=Yoga"/);
+  assert.match(preview,/name="robots" content="noindex,follow"/);
+  assert.doesNotMatch(preview,/data-ads-approved|directory-ads\.js|feed-ad-engine\.js/);
+  assert.doesNotMatch(alternate.headers.get('content-security-policy') || '',/tybacogytygogi/);
+  assert.match(preview,/action="\/directory\?view=ad-free"/);
+});
+test('ad-free switch is disabled for missing or invalid support link', async()=>{
+  const e={...env(async()=>Response.json({rows:[{id:'abcdefghijk',title:'Example',category:'Yoga'}],total:1,page:1})),DIRECTORY_ADS_ENABLED:'true'};
+  for (const url of [undefined,'http://www.paypal.com/donate?hosted_button_id=EXAMPLE123','https://www.paypal.com.evil.example/donate?hosted_button_id=EXAMPLE123','https://www.paypal.com/donate?business=example@example.com']) {
+    const r=await worker.fetch(request('/directory?view=ad-free'),{...e,DIRECTORY_SUPPORT_URL:url});
+    const body=await r.text();
+    assert.match(body,/data-ads-approved="true"/);
+    assert.doesNotMatch(body,/Support with PayPal|Viewing options/);
+  }
+});
+
+test('ad-free support accepts a current PayPal payment link and drops tracking parameters', async()=>{
+  const e={...env(async()=>Response.json({rows:[{id:'abcdefghijk',title:'Example',category:'Yoga'}],total:1,page:1})),DIRECTORY_ADS_ENABLED:'true'};
+  const r=await worker.fetch(request('/directory?view=ad-free'),{...e,DIRECTORY_SUPPORT_URL:'https://www.paypal.com/ncp/payment/EXAMPLE123?tracking=ignore'});
+  const html=await r.text();
+  assert.match(html,/href="https:\/\/www\.paypal\.com\/ncp\/payment\/EXAMPLE123"/);
+  assert.doesNotMatch(html,/feed-ad-engine\.js|tracking=ignore/);
+  const fake=await worker.fetch(request('/directory?view=ad-free'),{...e,DIRECTORY_SUPPORT_URL:'https://example.com/ncp/payment/EXAMPLE123'});
+  assert.match(await fake.text(),/data-ads-approved="true"/);
+});
