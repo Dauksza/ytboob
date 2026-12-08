@@ -210,8 +210,8 @@ test('legacy wrappers are retired and only the enabled directory can load Traffi
  const e=env(async()=>Response.json({rows:[],total:0,page:1,leaders:[]}));
  e.DIRECTORY_ADS_ENABLED="true";
  const r=await worker.fetch(request('/directory'),e);
- assert.match(r.headers.get('Content-Security-Policy'),/script-src 'self' https:\/\/cdn\.tybacogytygogi\.com\/sdk\/v1\/ https:\/\/jssdk\.tybacogytygogi\.com;/);
- assert.match(r.headers.get('Content-Security-Policy'),/script-src 'self' https:\/\/cdn\.tybacogytygogi\.com\/sdk\/v1\/ https:\/\/jssdk\.tybacogytygogi\.com;/);
+ assert.match(r.headers.get('Content-Security-Policy'),/script-src 'self' https:\/\/cdn\.tybacogytygogi\.com\/sdk\/v1\/ https:\/\/jssdk\.tybacogytygogi\.com https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js;/);
+ assert.match(r.headers.get('Content-Security-Policy'),/script-src 'self' https:\/\/cdn\.tybacogytygogi\.com\/sdk\/v1\/ https:\/\/jssdk\.tybacogytygogi\.com https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js;/);
  assert.doesNotMatch(r.headers.get('Content-Security-Policy'),/unsafe-inline|frame-src[^;]*tybacogytygogi/);
  assert.doesNotMatch(r.headers.get('Content-Security-Policy'),/ads\.ytboob\.net|unsafe-eval/);
  assert.doesNotMatch(await r.text(),/cdn\.tybacogytygogi\.com|data-ts-spot/);
@@ -415,4 +415,14 @@ test('funnel events increment daily aggregates',async()=>{
 test('canonical aliases permanently redirect',async()=>{
  for(const [path,destination] of [['/index','/'],['/index.html','/'],['/directory/','/directory']]){
  const r=await worker.fetch(request(path),{});assert.equal(r.status,301);assert.equal(r.headers.get('Location'),origin+destination)}
+});
+
+test('Cloudflare analytics beacon is permitted without weakening ad-free script controls',async()=>{
+ const e={...env(async()=>Response.json({rows:[],total:0,page:1,leaders:[]})),DIRECTORY_ADS_ENABLED:'true'};
+ const r=await worker.fetch(request('/directory?view=ad-free'),e);
+ const csp=r.headers.get('Content-Security-Policy');
+ assert.match(csp,/https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js/);
+ assert.match(csp,/script-src-attr 'none'/);
+ assert.match(csp,/object-src 'none'/);
+ assert.doesNotMatch(csp,/tybacogytygogi|unsafe-inline|unsafe-eval/);
 });
