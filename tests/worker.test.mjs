@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {runInNewContext} from 'node:vm';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
@@ -142,7 +143,7 @@ test('minimal interaction skips aggregate reads in the Durable Object',async()=>
 test('homepage has no mounted advertisements during suspension',()=>{
  const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
  assert.doesNotMatch(html,/data-native-slot|data-ad-src|abscloud\.org|bauval\.org/);
- assert.ok(html.includes('/age-notice.js?v=20261206-entry'));
+ assert.ok(html.includes('/age-notice.js?v=20261208-choice1'));
 });
 test('directory preserves playback and blocks third-party scripts',async()=>{
  const r=await worker.fetch(request('/directory'),env(async()=>Response.json({rows:[{id:'abcdefghijk',title:'Example',category:'Yoga'}],total:1,page:1,leaders:[]})));
@@ -177,7 +178,8 @@ test('entry notice requires renewed acknowledgment without mounting third-party 
  assert.match(age,/ytboob-age-notice-v2/);
  assert.match(age,/notice.hidden = true/);
  assert.doesNotMatch(age,/ad-frame|mountAdvertising|bauval\.org/);
- assert.match(home,/id="age-accept" type="button">ENTER</);
+ assert.match(home,/id="age-accept" type="button">Enter with site ads</);
+ assert.match(home,/id="age-accept-no-ads" type="button">Enter without site ads</);
  assert.match(home,/at least 18 years old/);
  assert.match(home,/do not independently verify/);
  assert.match(source,/id="age-accept" type="button">ENTER</);
@@ -381,4 +383,38 @@ test('ad-free support accepts a current PayPal payment link and drops tracking p
   assert.doesNotMatch(html,/feed-ad-engine\.js|tracking=ignore/);
   const fake=await worker.fetch(request('/directory?view=ad-free'),{...e,DIRECTORY_SUPPORT_URL:'https://example.com/ncp/payment/EXAMPLE123'});
   assert.match(await fake.text(),/data-ads-approved="true"/);
+});
+
+test('age screen advertises both choices only on the directory when the alternate view is enabled',async()=>{
+  const e=env(async()=>Response.json({rows:[{id:'abcdefghijk',title:'Example',category:'Yoga'}],total:1,page:1}));
+  const regular=(await (await worker.fetch(request('/directory'),e)).text()).split('</section>')[0];
+  assert.match(regular,/>ENTER</);
+  assert.doesNotMatch(regular,/age-accept-no-ads/);
+  const turnedOn={...e,DIRECTORY_SUPPORT_URL:'https://www.paypal.com/ncp/payment/EXAMPLE123'};
+  for(const path of ['/directory','/directory?view=ad-free']){
+    const gate=(await (await worker.fetch(request(path),turnedOn)).text()).split('</section>')[0];
+    assert.match(gate,/at least 18 years old/);
+    assert.match(gate,/>Enter with site ads</);
+    assert.match(gate,/>Enter without site ads</);
+  }
+});
+test('age screen routes both choices only after acknowledgment and preserves filters',()=>{
+  const js=readFileSync(new URL('../public/age-notice.js',import.meta.url),'utf8');
+  for(const [pathname,search,choice,destination] of [
+    ['/','', 'age-accept-no-ads','/directory?view=ad-free#submit-video'],
+    ['/','', 'age-accept','/directory'],
+    ['/directory','?category=Yoga&page=2','age-accept-no-ads','/directory?category=Yoga&page=2&view=ad-free#submit-video'],
+    ['/directory','?category=Yoga&view=ad-free&page=2','age-accept','/directory?category=Yoga&page=2#submit-video'],
+    ['/directory','?view=ad-free','age-accept-no-ads',null],
+    ['/directory','','age-accept',null],
+  ]){
+    const notice={hidden:false};const callbacks={};let saved=false,redirected=null;
+    const document={getElementById:id=>id==='age-notice'?notice:id.startsWith('age-accept')?{addEventListener:(_,cb)=>{callbacks[id]=cb}}:null,querySelector:()=>null,querySelectorAll:()=>[]};
+    const location={pathname,search,hash:'#submit-video',replace(to){assert.ok(saved);redirected=to}};
+    runInNewContext(js,{document,location,URLSearchParams,sessionStorage:{getItem:()=>null,setItem(){saved=true}},fetch:()=>Promise.resolve()});
+    assert.equal(redirected,null);assert.equal(saved,false);assert.equal(notice.hidden,false);
+    callbacks[choice]();assert.ok(saved);assert.equal(redirected,destination);
+    if(destination && pathname==='/directory') assert.equal(notice.hidden,false);
+    if(!destination) assert.equal(notice.hidden,true);
+  }
 });
