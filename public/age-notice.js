@@ -2,6 +2,7 @@
   const notice = document.getElementById("age-notice");
   if (!notice) return;
   const button = document.getElementById("age-accept");
+  const noAds = document.getElementById("age-accept-no-ads");
   const key = "ytboob-age-notice-v2";
   // Acknowledgment is not independent age verification.
   function enter(moveFocus) {
@@ -28,8 +29,22 @@
   }
   try { if (sessionStorage.getItem(key) === "yes") { enter(false); return; } } catch {}
   if (document.querySelector("[data-age-gated]")) button.focus();
-  button.addEventListener("click", () => {
+  function choose(adFree) {
     try { sessionStorage.setItem(key, "yes"); } catch {}
+    if (noAds) {
+      const params = new URLSearchParams(location.search);
+      const onDirectory = location.pathname === "/directory";
+      if ((onDirectory && (params.get("view") === "ad-free") !== adFree) || (!onDirectory && adFree)) {
+        if (adFree) params.set("view", "ad-free");
+        else params.delete("view");
+        if (!onDirectory) params.delete("archive");
+        const query = params.toString();
+        location.replace("/directory" + (query ? "?" + query : "") + location.hash);
+        return;
+      }
+    }
     enter(true);
-  });
+  }
+  button.addEventListener("click", () => choose(false));
+  if (noAds) noAds.addEventListener("click", () => choose(true));
 })();
