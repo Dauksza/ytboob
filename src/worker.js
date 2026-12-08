@@ -1,4 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
+import { authResponse, submissionAuth, submissionSessionEvent } from "./submission-auth.js";
 
 const featuredVideo = {id:"ItR7drqsBzU", start:928};
 const curatedVideos = [
@@ -1029,33 +1030,8 @@ function browseForm(options) {
 async function directory(request, env) {
   const url = new URL(request.url);
   if (!["GET","HEAD","POST"].includes(request.method)) return new Response("Method not allowed",{status:405,headers:{"Allow":"GET, HEAD, POST"}});
+  if (request.method === "POST") return authResponse("Link submissions have moved. Open /submit to sign in.", {status:410});
   const listing = env.COUNTER.get(env.COUNTER.idFromName("community-links"));
-  if (request.method === "POST") {
-    if (request.headers.get("Origin") !== url.origin) return new Response("Forbidden", {status:403});
-    if (!request.headers.get("Content-Type")?.startsWith("application/x-www-form-urlencoded")) return new Response("Use the submission form.", {status:415});
-    const body = await boundedText(request, 4096);
-    if (body === null) return new Response("Link too long.", {status:413});
-    const fields = new URLSearchParams(body);
-    const id = videoId(fields.get("video"));
-    const handle = (fields.get("handle") || "").trim().toLowerCase();
-    if (handle && !/^[a-z0-9_][a-z0-9_-]{2,23}$/.test(handle)) {
-      return new Response("Use a contest handle of 3–24 letters, numbers, underscores or hyphens.", {status:400});
-    }
-    if (!id) return new Response("Enter a direct HTTPS YouTube video link. Use Back to try again.", {status:400});
-    const watch = "https://www.youtube.com/watch?v=" + id;
-    let info;
-    try {
-      const lookup = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent(watch), {signal:AbortSignal.timeout(5000)});
-      if (lookup.ok) info = await lookup.json();
-    } catch {}
-    if (!info?.title) return new Response("YouTube could not confirm a public title for this video. Use Back to try another link.", {status:422});
-    const saved = await listing.fetch("https://directory.internal/", {method:"POST",body:JSON.stringify({kind:"addLink",id,handle,title:String(info.title).slice(0,200)})});
-    if (!saved.ok) return new Response("The directory could not save this link.", {status:503});
-    const {added} = await saved.json();
-    const outcome = !added ? "duplicate" : handle ? "credited" : "added";
-    return Response.redirect(url.origin + "/directory?submission=" + outcome + "#submit-video",303);
-  }
-  if (!["GET","HEAD"].includes(request.method)) return new Response("Method not allowed",{status:405});
   const options = directoryOptions(url);
   let rows,total,page,pages,leaders,fallbackUsed=false;
   try {
@@ -1084,11 +1060,6 @@ async function directory(request, env) {
     leaders = [];
   }
   const recoveryNotice = fallbackUsed ? '<p role="status">The community link store is temporarily unavailable; showing built-in videos for now.</p>' : "";
-  const feedback = new Map([
-    ["duplicate", "This video is already listed. Your contest total stayed the same."],
-    ["credited", "Video added and credited to your contest handle."],
-    ["added", "Video added."]
-  ]).get(url.searchParams.get("submission"));
   const standings = leaders.length
     ? "<ol>" + leaders.map(row => `<li>${escapeHtml(row.handle)} · ${row.additions} new links</li>`).join("") + "</ol>"
     : "<p>No contest entries yet.</p>";
@@ -1148,7 +1119,7 @@ async function directory(request, env) {
   }).join("");
   const enabledFormats = String(env.DIRECTORY_AD_FORMATS ?? "native,rectangle").split(",").map(s=>s.trim()).filter(s=>trafficStarsFormats.has(s));
   const approval = env.DIRECTORY_ADS_ENABLED === "true" ? ' data-ads-approved="true" data-ad-formats="' + escapeHtml([...new Set(enabledFormats)].join(",")) + '"' : '';
-  const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + pageTitle + '</title>' + robotsMeta + '<meta name="rating" content="adult"><meta name="description" content="' + description + '"><link rel="canonical" href="https://ytboob.net' + browsePath + '"><meta property="og:site_name" content="YTBOOB.net"><meta property="og:type" content="website"><meta property="og:title" content="' + pageTitle + '"><meta property="og:description" content="' + description + '"><meta property="og:url" content="https://ytboob.net' + browsePath + '"><meta property="og:image" content="https://ytboob.net/og-image.png"><meta name="twitter:card" content="summary_large_image"><link rel="alternate" type="application/json" title="Directory catalog" href="/directory?format=json"><link rel="stylesheet" href="/style.css?v=20261207-videosfirst1"></head><body><section id="age-notice" aria-labelledby="age-title"><div class="entry-card"><p class="entry-brand">YT<span>BOOB</span>.NET</p><p class="entry-rating">18+ ONLY · CONTENT NOTICE</p><h1 id="age-title">Before you enter</h1><p>YTBOOB is an independent directory of links to videos uploaded to YouTube by third parties. We do not host or own the linked videos and are not affiliated with YouTube or Google.</p><p>Linked videos may contain nudity, mature themes or material some viewers find offensive. YouTube maintains its own content policies and moderation procedures. We do not independently verify every video or guarantee its content, availability, accuracy or suitability.</p><p>External websites may have separate privacy practices, terms and advertising. To the extent permitted by applicable law, YTBOOB disclaims liability arising from your voluntary access to third-party content.</p><p class="entry-confirm"><strong>By clicking ENTER, you affirm that you are at least 18 years old, understand this notice and voluntarily choose to continue under our <a href="/terms">Terms of Use</a> and <a href="/privacy">Privacy Policy</a>.</strong></p><button id="age-accept" type="button">ENTER</button><a class="entry-exit" href="about:blank">Leave site</a><noscript><p>JavaScript is required to acknowledge this notice.</p></noscript></div></section><script defer src="/age-notice.js?v=20261206-native1"></script><div class="feed-shell feed-videos-first"' + approval + '><header class="feed-header"><a class="brand" href="/directory" aria-label="YTBOOB directory">YT<span>BOOB</span><small>.NET</small></a><form class="feed-search" action="/directory" method="get" role="search"><input aria-label="Search video titles" type="search" name="q" value="' + escapeHtml(options.q) + '" placeholder="Search videos" maxlength="160"><button type="submit">Search</button></form><a class="feed-submit" href="#submit-video">+ Submit</a></header><div class="feed-body"><main class="feed-main"><nav class="feed-chips" aria-label="Video categories">' + chips + '</nav><div class="feed-intro"><div><h1 class="feed-heading" id="browse-videos">' + escapeHtml(collection) + '</h1><p class="feed-count">' + total + ' videos</p></div><nav class="feed-sort" aria-label="Video sort">' + sortNav + '</nav></div>' + recoveryNotice + '<ul class="video-feed" aria-labelledby="browse-videos">' + items + '</ul>' + (items ? '' : '<p>No matching videos.</p>') + '<div class="feed-pagination">' + navigation + '</div><details class="feed-submission" id="submit-video"' + (feedback ? ' open' : '') + '><summary>Submit a video · Link contest</summary><form method="post" action="/directory"><label for="video">YouTube video URL</label><input required id="video" name="video" type="url" maxlength="2048" placeholder="https://www.youtube.com/watch?v=…"><label>Public contest handle (optional)<input name="handle" minlength="3" maxlength="24" placeholder="your-handle"></label><button type="submit">Share link</button></form>' + (feedback ? '<p role="status">' + feedback + '</p>' : '') + '<h2>Link contest leaderboard</h2>' + standings + '</details><footer><p id="traffic">Loading traffic totals…</p><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/fitness">Fitness resources</a> · <a href="/directory?format=json">Catalog JSON</a></footer></main></div></div><script defer src="/traffic.js"></script><script defer src="/directory-ads.js?v=20261206-native1"></script><script defer src="/feed-ad-engine.js?v=20261207-videosfirst1"></script></body></html>';
+  const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + pageTitle + '</title>' + robotsMeta + '<meta name="rating" content="adult"><meta name="description" content="' + description + '"><link rel="canonical" href="https://ytboob.net' + browsePath + '"><meta property="og:site_name" content="YTBOOB.net"><meta property="og:type" content="website"><meta property="og:title" content="' + pageTitle + '"><meta property="og:description" content="' + description + '"><meta property="og:url" content="https://ytboob.net' + browsePath + '"><meta property="og:image" content="https://ytboob.net/og-image.png"><meta name="twitter:card" content="summary_large_image"><link rel="alternate" type="application/json" title="Directory catalog" href="/directory?format=json"><link rel="stylesheet" href="/style.css?v=20261207-videosfirst1"></head><body><section id="age-notice" aria-labelledby="age-title"><div class="entry-card"><p class="entry-brand">YT<span>BOOB</span>.NET</p><p class="entry-rating">18+ ONLY · CONTENT NOTICE</p><h1 id="age-title">Before you enter</h1><p>YTBOOB is an independent directory of links to videos uploaded to YouTube by third parties. We do not host or own the linked videos and are not affiliated with YouTube or Google.</p><p>Linked videos may contain nudity, mature themes or material some viewers find offensive. YouTube maintains its own content policies and moderation procedures. We do not independently verify every video or guarantee its content, availability, accuracy or suitability.</p><p>External websites may have separate privacy practices, terms and advertising. To the extent permitted by applicable law, YTBOOB disclaims liability arising from your voluntary access to third-party content.</p><p class="entry-confirm"><strong>By clicking ENTER, you affirm that you are at least 18 years old, understand this notice and voluntarily choose to continue under our <a href="/terms">Terms of Use</a> and <a href="/privacy">Privacy Policy</a>.</strong></p><button id="age-accept" type="button">ENTER</button><a class="entry-exit" href="about:blank">Leave site</a><noscript><p>JavaScript is required to acknowledge this notice.</p></noscript></div></section><script defer src="/age-notice.js?v=20261206-native1"></script><div class="feed-shell feed-videos-first"' + approval + '><header class="feed-header"><a class="brand" href="/directory" aria-label="YTBOOB directory">YT<span>BOOB</span><small>.NET</small></a><form class="feed-search" action="/directory" method="get" role="search"><input aria-label="Search video titles" type="search" name="q" value="' + escapeHtml(options.q) + '" placeholder="Search videos" maxlength="160"><button type="submit">Search</button></form><a class="feed-submit" href="/submit">+ Submit</a></header><div class="feed-body"><main class="feed-main"><nav class="feed-chips" aria-label="Video categories">' + chips + '</nav><div class="feed-intro"><div><h1 class="feed-heading" id="browse-videos">' + escapeHtml(collection) + '</h1><p class="feed-count">' + total + ' videos</p></div><nav class="feed-sort" aria-label="Video sort">' + sortNav + '</nav></div>' + recoveryNotice + '<ul class="video-feed" aria-labelledby="browse-videos">' + items + '</ul>' + (items ? '' : '<p>No matching videos.</p>') + '<div class="feed-pagination">' + navigation + '</div><details class="feed-submission" id="submit-video"><summary>Submit a video · Link contest</summary><p>Sign in to submit content. No account is needed to watch.</p><a class="button" href="/submit">Go to submissions</a><h2>Link contest leaderboard</h2>' + standings + '</details><footer><p id="traffic">Loading traffic totals…</p><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/fitness">Fitness resources</a> · <a href="/directory?format=json">Catalog JSON</a></footer></main></div></div><script defer src="/traffic.js"></script><script defer src="/directory-ads.js?v=20261206-native1"></script><script defer src="/feed-ad-engine.js?v=20261207-videosfirst1"></script></body></html>';
   return new Response(request.method === "HEAD" ? null : html,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}});
 }
 
@@ -1156,6 +1127,19 @@ export class Counter extends DurableObject {
   async fetch(request) {
     const event = await request.json();
     const sql = this.ctx.storage.sql;
+    if (["authCreate","authRead","authDelete","authCharge"].includes(event.kind)) {
+      if (!this.submissionAuthReady) {
+        sql.exec("CREATE TABLE IF NOT EXISTS submit_sessions (id TEXT PRIMARY KEY, account TEXT NOT NULL, expires INTEGER NOT NULL, reviewer INTEGER NOT NULL DEFAULT 0)");
+        sql.exec("CREATE TABLE IF NOT EXISTS submit_nonces (id TEXT PRIMARY KEY, expires INTEGER NOT NULL)");
+        sql.exec("CREATE TABLE IF NOT EXISTS submit_budget (account TEXT NOT NULL, time INTEGER NOT NULL)");
+        sql.exec("CREATE INDEX IF NOT EXISTS submit_session_expiry ON submit_sessions(expires)");
+        sql.exec("CREATE INDEX IF NOT EXISTS submit_nonce_expiry ON submit_nonces(expires)");
+        sql.exec("CREATE INDEX IF NOT EXISTS submit_budget_account ON submit_budget(account,time)");
+        sql.exec("CREATE INDEX IF NOT EXISTS submit_budget_expiry ON submit_budget(time)");
+        this.submissionAuthReady = true;
+      }
+      return submissionSessionEvent(sql,this.ctx.storage,event);
+    }
     if (event.kind === "addLink" || event.kind === "listLinks" || event.kind === "browseLinks") {
       if (!this.linkTablesReady) {
       sql.exec("CREATE TABLE IF NOT EXISTS links (id TEXT NOT NULL UNIQUE, title TEXT NOT NULL)");
@@ -1323,6 +1307,10 @@ export default {async fetch(request,env){
    if(!['GET','HEAD'].includes(request.method)) return new Response('Forbidden',{status:403});
    return Response.redirect('https://ytboob.net' + u.pathname + u.search,302);
  }
+ if (["/submit","/auth/google","/auth/logout"].includes(u.pathname)) {
+   try { return await submissionAuth(request,env,u); }
+   catch { return authResponse("Submission sign-in is temporarily unavailable. Please try again.",{status:503}); }
+ }
  if(u.pathname==="/directory") {
    try { return navigationProtection(await directory(request,env), env.DIRECTORY_ADS_ENABLED === 'true' && u.searchParams.get('format') !== 'json'); }
    catch(error) {
@@ -1361,4 +1349,3 @@ export default {async fetch(request,env){
    return request.method==="HEAD" ? new Response(null,{status:failure.status,headers:failure.headers}) : failure;
  }
 }};
-
