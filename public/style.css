@@ -36,7 +36,6 @@
 .native-ad-top iframe{max-width:100%;border:0}
 
 /* Full-screen entry acknowledgment; no external resources on the entry screen. */
-body:not(.directory-overlay-gate) #age-notice:not([hidden])~*{display:none!important}
 #age-notice[hidden]{display:none!important}
 #age-notice:not([hidden]){display:grid;place-items:center;min-height:100svh;margin:0;padding:clamp(16px,4vw,48px);background:radial-gradient(ellipse at top,#301d2b,#101014 70%)}
 /* Preserve server-rendered directory text beneath an opaque, keyboard-safe dialog. */
@@ -156,3 +155,12 @@ body.directory-overlay-gate:has(#age-notice:not([hidden])){overflow:hidden;overs
 }
 @media(min-width:700px){.feed-videos-first .video-feed,.feed-videos-first[data-ads-approved="true"] .video-feed{--feed-columns:3;gap:22px 16px}}
 @media(min-width:1050px){.feed-videos-first .video-feed,.feed-videos-first[data-ads-approved="true"] .video-feed{--feed-columns:4;gap:24px 20px}}
+
+/* Acknowledgment is a modal overlay, not a removal of underlying page content. */
+.directory-overlay-gate #age-notice:not([hidden]){max-width:none;margin:0;box-sizing:border-box}
+.feed-title-trigger{display:block;text-align:left;font:inherit;color:inherit;background:transparent;border:0;padding:0;cursor:pointer;white-space:normal}
+.feed-title-trigger:hover,.feed-title-trigger:focus-visible{text-decoration:underline}
+.feed-cat-link{color:inherit;text-decoration:underline}
+.feed-pagination nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px;justify-content:center}
+.feed-pagination nav a,.feed-pagination nav span[aria-current="page"]{display:inline-flex;min-height:44px;min-width:44px;align-items:center;justify-content:center;box-sizing:border-box;padding:8px}
+.feed-pagination nav span[aria-current="page"]{font-weight:bold;border:1px solid currentColor;border-radius:8px}
