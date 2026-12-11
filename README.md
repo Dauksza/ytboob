@@ -97,3 +97,6 @@ Owner supplied active OneTag parent 5222268 (site 93919) and generated SDK code.
 
 ### Custom Native MasterSpot 5222262 (2026-12-11)
 Owner confirmed token `4bcd722c0cbf403f946d0a0a7afd2e94` belongs to Custom Native 2x2, desktop and mobile. Enabled as `additional` in the directory display engine, once after a separate content row on both device classes. Uses the supplied SDK/domain and responsive native attribute. Remove `additional` from DIRECTORY_AD_FORMATS to disable independently. No additional SDK origin or frame permissions were granted. Confirm paid impressions and visual layout in provider reporting and a live browser.
+
+### Desktop leaderboard 5222260 (2026-12-11)
+Confirmed owner-provided token `68b90fef7ac5493c84c140ff63db2156` for the 728x90 desktop banner. The header loader is enabled for normal homepage and directory HTML when both DIRECTORY_ADS_ENABLED and HEADER_BANNER_ENABLED are true. It requests once after the age notice is acknowledged, on fine-pointer desktop viewports at least 800px wide with 728px available in the parent. Reserves a 728x90 creative area, no mobile request, no native-only attributes, no new provider origin or frame exceptions. SDK load errors hide the slot. A request counter is not a paid impression. Disable HEADER_BANNER_ENABLED independently if required. Validate live delivery and consent requirements.

@@ -170,3 +170,6 @@ body.directory-overlay-gate:has(#age-notice:not([hidden])){overflow:hidden;overs
 
 /* Editorial guidance and unobtrusive ad disclosure */
 .category-guide{margin:1.5rem 0;padding:1rem 1.25rem;border:1px solid var(--muted);border-radius:12px;line-height:1.6;max-width:78ch}.category-guide h2{margin:0 0 .5rem;font-size:1.1rem}.category-guide p{margin:.5rem 0}.feed-ad-unit[data-ad-status="observed-creative"]::before{content:none!important}.feed-ad-unit>small{justify-self:start;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+
+/* TrafficStars 5222260 desktop leaderboard. */
+.ts-header-banner{box-sizing:border-box;width:100%;max-width:100%;margin:12px auto 18px;text-align:center;overflow:hidden}.ts-header-banner[hidden]{display:none!important}.ts-header-banner small{display:block;font-size:11px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px}.ts-header-creative{width:728px;height:90px;margin:0 auto;overflow:hidden}@media(max-width:799px){.ts-header-banner{display:none!important}}

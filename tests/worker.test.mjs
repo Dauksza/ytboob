@@ -438,3 +438,29 @@ test('Custom Native 5222262 mounts once on mobile and desktop',()=>{
   if(extra.length)assert.equal(extra[0].dataset.tsNativeResponsive,"true");
  }
 });
+
+test('desktop leaderboard 5222260 requires both switches and is excluded from JSON',async()=>{
+ const e=env(async()=>Response.json({rows:[{id:'abcdefghijk',title:'Example',category:'Yoga'}],total:1,page:1,leaders:[]}));
+ e.DIRECTORY_ADS_ENABLED='true';e.HEADER_BANNER_ENABLED='true';
+ const html=await (await worker.fetch(request('/directory'),e)).text();
+ assert.match(html,/data-ts-header-banner/);assert.match(html,/header-banner[.]js/);
+ for(const flags of [{DIRECTORY_ADS_ENABLED:'false'},{HEADER_BANNER_ENABLED:'false'}]){
+  assert.doesNotMatch(await (await worker.fetch(request('/directory'),{...e,...flags})).text(),/data-ts-header-banner|header-banner[.]js/);
+ }
+ assert.doesNotMatch(await (await worker.fetch(request('/directory?format=json'),e)).text(),/header-banner[.]js/);
+});
+test('desktop leaderboard requests once after age acknowledgment and only where it fits',()=>{
+ const js=readFileSync(new URL('../public/header-banner.js',import.meta.url),'utf8');
+ for(const [width,desktop,denied] of [[375,false,false],[700,true,false],[900,true,false],[900,true,true]]){
+  const scripts=[],events=[],callbacks={},gate={hidden:false};
+  const creative={append:el=>scripts.push(el)};
+  const slot={hidden:true,parentElement:{clientWidth:width},querySelector:()=>creative};
+  const document={querySelector:()=>slot,getElementById:()=>gate,documentElement:{dataset:denied?{adConsent:'denied'}:{}},createElement:()=>({dataset:{},setAttribute(){},addEventListener(){}}),addEventListener:(name,fn)=>callbacks[name]=fn};
+  const window={matchMedia:()=>({matches:desktop}),addEventListener(){},removeEventListener(){}};
+  runInNewContext(js,{document,window,fetch:(_u,init)=>{events.push(JSON.parse(init.body).kind);return Promise.resolve()}});
+  assert.equal(scripts.length,0);gate.hidden=true;callbacks['ytboob:acknowledged']();callbacks['ytboob:acknowledged']();
+  const count=desktop&&width>=728&&!denied?1:0;
+  assert.equal(scripts.length,count);assert.equal(events.length,count);
+  if(count){assert.equal(scripts[0].dataset.tsSpot,'68b90fef7ac5493c84c140ff63db2156');assert.equal(slot.hidden,false);}
+ }
+});
