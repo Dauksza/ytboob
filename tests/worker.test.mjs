@@ -565,3 +565,10 @@ test('bulk import accepts anonymous same-origin screened submissions without pub
  const count=await (await worker.fetch(request("/api/import-review"),e)).json();assert.deepEqual(count,{count:1,status:"pending"});
  const html=readFileSync(new URL('../public/import-review.html',import.meta.url),'utf8');assert.match(html,/id="select-all"/);assert.doesNotMatch(html,/type="password"/);
 });
+
+test('import preview exposes complete local metadata audit separately from selection',()=>{
+ const html=readFileSync(new URL('../public/import-review.html',import.meta.url),'utf8');
+ const js=readFileSync(new URL('../public/import-review.js',import.meta.url),'utf8');
+ assert.match(html,/id="show-all"/);assert.match(html,/id="all-records" hidden/);
+ assert.match(js,/audit\.push\(entry\)/);assert.match(js,/td\.textContent=/);assert.match(js,/showAll\.addEventListener/);
+});
