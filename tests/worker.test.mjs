@@ -393,3 +393,31 @@ test('category SEO uses unique descriptive titles and visible editorial guidance
  assert.match(html,/rel="canonical" href="https:\/\/ytboob\.net\/directory\?category=Documentary"/);
  const sitemap=readFileSync(new URL('../public/sitemap.xml',import.meta.url),'utf8');assert.match(sitemap,/\/browse-guide<\/loc>/);
 });
+
+test('OneTag is gated by both flags, excluded from JSON, and does not broaden frame policy', async()=>{
+ const e=env(async()=>Response.json({rows:[{id:'abcdefghijk',title:'Example',category:'Documentary'}],total:1,page:1,leaders:[]}));
+ e.DIRECTORY_ADS_ENABLED='true';e.ONETAG_ENABLED='true';
+ const r=await worker.fetch(request('/directory'),e);
+ const html=await r.text();
+ assert.match(html,/onetag-loader[.]js/);
+ assert.match(r.headers.get('Content-Security-Policy'),/https:\/\/cdn[.]fozekikikiminu[.]com\/sdk\/v1\/dd[.]onetag[.]js/);
+ assert.match(r.headers.get('Content-Security-Policy'),/frame-src https:\/\/www[.]youtube[.]com https:\/\/www[.]youtube-nocookie[.]com$/);
+ const json=await worker.fetch(request('/directory?format=json'),e);
+ assert.doesNotMatch(json.headers.get('Content-Security-Policy'),/fozekikikiminu/);
+ for(const flags of [{DIRECTORY_ADS_ENABLED:'false',ONETAG_ENABLED:'true'},{DIRECTORY_ADS_ENABLED:'true',ONETAG_ENABLED:'false'}]){
+   const off=await worker.fetch(request('/directory'),{...e,...flags});
+   assert.doesNotMatch(await off.text(),/onetag-loader[.]js/);
+   assert.doesNotMatch(off.headers.get('Content-Security-Policy'),/fozekikikiminu/);
+ }
+});
+test('OneTag loads only once, after age acknowledgment, and respects explicit ad denial',()=>{
+ const js=readFileSync(new URL('../public/onetag-loader.js',import.meta.url),'utf8');
+ for(const denied of [false,true]){
+  const notice={hidden:false},listeners={},scripts=[];
+  const document={documentElement:{dataset:denied?{adConsent:'denied'}:{}},getElementById:id=>id==='age-notice'?notice:scripts.find(s=>s.id===id),createElement:()=>({dataset:{},setAttribute(){},addEventListener(){}}),head:{append:s=>scripts.push(s)},addEventListener:(name,fn)=>{listeners[name]=fn}};
+  runInNewContext(js,{document,location:{pathname:'/directory'}});
+  assert.equal(scripts.length,0);notice.hidden=true;listeners['ytboob:acknowledged']();listeners['ytboob:acknowledged']();
+  assert.equal(scripts.length,denied?0:1);
+  if(!denied)assert.equal(scripts[0].dataset.tsSpot,'40e34f9af1f84ab1a890e3dee4aaff41');
+ }
+});

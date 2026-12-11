@@ -50,6 +50,7 @@
   },
   "vars": {
     "DIRECTORY_ADS_ENABLED": "true",
-    "DIRECTORY_AD_FORMATS": "native,rectangle"
+    "DIRECTORY_AD_FORMATS": "native,rectangle",
+    "ONETAG_ENABLED": "true"
   }
 }
