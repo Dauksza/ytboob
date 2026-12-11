@@ -210,8 +210,8 @@ test('legacy wrappers are retired and only the enabled directory can load Traffi
  const e=env(async()=>Response.json({rows:[],total:0,page:1,leaders:[]}));
  e.DIRECTORY_ADS_ENABLED="true";
  const r=await worker.fetch(request('/directory'),e);
- assert.match(r.headers.get('Content-Security-Policy'),/script-src 'self' https:\/\/cdn\.tybacogytygogi\.com\/sdk\/v1\/ https:\/\/jssdk\.tybacogytygogi\.com https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js;/);
- assert.match(r.headers.get('Content-Security-Policy'),/script-src 'self' https:\/\/cdn\.tybacogytygogi\.com\/sdk\/v1\/ https:\/\/jssdk\.tybacogytygogi\.com https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js;/);
+ assert.match(r.headers.get('Content-Security-Policy'),/script-src 'self' https:\/\/cdn\.tybacogytygogi\.com\/sdk\/v1\/ https:\/\/jssdk\.tybacogytygogi\.com https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js\/;/);
+ assert.match(r.headers.get('Content-Security-Policy'),/script-src 'self' https:\/\/cdn\.tybacogytygogi\.com\/sdk\/v1\/ https:\/\/jssdk\.tybacogytygogi\.com https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js\/;/);
  assert.doesNotMatch(r.headers.get('Content-Security-Policy'),/unsafe-inline|frame-src[^;]*tybacogytygogi/);
  assert.doesNotMatch(r.headers.get('Content-Security-Policy'),/ads\.ytboob\.net|unsafe-eval/);
  assert.doesNotMatch(await r.text(),/cdn\.tybacogytygogi\.com|data-ts-spot/);
@@ -505,4 +505,18 @@ test('tracking aliases remain indexable with clean canonical; search and exclude
   const a=await worker.fetch(request('/directory?'+query),e);assert.match(await a.text(),/noindex,follow/);
  }
  const json=await worker.fetch(request('/directory?format=json'),e);assert.equal(json.headers.get('X-Robots-Tag'),'noindex');
+});
+
+test('CSP permits exact and versioned Cloudflare Analytics beacon with or without ads',async()=>{
+ for(const enabled of ['true','false']){
+  const e={...env(async()=>Response.json({rows:[{id:'abcdefghijk',title:'Example',category:'Yoga'}],total:1,page:1,leaders:[]})),DIRECTORY_ADS_ENABLED:enabled};
+  const r=await worker.fetch(request('/directory'),e);
+  const policy=r.headers.get('Content-Security-Policy');
+  const sources=policy.split(';').find(s=>s.trim().startsWith('script-src ')).trim().split(/\s+/).slice(1);
+  assert.ok(sources.includes('https://static.cloudflareinsights.com/beacon.min.js'));
+  assert.ok(sources.includes('https://static.cloudflareinsights.com/beacon.min.js/'));
+  assert.ok(!sources.includes('https://static.cloudflareinsights.com'));
+  assert.ok(!sources.includes('*'));
+  assert.ok(!sources.includes("'unsafe-inline'"));
+ }
 });
