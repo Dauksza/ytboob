@@ -18,8 +18,21 @@
     script.async = true;
     script.defer = true;
     script.setAttribute("data-cfasync","false");
-    script.addEventListener("error",()=>{slot.hidden=true;},{once:true});
+    const debug = new URLSearchParams(location.search).has("addebug");
+    const log = state => { if (debug) console.info("[ads]", "header", state); };
+    script.addEventListener("load",()=>log("sdk-loaded"),{once:true});
+    script.addEventListener("error",()=>{slot.hidden=true;log("sdk-error");},{once:true});
     creative.append(script);
+    setTimeout(() => {
+      if (slot.hidden) return;
+      const rendered = [...creative.querySelectorAll("iframe,video,canvas,svg,object,embed,a,img")].some(el => {
+        const rect = el.getBoundingClientRect();
+        return rect.width >= 40 && rect.height >= 30 && getComputedStyle(el).visibility !== "hidden" &&
+          (el.tagName !== "IMG" || (el.complete && el.naturalWidth > 0));
+      });
+      if (!rendered) { slot.hidden = true; log("empty-timeout"); }
+      else log("rendered-unconfirmed");
+    }, 20000);
     fetch("/api/stats",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"adRequest",minimal:true}),keepalive:true}).catch(()=>{});
   }
   document.addEventListener("ytboob:acknowledged",mount);
