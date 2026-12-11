@@ -255,7 +255,8 @@ test('TrafficStars preserves native positions and counts mounts and observed fil
   class MutationObserver{constructor(cb){this.cb=cb;observers.push(this)}observe(){}disconnect(){}}
   runInNewContext(js,{document,window:{getComputedStyle:()=>({getPropertyValue:()=>String(columns)})},requestAnimationFrame:fn=>fn(),location:{search:mode==='ad-free'?'?view=ad-free':''},URLSearchParams,MutationObserver,setTimeout:()=>0,fetch:(_u,init)=>{events.push(JSON.parse(init.body).kind);return Promise.resolve()}});
   assert.equal(children.length,0);notice.hidden=true;acknowledge({detail:{mode}});acknowledge({detail:{mode}});
-  const expected=count<=columns?[]:count>3*columns?[columns-1,3*columns-1]:[columns-1];
+  const secondRow=columns<=2?2:3;
+  const expected=count<=columns?[]:count>secondRow*columns?[columns-1,secondRow*columns-1]:[columns-1];
   assert.deepEqual(after,expected);assert.equal(events.filter(e=>e==='adRequest').length,expected.length);
   const tags=children.map(el=>el.children.find(c=>c.tag==='script'));
   assert.deepEqual(tags.map(c=>c.dataset.tsSpot),['eb6a84516c254c2297d622c8050dfa9c','80145ad65c77449f840df93bf96c05cf'].slice(0,expected.length));
@@ -352,7 +353,7 @@ test('player defers thumbnails until acknowledgment and supports both click targ
   const notice={hidden:entered},callbacks={};
   const image={dataset:{previewSrc:'preview.jpg'},removeAttribute(){delete this.dataset.previewSrc}};
   const cards=['first','second'].map(id=>{const button={hidden:false},player={hidden:true,dataset:{clickSrc:id},removeAttribute(){delete this.src}},card={querySelector:s=>s==='[data-play-video]'?button:player};const trigger={closest:s=>s==='.feed-card'?card:trigger};return {button,player,trigger}});
-  const document={getElementById:()=>notice,querySelectorAll:()=>image.dataset.previewSrc?[image]:[],addEventListener:(ev,fn)=>{callbacks[ev]=fn}};
+  const document={getElementById:id=>id==="age-notice"?notice:null,querySelectorAll:()=>image.dataset.previewSrc?[image]:[],addEventListener:(ev,fn)=>{callbacks[ev]=fn}};
   runInNewContext(js,{document});const play=i=>callbacks.click({target:cards[i].trigger});
   if(!entered){play(0);assert.equal(image.src,undefined);assert.equal(cards[0].player.src,undefined);notice.hidden=true;callbacks['ytboob:acknowledged']()}
   assert.equal(image.src,'preview.jpg');play(0);assert.equal(cards[0].player.src,'first');assert.equal(cards[0].button.hidden,true);play(1);assert.equal(cards[0].player.src,undefined);assert.equal(cards[0].button.hidden,false);assert.equal(cards[1].player.src,'second');
@@ -380,4 +381,15 @@ test('Cloudflare analytics beacon is permitted when ads are disabled',async()=>{
  assert.match(csp,/script-src-attr 'none'/);
  assert.match(csp,/object-src 'none'/);
  assert.doesNotMatch(csp,/tybacogytygogi|unsafe-inline|unsafe-eval/);
+});
+
+
+test('category SEO uses unique descriptive titles and visible editorial guidance',async()=>{
+ const e=env(async()=>Response.json({rows:[{id:'abcdefghijk',title:'Example',category:'Documentary'}],total:1,page:1,leaders:[]}));
+ const r=await worker.fetch(request('/directory?category=Documentary'),e);const html=await r.text();
+ assert.match(html,/<title>Documentary Videos and Original Creators/);
+ assert.match(html,/How to use this collection/);
+ assert.match(html,/href="\/browse-guide"/);
+ assert.match(html,/rel="canonical" href="https:\/\/ytboob\.net\/directory\?category=Documentary"/);
+ const sitemap=readFileSync(new URL('../public/sitemap.xml',import.meta.url),'utf8');assert.match(sitemap,/\/browse-guide<\/loc>/);
 });

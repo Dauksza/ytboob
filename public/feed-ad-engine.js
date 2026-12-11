@@ -8,16 +8,19 @@
   // "rectangle" remains the deployment flag for the feed position, not its format.
   const spots = {native:"eb6a84516c254c2297d622c8050dfa9c",rectangle:"80145ad65c77449f840df93bf96c05cf"};
   let mounted = false;
+  const placed = new Set();
   function record(kind) {
     fetch("/api/stats",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind,minimal:true}),keepalive:true}).catch(()=>{});
   }
 
   function insert(format, afterCard) {
-    if (!enabled.has(format)) return;
+    if (!enabled.has(format) || placed.has(format)) return;
+    placed.add(format);
     const unit = document.createElement("li");
     unit.className = "feed-ad-unit feed-ad-wide";
     unit.setAttribute("style", "width:100%;justify-items:stretch");
     unit.dataset.format = format;
+    unit.dataset.adStatus = "requested";
     unit.setAttribute("aria-label", "Advertisement");
     const label = document.createElement("small");
     label.textContent = "Advertisement";
@@ -33,6 +36,7 @@
     // Native widgets provide their own disclosure. No wrapper or timeout hides
     // the widget while TrafficStars is still selecting or downloading a creative.
     script.addEventListener("error", () => {
+      unit.dataset.adStatus = "error";
       unit.remove();
     }, {once:true});
 
@@ -40,9 +44,11 @@
     let filled = false;
     const checkFill = () => {
       if (filled || !unit.isConnected) return;
-      const img = unit.querySelector(".mn-thumb__img");
-      if (!img || !img.complete || !img.naturalWidth || !img.getClientRects().length) return;
+      // Only a visible, substantial image is observable evidence of a creative; iframe loads alone are not fill.
+      const img = unit.querySelector(".mn-thumb__img, img");
+      if (!img || !img.complete || img.naturalWidth < 80 || !img.getClientRects().length) return;
       filled = true;
+      unit.dataset.adStatus = "observed-creative";
       observer.disconnect();
       unit.removeEventListener("load",checkFill,true);
       record("adFilled");
@@ -52,7 +58,7 @@
     unit.addEventListener("load",checkFill,true);
     unit.append(script);
     record("adRequest");
-    setTimeout(()=>{observer.disconnect();unit.removeEventListener("load",checkFill,true);},60000);
+    setTimeout(()=>{observer.disconnect();unit.removeEventListener("load",checkFill,true);if(!filled)unit.dataset.adStatus="unconfirmed";},60000);
   }
 
   function mount() {
@@ -64,14 +70,15 @@
     // Finish a row before the first ad, and leave two more video rows before the second.
     // Short results never end with an ad or show two adjacent ads.
     if (cards.length > columns) insert("native", cards[columns - 1]);
-    if (cards.length > 3 * columns && enabled.has("rectangle")) {
-      const anchor = cards[3 * columns - 1];
+    const secondRow = columns <= 2 ? 2 : 3;
+    if (cards.length > secondRow * columns && enabled.has("rectangle")) {
+      const anchor = cards[secondRow * columns - 1];
       if (typeof IntersectionObserver === "function") {
         const near = new IntersectionObserver(entries=>{
           if (!entries.some(entry=>entry.isIntersecting)) return;
           near.disconnect();
           insert("rectangle",anchor);
-        },{rootMargin:"600px 0px"});
+        },{rootMargin:"450px 0px"});
         near.observe(anchor);
       } else insert("rectangle",anchor);
     }
