@@ -473,3 +473,15 @@ test('directory content headings follow the main title and cards have level-two 
  assert.match(html,/<div class="feed-meta"><h2>/);
  assert.match(html,/fit, sizing and fabric/);
 });
+
+
+test('recovery configuration disables intrusive OneTag while retaining ordinary display',()=>{
+ const config=JSON.parse(readFileSync(new URL('../wrangler.jsonc',import.meta.url),'utf8'));
+ assert.equal(config.vars.ONETAG_ENABLED,'false');
+ assert.equal(config.vars.DIRECTORY_ADS_ENABLED,'true');
+ assert.equal(config.vars.HEADER_BANNER_ENABLED,'true');
+});
+test('degraded catalog does not approve display ads',async()=>{
+ const html=await (await worker.fetch(request('/directory'),{...outage,DIRECTORY_ADS_ENABLED:'true',ONETAG_ENABLED:'true',HEADER_BANNER_ENABLED:'true'})).text();
+ assert.doesNotMatch(html,/data-ads-approved="true"|onetag-loader[.]js|header-banner[.]js/);
+});
