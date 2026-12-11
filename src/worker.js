@@ -1076,6 +1076,15 @@ const officialVideoAdditions = [
 ["qnXLKtlGChc","10 min Morning Yoga - Spine Health & Better Posture","Yoga"],
 ["TevazGGDBbQ","Donegal tweeds woven by Magee 1866 on the #DiorFall27 runway","Fashion"]
 ];
+// Independently corroborated publisher descriptions from the supplied CSV.
+const reviewedSourceMetadata = new Map([
+ ["QR26ZzodW68",{author:"Inside The Music",year:2025,summary:"A licensed documentary about a rap duo, its fan community and a legal dispute involving the FBI."}],
+ ["yTsEBxvUHg0",{author:"EvenfloMexico",year:2025,summary:"Spanish-language manufacturer instructions for operating and cleaning an electric double breast pump."}]
+]);
+for(const entry of [
+ ["QR26ZzodW68","The FBI's Most Targeted Band | Insane Clown Posse | Music Documentary","Documentary"],
+ ["yTsEBxvUHg0","Tutorial Extractor de leche doble de Evenflo® Advanced","Other"]
+]) if(!officialVideoAdditions.some(([id])=>id===entry[0]) && !curatedVideos.some(([id])=>id===entry[0])) officialVideoAdditions.push(entry);
 const officialVideoCategories = new Map(officialVideoAdditions.map(([id,,category]) => [id,category]));
 for (const [id,title] of officialVideoAdditions) curatedVideos.push([id,title]);
 
@@ -1314,6 +1323,8 @@ function renderVideoCards(rows, nested = false) {
   const heading = nested ? "h3" : "h2";
   return rows.map((row, index) => {
     const title = escapeHtml(row.title);
+    const source = reviewedSourceMetadata.get(row.id);
+    const sourceDetails = source ? '<p class="source-attribution">'+escapeHtml(source.author)+' · YouTube upload '+source.year+'</p><p>'+escapeHtml(source.summary)+'</p>' : "";
     const start = row.id === featuredVideo.id ? featuredVideo.start : 0;
     return `<li id="video-${row.id}" class="feed-card">
       <button type="button" data-play-video aria-label="Play ${title}" style="position:relative;width:100%;padding:0;border:0;background:#111;color:#fff;overflow:hidden">
@@ -1323,7 +1334,7 @@ function renderVideoCards(rows, nested = false) {
       <iframe title="${title}" data-click-src="https://www.youtube-nocookie.com/embed/${row.id}?autoplay=1${start ? "&amp;start=" + start : ""}" hidden loading="lazy"
         style="width:100%;aspect-ratio:16/9;border:0" referrerpolicy="strict-origin-when-cross-origin"
         allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
-      <div class="feed-meta"><${heading}><button type="button" class="feed-title-trigger" data-play-trigger>${title}</button></${heading}><p><a class="feed-cat-link" href="/directory?category=${encodeURIComponent(row.category)}">${escapeHtml(row.category)}</a></p><a target="_blank" rel="ugc nofollow noopener noreferrer" href="https://www.youtube.com/watch?v=${row.id}${start ? "&amp;t=" + start + "s" : ""}">Watch on YouTube</a></div></li>`;
+      <div class="feed-meta"><${heading}><button type="button" class="feed-title-trigger" data-play-trigger>${title}</button></${heading}>${sourceDetails}<p><a class="feed-cat-link" href="/directory?category=${encodeURIComponent(row.category)}">${escapeHtml(row.category)}</a></p><a target="_blank" rel="ugc nofollow noopener noreferrer" href="https://www.youtube.com/watch?v=${row.id}${start ? "&amp;t=" + start + "s" : ""}">Watch on YouTube</a></div></li>`;
   }).join("");
 }
 // The entire final second of New Year's Eve CST is eligible.

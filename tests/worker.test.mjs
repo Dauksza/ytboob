@@ -546,3 +546,12 @@ test('topic guides use stable canonical paths and substantive source links',asyn
   const sitemap=readFileSync(new URL('../public/sitemap.xml',import.meta.url),'utf8');assert.ok(sitemap.includes(origin+path+'</loc>'));
  }
 });
+
+test('publisher-attributed CSV subset is rendered with real source details and home links to topic guides',async()=>{
+ const e=env(async()=>Response.json({rows:[{id:'QR26ZzodW68',title:"The FBI's Most Targeted Band | Insane Clown Posse | Music Documentary",category:'Documentary'}],total:1,page:1,leaders:[]}));
+ const html=await (await worker.fetch(request('/directory?category=Documentary'),e)).text();
+ assert.match(html,/Inside The Music · YouTube upload 2025/);
+ assert.match(html,/QR26ZzodW68/);
+ const home=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
+ for(const path of ['/yoga/beginner-practice','/yoga/morning-mobility','/film/classic-cinema-scenes'])assert.ok(home.includes('href="'+path+'"'));
+});
