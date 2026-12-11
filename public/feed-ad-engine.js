@@ -5,8 +5,10 @@
   if (!notice || !feed) return;
   const enabled = new Set((shell.dataset.adFormats ?? "native,rectangle").split(","));
   const sdk = "https://cdn.tybacogytygogi.com/sdk/v1/dd.ms.js";
-  // "rectangle" remains the deployment flag for the feed position, not its format.
+  // Both legacy feed tokens are configured as native MasterSpots. "rectangle" is a position key, not a format.
   const spots = {native:"eb6a84516c254c2297d622c8050dfa9c",rectangle:"80145ad65c77449f840df93bf96c05cf",additional:"4bcd722c0cbf403f946d0a0a7afd2e94"};
+  const debug = typeof URLSearchParams === "function" && typeof location !== "undefined" && new URLSearchParams(location.search).has("addebug");
+  if (debug) window.addEventListener("securitypolicyviolation", event => console.warn("[ads] CSP blocked", event.effectiveDirective, event.blockedURI));
   let mounted = false;
   const placed = new Set();
   function record(kind) {
@@ -34,14 +36,12 @@
     script.dataset.tsNativeResponsive = "true";
     script.defer = true;
     script.src = sdk;
-    // Allow the provider time to render, then collapse slots that remain empty.
-    const debug = new URLSearchParams(location.search).has("addebug");
+    // Preserve the slot: a slow or blocked request must remain diagnosable.
     const log = (state) => { if (debug) console.info("[ads]", format, state); };
-    script.addEventListener("load", () => log("sdk-loaded"), {once:true});
+    script.addEventListener("load", () => { if (!filled) unit.dataset.adStatus = "sdk-loaded"; log("sdk-loaded"); }, {once:true});
     script.addEventListener("error", () => {
       unit.dataset.adStatus = "error";
       log("sdk-error");
-      unit.remove();
     }, {once:true});
 
     afterCard.after(unit);
@@ -75,11 +75,8 @@
           (el.tagName !== "IMG" || (el.complete && el.naturalWidth > 0));
       });
       if (!rendered) {
-        observer.disconnect();
-        unit.removeEventListener("load",checkFill,true);
-        unit.dataset.adStatus = "empty-timeout";
-        log("empty-timeout");
-        unit.remove();
+        if (unit.dataset.adStatus !== "error") unit.dataset.adStatus = "empty-timeout";
+        log("empty-timeout: no visible creative; inspect Network and CSP");
       } else {
         unit.dataset.adStatus = "unconfirmed";
         log("rendered-unconfirmed");
@@ -89,7 +86,7 @@
   }
 
   function mount() {
-    if (mounted || !notice.hidden) return;
+    if (mounted || !notice.hidden || document.documentElement?.dataset.adConsent === "denied") return;
     const cards = [...feed.querySelectorAll(".feed-card")];
     if (cards.length < 3) return;
     mounted = true;
@@ -125,6 +122,6 @@
     }
   }
 
-  document.addEventListener("ytboob:acknowledged",event=>{if(event.detail.mode==="ads")requestAnimationFrame(mount);});
+  document.addEventListener("ytboob:acknowledged",event=>{if(event.detail?.mode==="ads")requestAnimationFrame(mount);});
   if (notice.hidden) mount();
 })();
