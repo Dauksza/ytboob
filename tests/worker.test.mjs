@@ -212,7 +212,8 @@ test('legacy wrappers are retired and only the enabled directory can load Traffi
  const r=await worker.fetch(request('/directory'),e);
  assert.match(r.headers.get('Content-Security-Policy'),/script-src 'self' https:\/\/cdn\.tybacogytygogi\.com\/sdk\/v1\/ https:\/\/jssdk\.tybacogytygogi\.com https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js\/;/);
  assert.match(r.headers.get('Content-Security-Policy'),/script-src 'self' https:\/\/cdn\.tybacogytygogi\.com\/sdk\/v1\/ https:\/\/jssdk\.tybacogytygogi\.com https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js\/;/);
- assert.doesNotMatch(r.headers.get('Content-Security-Policy'),/unsafe-inline|frame-src[^;]*tybacogytygogi/);
+ assert.doesNotMatch(r.headers.get('Content-Security-Policy'),/unsafe-inline/);
+ assert.match(r.headers.get('Content-Security-Policy'),/frame-src https:\/\/www\.youtube\.com https:\/\/www\.youtube-nocookie\.com https:\/\/tybacogytygogi\.com(?:;|$)/);
  assert.doesNotMatch(r.headers.get('Content-Security-Policy'),/ads\.ytboob\.net|unsafe-eval/);
  assert.doesNotMatch(await r.text(),/cdn\.tybacogytygogi\.com|data-ts-spot/);
 });
@@ -454,10 +455,10 @@ test('desktop leaderboard requests once after age acknowledgment and only where 
  for(const [width,desktop,denied] of [[375,false,false],[700,true,false],[900,true,false],[900,true,true]]){
   const scripts=[],events=[],callbacks={},gate={hidden:false};
   const creative={append:el=>scripts.push(el)};
-  const slot={hidden:true,parentElement:{clientWidth:width},querySelector:()=>creative};
+  const slot={hidden:true,dataset:{},parentElement:{clientWidth:width},querySelector:()=>creative};
   const document={querySelector:()=>slot,getElementById:()=>gate,documentElement:{dataset:denied?{adConsent:'denied'}:{}},createElement:()=>({dataset:{},setAttribute(){},addEventListener(){}}),addEventListener:(name,fn)=>callbacks[name]=fn};
   const window={matchMedia:()=>({matches:desktop}),addEventListener(){},removeEventListener(){}};
-  runInNewContext(js,{document,window,fetch:(_u,init)=>{events.push(JSON.parse(init.body).kind);return Promise.resolve()}});
+  runInNewContext(js,{document,window,setTimeout:()=>0,fetch:(_u,init)=>{events.push(JSON.parse(init.body).kind);return Promise.resolve()}});
   assert.equal(scripts.length,0);gate.hidden=true;callbacks['ytboob:acknowledged']();callbacks['ytboob:acknowledged']();
   const count=desktop&&width>=728&&!denied?1:0;
   assert.equal(scripts.length,count);assert.equal(events.length,count);
