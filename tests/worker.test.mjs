@@ -267,7 +267,7 @@ test('TrafficStars preserves native positions and counts mounts and observed fil
 
 test('production prioritizes the two registered native placement positions',async()=>{
  const config=JSON.parse(readFileSync(new URL('../wrangler.jsonc',import.meta.url),'utf8'));
- assert.equal(config.vars.DIRECTORY_AD_FORMATS,"native,rectangle");
+ assert.equal(config.vars.DIRECTORY_AD_FORMATS,"native,rectangle,additional");
  const e=env(async()=>Response.json({rows:[{id:'abcdefghijk',title:'Example',category:'Yoga'}],total:1,page:1,leaders:[]}));
  e.DIRECTORY_ADS_ENABLED="true";e.DIRECTORY_AD_FORMATS="native,rectangle,popunder,social,banner,shortRail,native";
  const html=await (await worker.fetch(request('/directory'),e)).text();
@@ -419,5 +419,22 @@ test('OneTag loads only once, after age acknowledgment, and respects explicit ad
   assert.equal(scripts.length,0);notice.hidden=true;listeners['ytboob:acknowledged']();listeners['ytboob:acknowledged']();
   assert.equal(scripts.length,denied?0:1);
   if(!denied)assert.equal(scripts[0].dataset.tsSpot,'40e34f9af1f84ab1a890e3dee4aaff41');
+ }
+});
+
+test('additional MasterSpot mounts once on wide feeds without native-specific attributes',()=>{
+ const js=readFileSync(new URL('../public/feed-ad-engine.js',import.meta.url),'utf8');
+ for(const width of [375,728,1024]){
+  const units=[],callbacks={},notice={hidden:false};
+  const cards=Array.from({length:24},()=>({after(el){units.push(el)}}));
+  const feed={clientWidth:width,querySelectorAll:()=>cards};
+  const document={querySelector:()=>({dataset:{adFormats:'native,rectangle,additional'},querySelector:()=>feed}),getElementById:()=>notice,addEventListener:(ev,fn)=>{callbacks[ev]=fn},createElement:tag=>({tag,dataset:{},children:[],append(el){this.children.push(el)},setAttribute(){},addEventListener(){},removeEventListener(){}})};
+  class MutationObserver{observe(){}disconnect(){}}
+  runInNewContext(js,{document,window:{getComputedStyle:()=>({getPropertyValue:()=>'4'})},MutationObserver,setTimeout:()=>0,requestAnimationFrame:fn=>fn(),fetch:()=>Promise.resolve()});
+  assert.equal(units.length,0);notice.hidden=true;callbacks['ytboob:acknowledged']({detail:{mode:'ads'}});callbacks['ytboob:acknowledged']({detail:{mode:'ads'}});
+  const scripts=units.map(el=>el.children.find(c=>c.tag==='script'));
+  const extra=scripts.filter(c=>c.dataset.tsSpot==='4bcd722c0cbf403f946d0a0a7afd2e94');
+  assert.equal(extra.length,width>=728?1:0);
+  if(extra.length)assert.equal(extra[0].dataset.tsNativeResponsive,undefined);
  }
 });

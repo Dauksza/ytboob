@@ -6,7 +6,7 @@
   const enabled = new Set((shell.dataset.adFormats ?? "native,rectangle").split(","));
   const sdk = "https://cdn.tybacogytygogi.com/sdk/v1/dd.ms.js";
   // "rectangle" remains the deployment flag for the feed position, not its format.
-  const spots = {native:"eb6a84516c254c2297d622c8050dfa9c",rectangle:"80145ad65c77449f840df93bf96c05cf"};
+  const spots = {native:"eb6a84516c254c2297d622c8050dfa9c",rectangle:"80145ad65c77449f840df93bf96c05cf",additional:"4bcd722c0cbf403f946d0a0a7afd2e94"};
   let mounted = false;
   const placed = new Set();
   function record(kind) {
@@ -31,7 +31,8 @@
     script.setAttribute("data-cfasync", "false");
     script.dataset.tsSpot = spots[format];
     script.dataset.tsDomain = "tybacogytygogi.com";
-    script.dataset.tsNativeResponsive = "true";
+    if (format !== "additional") script.dataset.tsNativeResponsive = "true";
+    script.defer = true;
     script.src = sdk;
     // Native widgets provide their own disclosure. No wrapper or timeout hides
     // the widget while TrafficStars is still selecting or downloading a creative.
@@ -81,6 +82,20 @@
         },{rootMargin:"450px 0px"});
         near.observe(anchor);
       } else insert("rectangle",anchor);
+    }
+    // Unidentified MasterSpot: a full-width placement on sufficiently wide feeds only.
+    // Do not presume mobile support or apply native-specific attributes to the supplied tag.
+    const extraRow = secondRow + 1;
+    if (enabled.has("additional") && feed.clientWidth >= 728 && cards.length > extraRow * columns) {
+      const anchor = cards[extraRow * columns - 1];
+      if (typeof IntersectionObserver === "function") {
+        const near = new IntersectionObserver(entries=>{
+          if (!entries.some(entry=>entry.isIntersecting)) return;
+          near.disconnect();
+          if (feed.clientWidth >= 728) insert("additional",anchor);
+        },{rootMargin:"450px 0px"});
+        near.observe(anchor);
+      } else insert("additional",anchor);
     }
   }
 
