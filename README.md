@@ -121,3 +121,7 @@ Preserve the existing canonical category URLs. Add three substantive resource pa
 
 ### CSV review and resource discovery (2026-12-11)
 Owner supplied 487 unique video IDs with title/author/source labels. These are discovery leads, not independently verified content classifications or guaranteed playable videos. Two publisher-described entries corroborated by public YouTube search records were added to the static catalog with real creator and upload-year metadata: Inside The Music documentary QR26ZzodW68 and EvenfloMexico manufacturer tutorial yTsEBxvUHg0. No claim of full playback review or duration verification. Remaining entries were not bulk published. Add links from home and the existing guide directly to the three substantive resource pages to improve discovery. No ad changes, no fabricated ranking claims.
+
+
+## Owner bulk metadata review
+Open /admin/import to preview JSON arrays in the browser. Configure a private token with `npx wrangler secret put IMPORT_REVIEW_TOKEN` before staging. Each row must be individually reviewed as non-explicit and appropriate; the endpoint also validates IDs, URLs, titles and conservative metadata screening. It rejects questionable/unreviewed entries, deduplicates against the existing catalog and private queue, and never publishes or credits contest entries. The queue is capped at 2000 records, requests at 1 MiB / 1000 rows. Do not commit input files or secrets. Existing public catalog and ad settings are unchanged.
