@@ -520,3 +520,15 @@ test('CSP permits exact and versioned Cloudflare Analytics beacon with or withou
   assert.ok(!sources.includes("'unsafe-inline'"));
  }
 });
+
+test('stable navigation connects home, directory and relevant category collections',async()=>{
+ const e=env(async()=>Response.json({rows:[{id:'abcdefghijk',title:'Example',category:'Documentary'}],total:1,page:1,leaders:[]}));
+ const html=await (await worker.fetch(request('/directory?category=Documentary'),e)).text();
+ assert.match(html,/<a class="brand" href="\/" aria-label="YTBOOB home">/);
+ assert.match(html,/<nav aria-label="Directory navigation"><a href="\/">YTBOOB home<\/a> · <a href="\/directory">All video collections<\/a>/);
+ assert.match(html,/Related collections: <a href="\/directory\?category=Film">Film<\/a> · <a href="\/directory\?category=Photography">Photography<\/a>/);
+ const home=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
+ assert.match(home,/<nav aria-label="Main navigation"><a href="\/directory">Video directory<\/a>/);
+ const main=await (await worker.fetch(request('/directory'),e)).text();
+ assert.match(main,/Browse by topic to narrow the directory/);
+});
