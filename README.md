@@ -74,3 +74,19 @@ Legacy `view=ad-free` and `view=ads` browsing URLs redirect to the canonical rou
 
 ### SEO and mobile placement optimization (2026-12-11)
 Preserve established homepage and directory URLs, explicit-content labeling and age notice. Use unique category title tags, first-page editorial context, a crawlable original source-evaluation guide, and consistent category links. The guide is not a claim that every video has been reviewed. The first ad remains below a complete content row; on two-column mobile layouts, the second is requested near the second row, on wider screens near the third row. Each existing provider tag is used once per page. A visible substantial creative image counts only as a local observation, not a provider impression; iframe fills remain unconfirmed. No additional child IDs are individually mounted. For more MasterSpot inventory, obtain the actual parent scripts and confirm device and content eligibility first. Compare provider-reported revenue by solution and device.
+
+
+### TrafficStars parent inventory (2026-12-11)
+Site ID 93919; owner supplied the following parent solution IDs:
+
+| Parent | Placement | Type |
+|---|---|---|
+| 5222255 | YTBOOB Video Shorts | In-Stream / Video Shorts |
+| 5221347 | Directory In-Feed Native | MasterSpot / Custom native |
+| 5221329 | Directory Top Native | MasterSpot / Custom native |
+| 5221327 | Directory Top 300x250 | MasterSpot / 300x250 |
+| 5221320 | In-Feed 300x250 | MasterSpot / 300x250 |
+
+Existing native SDK tokens in `public/feed-ad-engine.js` are not yet independently mapped to these numeric parent IDs. Verify the generated parent integration snippets before adding or renaming slots. Do not mount child spot IDs as separate ad units.
+
+The owner supplied the Video Shorts SDK URL `https://cdn.tybacogytygogi.com/sdk/v1/video.shorts.js` and spot token `cf3b50c1fe5c462ca869626a60c84f85`. The matching VAST endpoint is `https://tybacogytygogi.com/do2/cf3b50c1fe5c462ca869626a60c84f85/vast`. They are documented here but not activated. The SDK and VAST are alternative integrations, not two simultaneous requests for the same slot. Use Shorts on an eligible dedicated vertical feed, with separate ad container and visible disclosure; never inject ads into or require ads before YouTube playback. For a conventional gallery, request a Video Outstream MasterSpot instead. Keep placeholders out of live tracking parameters and use only coarse placement labels, never visitor IDs or sensitive search terms. Validate ad behavior, privacy/consent requirements, provider and content-platform policies before enabling. Official guide: https://trafficstars.com/faq/articles/video-ad-formats-for-publishers.
