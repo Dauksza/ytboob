@@ -532,3 +532,17 @@ test('stable navigation connects home, directory and relevant category collectio
  const main=await (await worker.fetch(request('/directory'),e)).text();
  assert.match(main,/Browse by topic to narrow the directory/);
 });
+
+test('topic guides use stable canonical paths and substantive source links',async()=>{
+ for(const [path,cat] of [['/yoga/beginner-practice','Yoga'],['/yoga/morning-mobility','Yoga'],['/film/classic-cinema-scenes','Film']]){
+  const response=await worker.fetch(request(path),{});
+  assert.equal(response.status,200);const html=await response.text();
+  assert.ok(html.includes('rel="canonical" href="'+origin+path+'"'));
+  assert.match(html,/BreadcrumbList/);assert.match(html,/id="age-notice"/);assert.match(html,/data-age-gated inert/);
+  assert.ok(html.includes('/directory?category='+cat));assert.match(html,/Selected original sources/);
+  assert.doesNotMatch(html,/noindex|feed-ad-engine[.]js|onetag-loader[.]js/);
+  const parent=await worker.fetch(request('/directory?category='+cat),env(async()=>Response.json({rows:[{id:'abcdefghijk',title:'Example',category:cat}],total:1,page:1,leaders:[]})));
+  assert.ok((await parent.text()).includes('href="'+path+'"'));
+  const sitemap=readFileSync(new URL('../public/sitemap.xml',import.meta.url),'utf8');assert.ok(sitemap.includes(origin+path+'</loc>'));
+ }
+});

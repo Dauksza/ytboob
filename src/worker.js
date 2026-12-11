@@ -1159,6 +1159,116 @@ function directoryCanonicalAlias(url) {
   return query !== url.search ? "https://ytboob.net/directory" + query : null;
 }
 
+
+const topicCollections = [
+  {
+    "path": "/yoga/beginner-practice",
+    "category": "Yoga",
+    "title": "Beginner Yoga Videos and Practice Guide",
+    "description": "Compare beginner yoga classes from Yoga With Adriene and learn how to choose a manageable first practice, with links to original sources.",
+    "intro": [
+      "A first yoga class should be easy to follow rather than impressive to watch. The selections below focus on foundational instruction from the original publisher, not on advanced poses or demanding sequences. Both video sessions are presented by Yoga With Adriene; their titles describe roughly twenty-minute practices, but the actual playback length can vary.",
+      "Before beginning, clear a space where you can move freely, choose comfortable clothing, and check the instructor’s equipment recommendations. A mat can help provide a stable surface. Pause whenever you need time to understand a cue. You do not have to finish every movement or match the instructor’s range of motion.",
+      "Choose the complete-beginner session if you want an introduction to the physical practice. The later foundational class offers another way to practice breathing, controlled movement and common positions. Repeat a familiar session before increasing difficulty. Stop if you experience pain, dizziness or other concerning symptoms, and seek appropriate medical guidance if you have a condition or injury that affects exercise."
+    ],
+    "items": [
+      {
+        "title": "Yoga For Complete Beginners",
+        "url": "https://www.youtube.com/watch?v=v7AYKMP6rOE",
+        "meta": "Yoga With Adriene · 2013 · about 20 minutes (title)",
+        "summary": "An introduction for people who have not practiced yoga before. The creator’s companion page also explains the intended audience."
+      },
+      {
+        "title": "20-Minute Yoga For Beginners | Start Yoga Here",
+        "url": "https://www.youtube.com/watch?v=vNyJuQuuMC8",
+        "meta": "Yoga With Adriene · 2022 · 20-minute class",
+        "summary": "A foundation-focused session covering breathing and common movements, including the hips, spine and shoulders."
+      },
+      {
+        "title": "Original beginner class library",
+        "url": "https://yogawithadriene.com/free-yoga-videos/yoga-for-beginners/",
+        "meta": "Yoga With Adriene · publisher resource",
+        "summary": "Browse the instructor’s own beginner resources when you want an alternative class."
+      }
+    ]
+  },
+  {
+    "path": "/yoga/morning-mobility",
+    "category": "Yoga",
+    "title": "10–20 Minute Morning Yoga and Mobility Videos",
+    "description": "Compare short morning yoga sessions from the original instructor and choose a gentle routine that fits your schedule and mobility.",
+    "intro": [
+      "Morning movement does not need to be a long workout. A short session may be easier to fit into a regular routine, particularly when you have limited time before work or other responsibilities. This guide separates a gentle ten-minute option from a longer morning flow so you can decide what suits the day.",
+      "Start with the shorter class if you are new to yoga or feel stiff after waking. Give yourself enough time to move gradually, and avoid forcing stretches. If you want a longer practice and are comfortable with its movements, choose the twenty-minute flow. Read the original instructor’s description before starting to check the intended level and any equipment needs.",
+      "A morning routine is a personal preference, not a requirement for health or fitness. You can practice at another time if that works better for you. Use the beginner guide if you are still learning basic movements. Stop if a movement causes pain or other concerning symptoms, and seek qualified advice about exercises if you have an injury or medical condition."
+    ],
+    "items": [
+      {
+        "title": "Wake Up | Gentle 10 Minute Morning Yoga",
+        "url": "https://www.youtube.com/watch?v=g6DdOHaAmSQ",
+        "meta": "Yoga With Adriene · 2026 · 10-minute class",
+        "summary": "The instructor describes this as a gentle session intended for the start of the day."
+      },
+      {
+        "title": "Morning Yoga Flow | 20-Minute Morning Yoga Practice",
+        "url": "https://www.youtube.com/watch?v=LqXZ628YNj4",
+        "meta": "Yoga With Adriene · 2021 · about 20 minutes (title)",
+        "summary": "A longer, breath-centered morning flow that includes strengthening movements."
+      },
+      {
+        "title": "10-Minute Morning Yoga",
+        "url": "https://yogawithadriene.com/10-minute-morning-yoga/",
+        "meta": "Yoga With Adriene · original publisher page",
+        "summary": "An additional short practice from the same instructor’s website."
+      }
+    ]
+  },
+  {
+    "path": "/film/classic-cinema-scenes",
+    "category": "Film",
+    "title": "Classic Cinema and Silent Film Archive Guide",
+    "description": "Find classic cinema and silent film collections through the Library of Congress, with practical guidance on source context and rights.",
+    "intro": [
+      "Early cinema is easier to explore when you know where the footage came from. A repost may leave out the original title, production year, restoration information or credits. This guide points to the Library of Congress, where collections preserve historical motion pictures and related records. These are archival viewing resources, not a claim that every title is on YouTube.",
+      "Start with the National Screening Room for a broad selection of historical films. If your interest is silent cinema, the Library’s article on silent movie preservation introduces several ways to explore its holdings. The National Film Registry viewing guide is useful for finding films selected for preservation and identifying legitimate viewing sources.",
+      "When you choose a film, note its original date and the archive’s description. Compare different versions where possible: a restoration may include music, subtitles or a revised presentation. Check the rights information attached to each item before copying or republishing it. An archive making a film available to watch does not automatically mean every version is free to reuse. Use the related documentary collection for other video discovery topics."
+    ],
+    "items": [
+      {
+        "title": "National Screening Room",
+        "url": "https://www.loc.gov/collections/national-screening-room/about-this-collection/",
+        "meta": "Library of Congress · archival collection",
+        "summary": "Explore the institution’s moving-image holdings, which include historical and cultural material in different formats."
+      },
+      {
+        "title": "Opening the Treasure Chest: National Silent Movie Day",
+        "url": "https://blogs.loc.gov/now-see-hear/2021/09/opening-the-treasure-chest-national-silent-movie-day/",
+        "meta": "Library of Congress · 2021",
+        "summary": "An archive article introducing silent film resources and examples from the collection."
+      },
+      {
+        "title": "Watch Films on the National Film Registry Online",
+        "url": "https://www.loc.gov/programs/national-film-preservation-board/film-registry/watch-films-on-the-national-film-registry/",
+        "meta": "Library of Congress · viewing guide",
+        "summary": "Find viewing links for selected registry films and explore their historical significance."
+      }
+    ]
+  }
+];
+function topicLinks(category) {
+  const matches=topicCollections.filter(p=>p.category===category);
+  return matches.length ? '<nav aria-label="Topic guides"><strong>Topic guides:</strong> '+matches.map(p=>'<a href="'+escapeHtml(p.path)+'">'+escapeHtml(p.title)+'</a>').join(" · ")+'</nav>' : "";
+}
+function topicPage(request,topic) {
+  const parent="/directory?category="+encodeURIComponent(topic.category);
+  const crumbs=[{name:"Home",item:"https://ytboob.net/"},{name:topic.category,item:"https://ytboob.net"+parent},{name:topic.title,item:"https://ytboob.net"+topic.path}];
+  const ld=JSON.stringify({"@context":"https://schema.org","@type":"BreadcrumbList",itemListElement:crumbs.map((c,i)=>({"@type":"ListItem",position:i+1,...c}))}).replaceAll("<","\\u003c");
+  const sources=topic.items.map(item=>'<li><article><h3><a href="'+escapeHtml(item.url)+'" rel="noopener noreferrer">'+escapeHtml(item.title)+'</a></h3><p>'+escapeHtml(item.meta)+'</p><p>'+escapeHtml(item.summary)+'</p></article></li>').join("");
+  const siblings=topicCollections.filter(p=>p.category===topic.category&&p.path!==topic.path).map(p=>'<a href="'+p.path+'">'+escapeHtml(p.title)+'</a>').join(" · ");
+  const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escapeHtml(topic.title)+' | YTBOOB.net</title><meta name="description" content="'+escapeHtml(topic.description)+'"><link rel="canonical" href="https://ytboob.net'+topic.path+'"><link rel="stylesheet" href="/style.css"><script type="application/ld+json">'+ld+'</script></head><body><section id="age-notice" role="dialog" aria-modal="true" aria-labelledby="age-title"><div class="entry-card"><h2 id="age-title">18+ site notice</h2><p>These resources are non-explicit, but other parts of the site contain mature material. By entering you confirm you are at least 18 and accept the <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.</p><button id="age-accept" type="button">ENTER</button><a class="entry-exit" href="about:blank">Leave site</a></div></section><main data-age-gated inert style="max-width:780px;margin:2rem auto;padding:1rem;line-height:1.65"><nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="'+parent+'">'+escapeHtml(topic.category)+'</a> / <span aria-current="page">'+escapeHtml(topic.title)+'</span></nav><h1>'+escapeHtml(topic.title)+'</h1>'+topic.intro.map(p=>'<p>'+escapeHtml(p)+'</p>').join("")+'<h2>Selected original sources</h2><ul>'+sources+'</ul><p>Source descriptions checked December 11, 2026. Availability and playback restrictions may change. Links open the original publisher.</p><nav aria-label="Related resources">'+(siblings?siblings+' · ':"")+'<a href="'+parent+'">More in '+escapeHtml(topic.category)+'</a> · <a href="/directory">Full 18+ directory</a> · <a href="/browse-guide">Source evaluation guide</a></nav></main><script defer src="/age-notice.js?v=20261211-single"></script><script defer src="/traffic.js"></script></body></html>';
+  return navigationProtection(new Response(request.method==="HEAD"?null:html,{headers:{"Content-Type":"text/html; charset=utf-8"}}));
+}
+
 function directoryOptions(url) {
   const params = url.searchParams;
   return {
@@ -1385,7 +1495,7 @@ async function directory(request, env) {
   }).join("");
   const enabledFormats = String(env.DIRECTORY_AD_FORMATS ?? "native,rectangle").split(",").map(s=>s.trim()).filter(s=>trafficStarsFormats.has(s));
   const approval = env.DIRECTORY_ADS_ENABLED === "true" && !fallbackUsed ? ' data-ads-approved="true" data-ad-formats="' + escapeHtml([...new Set(enabledFormats)].join(",")) + '"' : '';
-  const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + pageTitle + '</title>' + robotsMeta + '<meta name="rating" content="adult"><meta name="description" content="' + description + '"><link rel="canonical" href="https://ytboob.net' + browsePath + '"><meta property="og:site_name" content="YTBOOB.net"><meta property="og:type" content="website"><meta property="og:title" content="' + pageTitle + '"><meta property="og:description" content="' + description + '"><meta property="og:url" content="https://ytboob.net' + browsePath + '"><meta property="og:image" content="https://ytboob.net/og-image.png"><meta name="twitter:card" content="summary_large_image"><link rel="alternate" type="application/json" title="Directory catalog" href="/directory?format=json"><link rel="stylesheet" href="/style.css?v=20261211-heading"></head><body class="directory-overlay-gate"><section id="age-notice" role="dialog" aria-modal="true" aria-labelledby="age-title"><div class="entry-card"><p class="entry-brand">YT<span>BOOB</span>.NET</p><p class="entry-rating">18+ ONLY · CONTENT NOTICE</p><h2 id="age-title">Before you enter</h2><p>YTBOOB is an independent directory of links to videos uploaded to YouTube by third parties. We do not host or own the linked videos and are not affiliated with YouTube or Google.</p><p>Linked videos may contain nudity, mature themes or material some viewers find offensive. YouTube maintains its own content policies and moderation procedures. We do not independently verify every video or guarantee its content, availability, accuracy or suitability.</p><p>External websites may have separate privacy practices, terms and advertising. To the extent permitted by applicable law, YTBOOB disclaims liability arising from your voluntary access to third-party content.</p><p class="entry-confirm"><strong>By clicking ENTER, you affirm that you are at least 18 years old, understand this notice and voluntarily choose to continue under our <a href="/terms">Terms of Use</a> and <a href="/privacy">Privacy Policy</a>.</strong></p>' + '<p>Advertising helps cover hosting and maintenance.</p><button id="age-accept" type="button">ENTER</button>' + '<a class="entry-exit" href="about:blank">Leave site</a><noscript><p>JavaScript is required to acknowledge this notice.</p></noscript></div></section><script defer src="/age-notice.js?v=20261211-single"></script><div class="feed-shell feed-videos-first" inert data-age-gated' + approval + '><header class="feed-header"><a class="brand" href="/" aria-label="YTBOOB home">YT<span>BOOB</span><small>.NET</small></a><form class="feed-search" action="/directory" method="get" role="search"><input aria-label="Search video titles" type="search" name="q" value="' + escapeHtml(options.q) + '" placeholder="Search videos" maxlength="160"><button type="submit">Search</button></form><a class="feed-submit" href="#submit-video">+ Submit</a></header><div class="feed-body"><main class="feed-main">' + (headerBannerEnabled(env) && !fallbackUsed ? headerBannerSlot : "") + '<nav class="feed-chips" aria-label="Video categories">' + chips + '</nav><div class="feed-intro"><div><h1 class="feed-heading" id="browse-videos">' + escapeHtml(collection) + '</h1><p class="feed-count">' + total + ' videos</p>' + (categoryDescription ? '<p class="category-description">' + escapeHtml(categoryDescription) + '</p>' : '') + '</div><nav class="feed-sort" aria-label="Video sort">' + sortNav + '</nav></div>' + contestPanel + recoveryNotice + '<ul class="video-feed" aria-labelledby="browse-videos">' + items + '</ul>' + (items ? '' : '<p>No matching videos. <a href="/directory">Clear filters and browse all videos</a>.</p>') + '<div class="feed-pagination">' + navigation + '</div>' + editorialPanel + '<details class="feed-submission" id="submit-video"' + (feedback ? ' open' : '') + '><summary>Submit a video · Link contest</summary><form method="post" action="/directory"><label for="video">YouTube video URL</label><input required id="video" name="video" type="url" maxlength="2048" placeholder="https://www.youtube.com/watch?v=…"><label>Public contest handle (optional)<input name="handle" minlength="3" maxlength="24" placeholder="your-handle"></label><button type="submit">Share link</button></form>' + (feedback ? '<p role="status">' + feedback + '</p>' : '') + '</details><footer>' + browseLinks + '<p id="traffic">Loading traffic totals…</p><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/fitness">Fitness resources</a> · <a href="/browse-guide">Directory guide</a> · <a href="/directory?format=json">Catalog JSON</a></footer></main></div></div><script defer src="/traffic.js"></script><script defer src="/directory-player.js?v=20261210-contest"></script><script defer src="/feed-ad-engine.js?v=20261211-native2x2"></script>' + (oneTagEnabled(env) && !fallbackUsed ? oneTagLoader : "") + (headerBannerEnabled(env) && !fallbackUsed ? headerBannerLoader : "") + '</body></html>';
+  const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + pageTitle + '</title>' + robotsMeta + '<meta name="rating" content="adult"><meta name="description" content="' + description + '"><link rel="canonical" href="https://ytboob.net' + browsePath + '"><meta property="og:site_name" content="YTBOOB.net"><meta property="og:type" content="website"><meta property="og:title" content="' + pageTitle + '"><meta property="og:description" content="' + description + '"><meta property="og:url" content="https://ytboob.net' + browsePath + '"><meta property="og:image" content="https://ytboob.net/og-image.png"><meta name="twitter:card" content="summary_large_image"><link rel="alternate" type="application/json" title="Directory catalog" href="/directory?format=json"><link rel="stylesheet" href="/style.css?v=20261211-heading"></head><body class="directory-overlay-gate"><section id="age-notice" role="dialog" aria-modal="true" aria-labelledby="age-title"><div class="entry-card"><p class="entry-brand">YT<span>BOOB</span>.NET</p><p class="entry-rating">18+ ONLY · CONTENT NOTICE</p><h2 id="age-title">Before you enter</h2><p>YTBOOB is an independent directory of links to videos uploaded to YouTube by third parties. We do not host or own the linked videos and are not affiliated with YouTube or Google.</p><p>Linked videos may contain nudity, mature themes or material some viewers find offensive. YouTube maintains its own content policies and moderation procedures. We do not independently verify every video or guarantee its content, availability, accuracy or suitability.</p><p>External websites may have separate privacy practices, terms and advertising. To the extent permitted by applicable law, YTBOOB disclaims liability arising from your voluntary access to third-party content.</p><p class="entry-confirm"><strong>By clicking ENTER, you affirm that you are at least 18 years old, understand this notice and voluntarily choose to continue under our <a href="/terms">Terms of Use</a> and <a href="/privacy">Privacy Policy</a>.</strong></p>' + '<p>Advertising helps cover hosting and maintenance.</p><button id="age-accept" type="button">ENTER</button>' + '<a class="entry-exit" href="about:blank">Leave site</a><noscript><p>JavaScript is required to acknowledge this notice.</p></noscript></div></section><script defer src="/age-notice.js?v=20261211-single"></script><div class="feed-shell feed-videos-first" inert data-age-gated' + approval + '><header class="feed-header"><a class="brand" href="/" aria-label="YTBOOB home">YT<span>BOOB</span><small>.NET</small></a><form class="feed-search" action="/directory" method="get" role="search"><input aria-label="Search video titles" type="search" name="q" value="' + escapeHtml(options.q) + '" placeholder="Search videos" maxlength="160"><button type="submit">Search</button></form><a class="feed-submit" href="#submit-video">+ Submit</a></header><div class="feed-body"><main class="feed-main">' + (headerBannerEnabled(env) && !fallbackUsed ? headerBannerSlot : "") + '<nav class="feed-chips" aria-label="Video categories">' + chips + '</nav><div class="feed-intro"><div><h1 class="feed-heading" id="browse-videos">' + escapeHtml(collection) + '</h1><p class="feed-count">' + total + ' videos</p>' + (categoryDescription ? '<p class="category-description">' + escapeHtml(categoryDescription) + '</p>' : '') + '</div><nav class="feed-sort" aria-label="Video sort">' + sortNav + '</nav></div>' + (page===1 && !options.q && options.sort==="mixed" ? topicLinks(options.category) : "") + contestPanel + recoveryNotice + '<ul class="video-feed" aria-labelledby="browse-videos">' + items + '</ul>' + (items ? '' : '<p>No matching videos. <a href="/directory">Clear filters and browse all videos</a>.</p>') + '<div class="feed-pagination">' + navigation + '</div>' + editorialPanel + '<details class="feed-submission" id="submit-video"' + (feedback ? ' open' : '') + '><summary>Submit a video · Link contest</summary><form method="post" action="/directory"><label for="video">YouTube video URL</label><input required id="video" name="video" type="url" maxlength="2048" placeholder="https://www.youtube.com/watch?v=…"><label>Public contest handle (optional)<input name="handle" minlength="3" maxlength="24" placeholder="your-handle"></label><button type="submit">Share link</button></form>' + (feedback ? '<p role="status">' + feedback + '</p>' : '') + '</details><footer>' + browseLinks + '<p id="traffic">Loading traffic totals…</p><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/fitness">Fitness resources</a> · <a href="/browse-guide">Directory guide</a> · <a href="/directory?format=json">Catalog JSON</a></footer></main></div></div><script defer src="/traffic.js"></script><script defer src="/directory-player.js?v=20261210-contest"></script><script defer src="/feed-ad-engine.js?v=20261211-native2x2"></script>' + (oneTagEnabled(env) && !fallbackUsed ? oneTagLoader : "") + (headerBannerEnabled(env) && !fallbackUsed ? headerBannerLoader : "") + '</body></html>';
   // Keep the built-in library usable without treating a partial catalog as the indexed page.
   return new Response(request.method === "HEAD" ? null : html,{status:retryCanonicalBrowse ? 503 : 200,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store",...(retryCanonicalBrowse ? {"Retry-After":"120"} : {})}});
 }
@@ -1577,6 +1687,10 @@ export default {async fetch(request,env){
  if(u.hostname===adHost || u.hostname==="ads.ytboob.net") {
    if(!['GET','HEAD'].includes(request.method)) return new Response('Forbidden',{status:403});
    return Response.redirect('https://ytboob.net' + u.pathname + u.search,302);
+ }
+ if (["GET","HEAD"].includes(request.method)) {
+   const topic=topicCollections.find(p=>p.path===u.pathname);
+   if(topic) return topicPage(request,topic);
  }
  if(u.pathname==="/directory") {
    if (["GET","HEAD"].includes(request.method)) {
