@@ -573,3 +573,35 @@ test('import preview exposes complete local metadata audit separately from selec
  assert.match(html,/id="show-all"/);assert.match(html,/id="all-records" hidden/);
  assert.match(js,/audit\.push\(entry\)/);assert.match(js,/td\.textContent=/);assert.match(js,/showAll\.addEventListener/);
 });
+
+
+test('v2 navigation preserves real routes and canonical directory rendering',async()=>{
+ const e=env(async()=>Response.json({rows:[{id:'abcdefghijk',title:'Example',category:'Yoga'}],total:1,page:1,leaders:[]}));
+ const html=await(await worker.fetch(request('/directory?category=Yoga'),e)).text();
+ const home=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
+ for(const page of [html,home]){
+  assert.match(page,/id="v2-sidebar"/);
+  assert.match(page,/aria-label="Toggle navigation" aria-controls="v2-sidebar"/);
+  assert.match(page,/href="\/directory\?sort=recent"/);
+  assert.match(page,/href="\/directory#submit-video"/);
+  assert.match(page,/v2-layout\.css/);
+  assert.match(page,/v2-navigation\.js/);
+  assert.match(page,/id="age-notice"/);
+ }
+ assert.match(html,/<link rel="canonical" href="https:\/\/ytboob\.net\/directory\?category=Yoga">/);
+ assert.match(html,/class="feed-card"/);
+});
+test('v2 menu toggles, persists only desktop UI state and closes mobile navigation on Escape',()=>{
+ const js=readFileSync(new URL('../public/v2-navigation.js',import.meta.url),'utf8');
+ const callbacks={},attrs={},values={};let focused=false;
+ const menu={hidden:true,setAttribute:(k,v)=>attrs[k]=v,addEventListener:(k,fn)=>callbacks[k]=fn,focus:()=>focused=true};
+ const sidebar={hidden:false,querySelectorAll:()=>[],addEventListener:(k,fn)=>callbacks[k]=fn};
+ const media={matches:false,addEventListener:(k,fn)=>callbacks[k]=fn};
+ runInNewContext(js,{document:{querySelector:()=>menu,getElementById:()=>sidebar},window:{matchMedia:()=>media},localStorage:{getItem:k=>values[k],setItem:(k,v)=>values[k]=v},URL,location:{origin:'https://ytboob.net',pathname:'/directory',search:''}});
+ assert.equal(menu.hidden,false);assert.equal(sidebar.hidden,false);assert.equal(attrs['aria-expanded'],'true');
+ callbacks.click();assert.equal(sidebar.hidden,true);assert.equal(values['ytboob-sidebar-collapsed'],'1');
+ media.matches=true;callbacks.change();assert.equal(sidebar.hidden,true);
+ callbacks.click();assert.equal(sidebar.hidden,false);
+ callbacks.keydown({key:'Escape'});assert.equal(sidebar.hidden,true);assert.equal(focused,true);
+ assert.equal(values['ytboob-sidebar-collapsed'],'1');
+});
