@@ -29,3 +29,25 @@
     active = {button,player};
   });
 })();
+
+(() => {
+  const timer = document.getElementById("contest-countdown");
+  if (!timer) return;
+  const deadline = Number(timer.dataset.close);
+  if (!Number.isFinite(deadline)) return;
+  let interval;
+  const tick = () => {
+    const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+    if (!seconds) {
+      timer.textContent = "Contest ended";
+      const cta = document.querySelector(".contest-cta");
+      if (cta) cta.textContent = "Share a link · Contest ended";
+      if (interval) clearInterval(interval);
+      return;
+    }
+    const pad = n => String(n).padStart(2, "0");
+    timer.textContent = Math.floor(seconds / 86400) + "d " + pad(Math.floor(seconds / 3600) % 24) + "h " + pad(Math.floor(seconds / 60) % 60) + "m " + pad(seconds % 60) + "s";
+  };
+  tick();
+  if (Date.now() < deadline) interval = setInterval(tick, 1000);
+})();
