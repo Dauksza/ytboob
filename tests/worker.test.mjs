@@ -464,3 +464,12 @@ test('desktop leaderboard requests once after age acknowledgment and only where 
   if(count){assert.equal(scripts[0].dataset.tsSpot,'68b90fef7ac5493c84c140ff63db2156');assert.equal(slot.hidden,false);}
  }
 });
+
+
+test('directory content headings follow the main title and cards have level-two headings',async()=>{
+ const e=env(async()=>Response.json({rows:[{id:'abcdefghijk',title:'Example',category:'Skirt haul'}],total:1,page:1,leaders:[]}));
+ const html=await (await worker.fetch(request('/directory?category=Skirt%20haul'),e)).text();
+ assert.ok(html.indexOf('id="browse-videos"') < html.indexOf('id="contest-heading"'));
+ assert.match(html,/<div class="feed-meta"><h2>/);
+ assert.match(html,/fit, sizing and fabric/);
+});
