@@ -485,3 +485,24 @@ test('degraded catalog does not approve display ads',async()=>{
  const html=await (await worker.fetch(request('/directory'),{...outage,DIRECTORY_ADS_ENABLED:'true',ONETAG_ENABLED:'true',HEADER_BANNER_ENABLED:'true'})).text();
  assert.doesNotMatch(html,/data-ads-approved="true"|onetag-loader[.]js|header-banner[.]js/);
 });
+
+test('directory canonical aliases redirect without changing valid page content',async()=>{
+ for(const [path,dest] of [
+  ['/directory?category=Figure+drawing','/directory?category=Figure%20drawing'],
+  ['/directory?page=1','/directory'],
+  ['/directory?page=02&category=Yoga','/directory?category=Yoga&page=2'],
+  ['/directory?category=&page=1','/directory']
+ ]){
+  const r=await worker.fetch(request(path),{});assert.equal(r.status,301);assert.equal(r.headers.get('Location'),origin+dest);
+ }
+});
+test('tracking aliases remain indexable with clean canonical; search and excluded collections stay noindex',async()=>{
+ const e=env(async()=>Response.json({rows:[{id:'abcdefghijk',title:'Example',category:'Yoga'}],total:1,page:1,leaders:[]}));
+ const r=await worker.fetch(request('/directory?category=Yoga&utm_source=newsletter&gclid=example'),e);
+ const html=await r.text();assert.equal(r.status,200);assert.doesNotMatch(html,/<meta name="robots" content="noindex/);
+ assert.ok(html.includes('rel="canonical" href="https://ytboob.net/directory?category=Yoga"'));
+ for(const query of ['q=test','sort=recent','submission=added','category=Other','category=unknown','page=abc','page=0','category=Yoga&category=Film','unrecognized=1']){
+  const a=await worker.fetch(request('/directory?'+query),e);assert.match(await a.text(),/noindex,follow/);
+ }
+ const json=await worker.fetch(request('/directory?format=json'),e);assert.equal(json.headers.get('X-Robots-Tag'),'noindex');
+});

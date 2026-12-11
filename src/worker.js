@@ -1138,6 +1138,27 @@ function escapeHtml(value) {
 
 const categories = ["Bikini haul","Skirt haul","Yoga","Figure drawing","Body painting","Photography","Music","Film","Documentary","Fashion","Dance","Other"];
 
+// Tracking aliases do not change the catalog content. Keep them usable and
+// consolidate their indexing signals through the clean canonical URL.
+function directoryTrackingParam(key) {
+  return /^utm_[a-z0-9_]+$/i.test(key) || ["gclid","gbraid","wbraid","fbclid","msclkid","dclid"].includes(key);
+}
+function directoryCanonicalAlias(url) {
+  const params = url.searchParams;
+  // Do not alter tracking, search, submission feedback, or unsupported inputs.
+  if ([...params.keys()].some(key=>!["category","page"].includes(key))) return null;
+  if (params.getAll("category").length > 1 || params.getAll("page").length > 1) return null;
+  const category = params.get("category");
+  const page = params.get("page");
+  if (category !== null && category !== "" && !categories.includes(category)) return null;
+  if (page !== null && (!/^\d+$/.test(page) || Number(page)<1 || Number(page)>1000000)) return null;
+  const clean = new URLSearchParams();
+  if (category) clean.set("category",category);
+  if (page !== null && Number(page)>1) clean.set("page",String(Number(page)));
+  const query = clean.size ? "?" + clean.toString().replaceAll("+","%20") : "";
+  return query !== url.search ? "https://ytboob.net/directory" + query : null;
+}
+
 function directoryOptions(url) {
   const params = url.searchParams;
   return {
@@ -1315,7 +1336,7 @@ async function directory(request, env) {
   const editorialPanel = guide && page === 1 && !options.q && options.sort === "mixed" ? '<section class="category-guide" aria-labelledby="category-guide-title"><h2 id="category-guide-title">How to use this collection</h2><p>' + escapeHtml(guide) + '</p><p>More original resources: <a href="/browse-guide">Using the directory responsibly</a> · <a href="/fitness">Fitness resources</a></p></section>' : "";
   const description = escapeHtml((categoryDescription || (options.category ? "Browse "+options.category.toLowerCase()+" videos from original YouTube uploads on YTBOOB.net." : "Browse original YouTube uploads in the YTBOOB.net 18+ video directory, including figure drawing, body painting, music and film.")) + (page>1?" Page "+page+" of the collection.":""));
   const retryCanonicalBrowse = fallbackUsed && !options.q && options.sort === "mixed";
-  const nonCanonical = [...url.searchParams.keys()].some(key=>!["category","page"].includes(key)) || (url.searchParams.has("category") && url.searchParams.get("category") !== options.category) || options.category === "Other";
+  const nonCanonical = [...url.searchParams.keys()].some(key=>!["category","page"].includes(key) && !directoryTrackingParam(key)) || (url.searchParams.has("category") && url.searchParams.get("category") !== options.category) || url.searchParams.getAll("category").length > 1 || url.searchParams.getAll("page").length > 1 || (url.searchParams.has("page") && (!/^\d+$/.test(url.searchParams.get("page")) || Number(url.searchParams.get("page")) !== options.page)) || options.category === "Other";
   const robotsMeta = nonCanonical || !retryCanonicalBrowse && (options.q || options.sort !== "mixed" || fallbackUsed || total === 0 || options.page !== page) ? '<meta name="robots" content="noindex,follow">' : "";
   const metadata = url.searchParams.get("format") === "json";
   if (metadata) {
@@ -1548,6 +1569,10 @@ export default {async fetch(request,env){
    return Response.redirect('https://ytboob.net' + u.pathname + u.search,302);
  }
  if(u.pathname==="/directory") {
+   if (["GET","HEAD"].includes(request.method)) {
+     const alias = directoryCanonicalAlias(u);
+     if (alias) return Response.redirect(alias,301);
+   }
    try { return navigationProtection(await directory(request,env), env.DIRECTORY_ADS_ENABLED === 'true' && u.searchParams.get('format') !== 'json', oneTagEnabled(env) && u.searchParams.get('format') !== 'json' && request.method === "GET"); }
    catch(error) {
      console.error("Directory route failed",error);
