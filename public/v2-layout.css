@@ -1,0 +1,45 @@
+/* Independently written navigation and layout. No upstream runtime or source code. */
+.v2-layout{--v2-sidebar-width:210px;--v2-edge:clamp(12px,2vw,28px);--v2-border:#303039}
+.v2-layout .v2-menu{display:inline-flex;align-items:center;gap:.5rem;background:transparent;border:1px solid var(--v2-border);color:var(--ink);font-weight:650;padding:9px 11px;min-height:42px;border-radius:8px}
+.v2-layout .v2-menu[hidden]{display:none}
+.v2-menu span:first-child{font-size:20px;line-height:1}
+.v2-brand-group{display:flex;align-items:center;gap:12px;min-width:0}
+.v2-layout .v2-sidebar{flex:0 0 var(--v2-sidebar-width);width:var(--v2-sidebar-width);min-width:0;position:sticky;top:80px;max-height:calc(100dvh - 94px);overflow-y:auto;padding:8px 12px 20px 0;border-right:1px solid var(--v2-border);align-self:flex-start}
+.v2-sidebar nav{display:grid;gap:4px;width:100%;padding:0;white-space:normal;overflow:visible;font-size:14px}
+.v2-nav-label{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);padding:14px 12px 3px;margin:0}
+.v2-sidebar nav a{padding:10px 12px;border-radius:8px;font-weight:600;color:var(--ink);line-height:1.35}
+.v2-sidebar nav a:hover,.v2-sidebar nav a[aria-current=page]{background:#292933;color:var(--ink)}
+.v2-sidebar nav a[aria-current=page]{box-shadow:inset 3px 0 var(--pink)}
+.v2-layout .v2-sidebar[hidden]{display:none!important}
+.v2-layout .v2-home-body,.v2-layout .feed-videos-first .feed-body{display:flex;align-items:flex-start;gap:20px;max-width:1600px;margin:0 auto;padding:0 var(--v2-edge) 24px}
+.v2-home-body>#home{flex:1;min-width:0;width:auto;max-width:none;margin:0;padding:0}
+.v2-layout .feed-main{flex:1;min-width:0;container-type:inline-size}
+.v2-layout #home{container-type:inline-size}
+.v2-layout .feed-videos-first .feed-header,.v2-layout .v2-home-header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;min-height:68px;height:auto;padding:10px var(--v2-edge);background:#15151c;border-bottom:1px solid var(--v2-border);position:sticky;top:0;z-index:20}
+.v2-layout .feed-search{width:100%;min-width:0;max-width:700px;justify-self:center}
+.v2-layout .feed-search input{min-width:0}
+.v2-layout .feed-submit{white-space:nowrap}
+.v2-layout .catalog-hero{min-height:0;padding:clamp(16px,3vw,32px);border-radius:12px;background:#191920;margin-top:16px;margin-bottom:24px}
+.v2-layout .catalog-hero h1{font-size:clamp(25px,3vw,40px);line-height:1.13;letter-spacing:-.035em;margin-bottom:10px}
+.v2-layout #home-videos{font-size:clamp(22px,2.2vw,30px);letter-spacing:-.025em}
+.v2-layout #home .feed-shell{min-height:0}
+.v2-layout .feed-videos-first .video-feed,.v2-layout .feed-videos-first[data-ads-approved=true] .video-feed,.v2-layout #home .video-feed{--feed-columns:2;display:grid;grid-template-columns:repeat(var(--feed-columns),minmax(0,1fr));gap:20px 14px}
+@container(min-width:760px){.v2-layout .feed-videos-first .video-feed,.v2-layout .feed-videos-first[data-ads-approved=true] .video-feed,.v2-layout #home .video-feed{--feed-columns:3}}
+@container(min-width:1120px){.v2-layout .feed-videos-first .video-feed,.v2-layout .feed-videos-first[data-ads-approved=true] .video-feed,.v2-layout #home .video-feed{--feed-columns:4}}
+.v2-layout .feed-card{min-height:0}
+.v2-layout .feed-card button[data-play-video],.v2-layout .feed-card iframe{border-radius:8px}
+.v2-layout .feed-meta{padding:10px 2px}
+.v2-layout .feed-meta :is(h2,h3){line-height:1.35}
+.v2-layout .feed-chips{margin-bottom:8px}
+@media(max-width:800px){
+ .v2-layout .v2-home-body,.v2-layout .feed-videos-first .feed-body{display:block;padding:0 12px 20px}
+ .v2-layout .v2-sidebar{position:static;width:100%;max-height:none;border:0;border-bottom:1px solid var(--v2-border);padding:8px 0 12px;margin-bottom:12px}
+ .v2-sidebar nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .v2-nav-label{grid-column:1/-1}
+ .v2-layout .feed-videos-first .feed-header,.v2-layout .v2-home-header{position:static;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px 12px}
+ .v2-layout .feed-search{grid-column:1/-1;grid-row:2;max-width:none}
+ .v2-layout .v2-menu-label{display:none}
+ .v2-layout .v2-brand-group{gap:8px}
+ .v2-layout .v2-brand-group .brand{font-size:23px}
+}
+@media(max-width:380px){.v2-layout .feed-videos-first .video-feed,.v2-layout .feed-videos-first[data-ads-approved=true] .video-feed,.v2-layout #home .video-feed{--feed-columns:1}}
