@@ -34,10 +34,13 @@
     script.dataset.tsNativeResponsive = "true";
     script.defer = true;
     script.src = sdk;
-    // Native widgets provide their own disclosure. No wrapper or timeout hides
-    // the widget while TrafficStars is still selecting or downloading a creative.
+    // Allow the provider time to render, then collapse slots that remain empty.
+    const debug = new URLSearchParams(location.search).has("addebug");
+    const log = (state) => { if (debug) console.info("[ads]", format, state); };
+    script.addEventListener("load", () => log("sdk-loaded"), {once:true});
     script.addEventListener("error", () => {
       unit.dataset.adStatus = "error";
+      log("sdk-error");
       unit.remove();
     }, {once:true});
 
@@ -52,6 +55,7 @@
       unit.dataset.adStatus = "observed-creative";
       observer.disconnect();
       unit.removeEventListener("load",checkFill,true);
+      log("observed-creative");
       record("adFilled");
     };
     const observer = new MutationObserver(checkFill);
@@ -59,7 +63,29 @@
     unit.addEventListener("load",checkFill,true);
     unit.append(script);
     record("adRequest");
-    setTimeout(()=>{observer.disconnect();unit.removeEventListener("load",checkFill,true);if(!filled)unit.dataset.adStatus="unconfirmed";},60000);
+    setTimeout(() => {
+      if (!unit.isConnected || filled) return;
+      checkFill();
+      if (filled) return;
+      // Cross-origin frame contents cannot be inspected; retain rendered frames
+      // and other visible creatives rather than treating them as confirmed fill.
+      const rendered = [...unit.querySelectorAll("iframe,video,canvas,svg,object,embed,a,img")].some(el => {
+        const rect = el.getBoundingClientRect();
+        return rect.width >= 40 && rect.height >= 30 && getComputedStyle(el).visibility !== "hidden" &&
+          (el.tagName !== "IMG" || (el.complete && el.naturalWidth > 0));
+      });
+      if (!rendered) {
+        observer.disconnect();
+        unit.removeEventListener("load",checkFill,true);
+        unit.dataset.adStatus = "empty-timeout";
+        log("empty-timeout");
+        unit.remove();
+      } else {
+        unit.dataset.adStatus = "unconfirmed";
+        log("rendered-unconfirmed");
+      }
+    }, 20000);
+    setTimeout(() => { observer.disconnect(); unit.removeEventListener("load",checkFill,true); }, 60000);
   }
 
   function mount() {
