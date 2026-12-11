@@ -422,7 +422,7 @@ test('OneTag loads only once, after age acknowledgment, and respects explicit ad
  }
 });
 
-test('additional MasterSpot mounts once on wide feeds without native-specific attributes',()=>{
+test('Custom Native 5222262 mounts once on mobile and desktop',()=>{
  const js=readFileSync(new URL('../public/feed-ad-engine.js',import.meta.url),'utf8');
  for(const width of [375,728,1024]){
   const units=[],callbacks={},notice={hidden:false};
@@ -434,7 +434,7 @@ test('additional MasterSpot mounts once on wide feeds without native-specific at
   assert.equal(units.length,0);notice.hidden=true;callbacks['ytboob:acknowledged']({detail:{mode:'ads'}});callbacks['ytboob:acknowledged']({detail:{mode:'ads'}});
   const scripts=units.map(el=>el.children.find(c=>c.tag==='script'));
   const extra=scripts.filter(c=>c.dataset.tsSpot==='4bcd722c0cbf403f946d0a0a7afd2e94');
-  assert.equal(extra.length,width>=728?1:0);
-  if(extra.length)assert.equal(extra[0].dataset.tsNativeResponsive,undefined);
+  assert.equal(extra.length,1);
+  if(extra.length)assert.equal(extra[0].dataset.tsNativeResponsive,"true");
  }
 });

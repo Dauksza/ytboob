@@ -31,7 +31,7 @@
     script.setAttribute("data-cfasync", "false");
     script.dataset.tsSpot = spots[format];
     script.dataset.tsDomain = "tybacogytygogi.com";
-    if (format !== "additional") script.dataset.tsNativeResponsive = "true";
+    script.dataset.tsNativeResponsive = "true";
     script.defer = true;
     script.src = sdk;
     // Native widgets provide their own disclosure. No wrapper or timeout hides
@@ -83,16 +83,16 @@
         near.observe(anchor);
       } else insert("rectangle",anchor);
     }
-    // Unidentified MasterSpot: a full-width placement on sufficiently wide feeds only.
-    // Do not presume mobile support or apply native-specific attributes to the supplied tag.
+    // Custom Native 2x2, parent 5222262, approved for desktop and mobile.
+    // Load once near a separate content row.
     const extraRow = secondRow + 1;
-    if (enabled.has("additional") && feed.clientWidth >= 728 && cards.length > extraRow * columns) {
+    if (enabled.has("additional") && cards.length > extraRow * columns) {
       const anchor = cards[extraRow * columns - 1];
       if (typeof IntersectionObserver === "function") {
         const near = new IntersectionObserver(entries=>{
           if (!entries.some(entry=>entry.isIntersecting)) return;
           near.disconnect();
-          if (feed.clientWidth >= 728) insert("additional",anchor);
+          insert("additional",anchor);
         },{rootMargin:"450px 0px"});
         near.observe(anchor);
       } else insert("additional",anchor);
