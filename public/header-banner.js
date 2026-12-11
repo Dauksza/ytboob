@@ -18,10 +18,11 @@
     script.async = true;
     script.defer = true;
     script.setAttribute("data-cfasync","false");
-    const debug = new URLSearchParams(location.search).has("addebug");
+    const debug = typeof URLSearchParams === "function" && typeof location !== "undefined" && new URLSearchParams(location.search).has("addebug");
     const log = state => { if (debug) console.info("[ads]", "header", state); };
-    script.addEventListener("load",()=>log("sdk-loaded"),{once:true});
-    script.addEventListener("error",()=>{slot.hidden=true;log("sdk-error");},{once:true});
+    slot.dataset.adStatus = "requested";
+    script.addEventListener("load",()=>{slot.dataset.adStatus="sdk-loaded";log("sdk-loaded");},{once:true});
+    script.addEventListener("error",()=>{slot.dataset.adStatus="error";log("sdk-error");},{once:true});
     creative.append(script);
     setTimeout(() => {
       if (slot.hidden) return;
@@ -30,8 +31,8 @@
         return rect.width >= 40 && rect.height >= 30 && getComputedStyle(el).visibility !== "hidden" &&
           (el.tagName !== "IMG" || (el.complete && el.naturalWidth > 0));
       });
-      if (!rendered) { slot.hidden = true; log("empty-timeout"); }
-      else log("rendered-unconfirmed");
+      if (!rendered) { if(slot.dataset.adStatus!=="error") slot.dataset.adStatus="empty-timeout"; log("empty-timeout: inspect Network and CSP"); }
+      else {slot.dataset.adStatus="unconfirmed";log("rendered-unconfirmed");}
     }, 20000);
     fetch("/api/stats",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"adRequest",minimal:true}),keepalive:true}).catch(()=>{});
   }
