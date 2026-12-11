@@ -143,7 +143,7 @@ test('minimal interaction skips aggregate reads in the Durable Object',async()=>
 test('homepage has no mounted advertisements during suspension',()=>{
  const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
  assert.doesNotMatch(html,/data-native-slot|data-ad-src|abscloud\.org|bauval\.org/);
- assert.ok(html.includes('/age-notice.js?v=20261208-entry3'));
+ assert.ok(html.includes('/age-notice.js?v=20261211-single'));
 });
 test('directory preserves playback and blocks third-party scripts',async()=>{
  const r=await worker.fetch(request('/directory'),env(async()=>Response.json({rows:[{id:'abcdefghijk',title:'Example',category:'Yoga'}],total:1,page:1,leaders:[]})));
@@ -178,8 +178,8 @@ test('entry notice requires renewed acknowledgment without mounting third-party 
  assert.match(age,/ytboob-age-notice-v3/);
  assert.match(age,/notice.hidden = true/);
  assert.doesNotMatch(age,/ad-frame|mountAdvertising|bauval\.org/);
- assert.match(home,/id="age-accept" type="button">Enter with site ads</);
- assert.match(home,/id="age-accept-no-ads" type="button">Enter without site ads</);
+ assert.match(home,/id="age-accept" type="button">ENTER</);
+ assert.doesNotMatch(home,/age-accept-no-ads|Enter without site ads/);
  assert.match(home,/at least 18 years old/);
  assert.match(home,/do not independently verify/);
  assert.match(source,/id="age-accept" type="button">ENTER</);
@@ -247,7 +247,7 @@ test('production configuration enables only the directory display ad engine',asy
 test('TrafficStars preserves native positions and counts mounts and observed fills',()=>{
  const js=readFileSync(new URL('../public/feed-ad-engine.js',import.meta.url),'utf8');
  assert.doesNotMatch(js,/createElement\(["']iframe|\/ad-frame\/|ads\.ytboob|window\.open/);
- for(const [columns,count,mode] of [[2,24,'ads'],[3,24,'ads'],[4,24,'ads'],[2,4,'ads'],[3,2,'ads'],[2,24,'ad-free']]){
+ for(const [columns,count,mode] of [[2,24,'ads'],[3,24,'ads'],[4,24,'ads'],[2,4,'ads'],[3,2,'ads'],[2,24,'ads']]){
   const notice={hidden:false},children=[],after=[],events=[],observers=[];
   const cards=Array.from({length:count},(_,i)=>({after(el){el.isConnected=true;children.push(el);after.push(i)}}));
   const feed={querySelectorAll:()=>cards};let acknowledge;
@@ -255,7 +255,7 @@ test('TrafficStars preserves native positions and counts mounts and observed fil
   class MutationObserver{constructor(cb){this.cb=cb;observers.push(this)}observe(){}disconnect(){}}
   runInNewContext(js,{document,window:{getComputedStyle:()=>({getPropertyValue:()=>String(columns)})},requestAnimationFrame:fn=>fn(),location:{search:mode==='ad-free'?'?view=ad-free':''},URLSearchParams,MutationObserver,setTimeout:()=>0,fetch:(_u,init)=>{events.push(JSON.parse(init.body).kind);return Promise.resolve()}});
   assert.equal(children.length,0);notice.hidden=true;acknowledge({detail:{mode}});acknowledge({detail:{mode}});
-  const expected=mode==='ad-free'||count<=columns?[]:count>3*columns?[columns-1,3*columns-1]:[columns-1];
+  const expected=count<=columns?[]:count>3*columns?[columns-1,3*columns-1]:[columns-1];
   assert.deepEqual(after,expected);assert.equal(events.filter(e=>e==='adRequest').length,expected.length);
   const tags=children.map(el=>el.children.find(c=>c.tag==='script'));
   assert.deepEqual(tags.map(c=>c.dataset.tsSpot),['eb6a84516c254c2297d622c8050dfa9c','80145ad65c77449f840df93bf96c05cf'].slice(0,expected.length));
@@ -326,70 +326,24 @@ test('overlay persists acknowledgment and counts approved views only',()=>{
  const expired=simulateGate({accepted:JSON.stringify({mode:'ads',expires:Date.now()-1000})});assert.equal(expired.notice.hidden,false);
 });
 
-test('optional PayPal mode keeps default ads and strips all site ad code in the alternate view', async()=>{
-  const rows=[{id:'abcdefghijk',title:'Example',category:'Yoga'}];
-  const e={...env(async()=>Response.json({rows,total:48,page:1,leaders:[]})),DIRECTORY_ADS_ENABLED:'true',
-    DIRECTORY_SUPPORT_URL:'https://www.paypal.com/donate?hosted_button_id=EXAMPLE123'};
-  const standard=await worker.fetch(request('/directory?category=Yoga'),e);
-  const html=await standard.text();
-  assert.match(html,/data-ads-approved="true"/);
-  assert.match(html,/feed-ad-engine\.js/);
-  assert.match(html,/src="\/directory-player\.js\?v=20261208-entry3"/);
-  assert.match(html,/category=Yoga&amp;view=ad-free/);
-  assert.doesNotMatch(html,/Support with PayPal/);
-  const alternate=await worker.fetch(request('/directory?category=Yoga&view=ad-free'),e);
-  const preview=await alternate.text();
-  assert.equal(alternate.status,200);
-  assert.match(preview,/class="feed-card"/);
-  assert.match(preview,/src="\/directory-player\.js\?v=20261208-entry3"/);
-  assert.match(preview,/data-click-src="https:\/\/www\.youtube-nocookie\.com\/embed\/abcdefghijk\?autoplay=1"/);
-  assert.match(preview,/inert data-age-gated/);
-  assert.match(preview,/https:\/\/www\.paypal\.com\/donate\?hosted_button_id=EXAMPLE123/);
-  assert.match(preview,/name="view" value="ad-free"/);
-  assert.match(preview,/page=2&amp;view=ad-free/);
-  assert.match(preview,/rel="canonical" href="https:\/\/ytboob\.net\/directory\?category=Yoga"/);
-  assert.match(preview,/name="robots" content="noindex,follow"/);
-  assert.doesNotMatch(preview,/data-ads-approved|directory-ads\.js|feed-ad-engine\.js/);
-  assert.doesNotMatch(alternate.headers.get('content-security-policy') || '',/tybacogytygogi/);
-  assert.match(preview,/action="\/directory\?view=ad-free"/);
+test('single monetized route removes donation and alternate navigation, preserving filters', async()=>{
+ const rows=[{id:'abcdefghijk',title:'Example',category:'Yoga'}];
+ const e={...env(async()=>Response.json({rows,total:48,page:1,leaders:[]})),DIRECTORY_ADS_ENABLED:'true',DIRECTORY_SUPPORT_URL:'https://www.paypal.com/ncp/payment/EXAMPLE123'};
+ for (const [path,target] of [['/directory?category=Yoga&view=ad-free&page=2','/directory?category=Yoga&page=2'],['/?view=ad-free','/'],['/directory?view=ads&q=example','/directory?q=example']]) {
+  const r=await worker.fetch(request(path),e);
+  assert.equal(r.status,301);assert.equal(r.headers.get('Location'),origin+target);
+ }
+ const html=await (await worker.fetch(request('/directory?category=Yoga'),e)).text();
+ assert.match(html,/data-ads-approved="true"/);
+ assert.match(html,/feed-ad-engine\.js/);
+ assert.match(html,/id="age-accept" type="button">ENTER</);
+ assert.doesNotMatch(html,/age-accept-no-ads|PayPal|view=ad-free|Viewing options/);
+ assert.match(html,/at least 18 years old/);
 });
-test('ad-free switch is disabled for missing or invalid support link', async()=>{
-  const e={...env(async()=>Response.json({rows:[{id:'abcdefghijk',title:'Example',category:'Yoga'}],total:1,page:1})),DIRECTORY_ADS_ENABLED:'true'};
-  for (const url of [undefined,'http://www.paypal.com/donate?hosted_button_id=EXAMPLE123','https://www.paypal.com.evil.example/donate?hosted_button_id=EXAMPLE123','https://www.paypal.com/donate?business=example@example.com']) {
-    const r=await worker.fetch(request('/directory?view=ad-free'),{...e,DIRECTORY_SUPPORT_URL:url});
-    const body=await r.text();
-    assert.doesNotMatch(body,/data-ads-approved="true"/);
-    assert.doesNotMatch(body,/Support with PayPal|feed-ad-engine\.js/);assert.match(body,/Viewing options/);
-  }
-});
-
-test('ad-free support accepts a current PayPal payment link and drops tracking parameters', async()=>{
-  const e={...env(async()=>Response.json({rows:[{id:'abcdefghijk',title:'Example',category:'Yoga'}],total:1,page:1})),DIRECTORY_ADS_ENABLED:'true'};
-  const r=await worker.fetch(request('/directory?view=ad-free'),{...e,DIRECTORY_SUPPORT_URL:'https://www.paypal.com/ncp/payment/EXAMPLE123?tracking=ignore'});
-  const html=await r.text();
-  assert.match(html,/href="https:\/\/www\.paypal\.com\/ncp\/payment\/EXAMPLE123"/);
-  assert.doesNotMatch(html,/feed-ad-engine\.js|tracking=ignore/);
-  const fake=await worker.fetch(request('/directory?view=ad-free'),{...e,DIRECTORY_SUPPORT_URL:'https://example.com/ncp/payment/EXAMPLE123'});
-  assert.doesNotMatch(await fake.text(),/data-ads-approved="true"/);
-});
-
-test('age screen advertises both choices only on the directory when the alternate view is enabled',async()=>{
-  const e=env(async()=>Response.json({rows:[{id:'abcdefghijk',title:'Example',category:'Yoga'}],total:1,page:1}));
-  const regular=(await (await worker.fetch(request('/directory'),e)).text()).split('</section>')[0];
-  assert.match(regular,/>Enter with site ads</);assert.match(regular,/age-accept-no-ads/);
-  const turnedOn={...e,DIRECTORY_SUPPORT_URL:'https://www.paypal.com/ncp/payment/EXAMPLE123'};
-  for(const path of ['/directory','/directory?view=ad-free']){
-    const gate=(await (await worker.fetch(request(path),turnedOn)).text()).split('</section>')[0];
-    assert.match(gate,/at least 18 years old/);
-    assert.match(gate,/>Enter with site ads</);
-    assert.match(gate,/>Enter without site ads</);
-  }
-});
-test('entry preserves homepage and directory filters across modes',()=>{
- const home=simulateGate({pathname:'/'});home.callbacks['age-accept-no-ads']();assert.equal(home.redirected,null);assert.equal(home.notice.hidden,true);assert.deepEqual(home.historyCalls,[origin+'/?view=ad-free#submit-video']);
- const dir=simulateGate({search:'?category=Yoga&page=2'});dir.callbacks['age-accept-no-ads']();assert.equal(dir.redirected,origin+'/directory?category=Yoga&page=2&view=ad-free#submit-video');assert.equal(dir.notice.hidden,false);
- const next=simulateGate({search:'?view=ad-free',accepted:JSON.stringify(dir.saved),approved:false});assert.equal(next.notice.hidden,true);assert.deepEqual(next.events,['adFree']);
- const back=simulateGate({search:'?view=ads',accepted:JSON.stringify(dir.saved)});assert.equal(back.saved.mode,'ads');assert.deepEqual(back.events,['eligible']);
+test('previous acknowledgment from retired mode migrates to standard view',()=>{
+ const old=simulateGate({accepted:JSON.stringify({mode:'ad-free',expires:Date.now()+86400000})});
+ assert.equal(old.notice.hidden,true);assert.equal(old.saved.mode,'ads');assert.deepEqual(old.events,['eligible']);
+ const home=simulateGate({pathname:'/'});home.callbacks['age-accept']();assert.equal(home.notice.hidden,true);assert.equal(home.saved.mode,'ads');
 });
 
 test('player defers thumbnails until acknowledgment and supports both click targets',()=>{
@@ -417,9 +371,10 @@ test('canonical aliases permanently redirect',async()=>{
  const r=await worker.fetch(request(path),{});assert.equal(r.status,301);assert.equal(r.headers.get('Location'),origin+destination)}
 });
 
-test('Cloudflare analytics beacon is permitted without weakening ad-free script controls',async()=>{
+test('Cloudflare analytics beacon is permitted when ads are disabled',async()=>{
  const e={...env(async()=>Response.json({rows:[],total:0,page:1,leaders:[]})),DIRECTORY_ADS_ENABLED:'true'};
- const r=await worker.fetch(request('/directory?view=ad-free'),e);
+ e.DIRECTORY_ADS_ENABLED='false';
+ const r=await worker.fetch(request('/directory'),e);
  const csp=r.headers.get('Content-Security-Policy');
  assert.match(csp,/https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js/);
  assert.match(csp,/script-src-attr 'none'/);

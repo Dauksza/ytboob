@@ -19,6 +19,9 @@
     unit.setAttribute("style", "width:100%;justify-items:stretch");
     unit.dataset.format = format;
     unit.setAttribute("aria-label", "Advertisement");
+    const label = document.createElement("small");
+    label.textContent = "Advertisement";
+    unit.append(label);
 
     const script = document.createElement("script");
     script.async = true;
@@ -53,7 +56,7 @@
   }
 
   function mount() {
-    if (mounted || !notice.hidden || new URLSearchParams(location.search).get("view") === "ad-free") return;
+    if (mounted || !notice.hidden) return;
     const cards = [...feed.querySelectorAll(".feed-card")];
     if (cards.length < 3) return;
     mounted = true;
@@ -61,7 +64,17 @@
     // Finish a row before the first ad, and leave two more video rows before the second.
     // Short results never end with an ad or show two adjacent ads.
     if (cards.length > columns) insert("native", cards[columns - 1]);
-    if (cards.length > 3 * columns) insert("rectangle", cards[3 * columns - 1]);
+    if (cards.length > 3 * columns && enabled.has("rectangle")) {
+      const anchor = cards[3 * columns - 1];
+      if (typeof IntersectionObserver === "function") {
+        const near = new IntersectionObserver(entries=>{
+          if (!entries.some(entry=>entry.isIntersecting)) return;
+          near.disconnect();
+          insert("rectangle",anchor);
+        },{rootMargin:"600px 0px"});
+        near.observe(anchor);
+      } else insert("rectangle",anchor);
+    }
   }
 
   document.addEventListener("ytboob:acknowledged",event=>{if(event.detail.mode==="ads")requestAnimationFrame(mount);});

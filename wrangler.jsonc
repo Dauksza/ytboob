@@ -50,7 +50,6 @@
   },
   "vars": {
     "DIRECTORY_ADS_ENABLED": "true",
-    "DIRECTORY_AD_FORMATS": "native,rectangle",
-    "DIRECTORY_SUPPORT_URL": "https://www.paypal.com/ncp/payment/BR5PSHRY5DG2G"
+    "DIRECTORY_AD_FORMATS": "native,rectangle"
   }
 }
