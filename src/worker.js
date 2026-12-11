@@ -1141,7 +1141,7 @@ function importRow(row) {
   const id = videoId(row.youtube_url);
   if (!id || id !== row.video_id || typeof row.youtube_title !== "string") return null;
   const title=row.youtube_title.trim();
-  if (!title || title.length>200 || row.reviewed !== true) return null;
+  if (!title || title.length>200) return null;
   const context=[title,row.reddit_title,row.sub_collection,row.category,row.author_name].filter(v=>typeof v==="string").join(" ");
   // Conservative screening only; a human must independently assess the video.
   if (/\b(?:nudes?|nudity|naked|nsfw|uncensored|explicit|porn\w*|sex\w*|fetish\w*|nip\s*slip|slips?|see[\s-]*through|upskirt|voyeur\w*|leak\w*|cameltoe|breasts?|boobs?|titties|tits|panties|underage|minors?|teens?|children|child|kids?|junior|age[\s-]*restricted)\b/i.test(context)) return null;
@@ -1153,10 +1153,8 @@ function importRow(row) {
 }
 async function reviewImport(request,env) {
   const respond=(data,status=200)=>Response.json(data,{status,headers:importHeaders});
-  if (!env.IMPORT_REVIEW_TOKEN) return respond({error:"Import review is not configured."},503);
-  if (request.headers.get("Authorization")!=="Bearer "+env.IMPORT_REVIEW_TOKEN) return respond({error:"Unauthorized"},401);
   if (!["GET","POST"].includes(request.method)) return respond({error:"Method not allowed"},405);
-  let event={kind:"importReviewList"};
+  let event={kind:"importReviewCount"};
   if(request.method==="POST"){
     if(request.headers.get("Origin")!==new URL(request.url).origin)return respond({error:"Forbidden"},403);
     if(!request.headers.get("Content-Type")?.startsWith("application/json"))return respond({error:"Expected JSON"},415);
@@ -1557,21 +1555,23 @@ export class Counter extends DurableObject {
   async fetch(request) {
     const event = await request.json();
     const sql = this.ctx.storage.sql;
-    if(event.kind==="importReviewStage"||event.kind==="importReviewList"){
+    if(event.kind==="importReviewStage"||event.kind==="importReviewCount"){
       sql.exec("CREATE TABLE IF NOT EXISTS import_review (id TEXT PRIMARY KEY, title TEXT NOT NULL, author TEXT NOT NULL, author_url TEXT NOT NULL, created INTEGER NOT NULL)");
-      if(event.kind==="importReviewList")return Response.json({rows:sql.exec("SELECT id,title,author,author_url,created FROM import_review ORDER BY created DESC LIMIT 1000").toArray(),status:"pending"});
+      if(event.kind==="importReviewCount")return Response.json({count:sql.exec("SELECT COUNT(*) AS n FROM import_review").one().n,status:"pending"});
       sql.exec("CREATE TABLE IF NOT EXISTS links (id TEXT NOT NULL UNIQUE, title TEXT NOT NULL)");
       const existing=curatedCatalog();
-      let staged=0,duplicates=event.duplicates||0,capacity=0;
+      let staged=0,duplicates=event.duplicates||0,capacity=0,rateLimited=0;
       this.ctx.storage.transactionSync(()=>{
         let remaining=2000-sql.exec("SELECT COUNT(*) AS n FROM import_review").one().n;
+        let dailyRemaining=1000-sql.exec("SELECT COUNT(*) AS n FROM import_review WHERE created>=?",Math.floor(Date.now()/86400000)*86400000).one().n;
         for(const row of event.rows){
           if(existing.has(row.id)||sql.exec("SELECT 1 FROM links WHERE id=?",row.id).toArray().length||sql.exec("SELECT 1 FROM import_review WHERE id=?",row.id).toArray().length){duplicates++;continue;}
           if(remaining<=0){capacity++;continue;}
-          sql.exec("INSERT INTO import_review VALUES (?,?,?,?,?)",row.id,row.title,row.author,row.authorUrl,Date.now());staged++;remaining--;
+          if(dailyRemaining<=0){rateLimited++;continue;}
+          sql.exec("INSERT INTO import_review VALUES (?,?,?,?,?)",row.id,row.title,row.author,row.authorUrl,Date.now());staged++;remaining--;dailyRemaining--;
         }
       });
-      return Response.json({staged,duplicates,rejected:event.rejected||0,capacity,status:"pending"});
+      return Response.json({staged,duplicates,rejected:event.rejected||0,capacity,rateLimited,status:"pending"});
     }
     if (event.kind === "addLink" || event.kind === "listLinks" || event.kind === "browseLinks") {
       if (!this.linkTablesReady) {

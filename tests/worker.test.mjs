@@ -556,12 +556,12 @@ test('publisher-attributed CSV subset is rendered with real source details and h
  for(const path of ['/yoga/beginner-practice','/yoga/morning-mobility','/film/classic-cinema-scenes'])assert.ok(home.includes('href="'+path+'"'));
 });
 
-test('bulk review import is owner authenticated and sends only reviewed screened metadata to a private queue',async()=>{
- const e=env(async(_url,init)=>{const event=JSON.parse(init.body);assert.equal(event.kind,"importReviewStage");assert.equal(event.rows.length,1);assert.equal(event.rows[0].title,"Beginner yoga lesson");assert.equal(event.duplicates,1);assert.equal(event.rejected,1);return Response.json({staged:1,status:"pending"});});
- e.IMPORT_REVIEW_TOKEN="test-only-token";
- const good={video_id:"abcdefghijk",youtube_url:"https://www.youtube.com/watch?v=abcdefghijk",youtube_title:"Beginner yoga lesson",reviewed:true};
- const post=(token,body)=>request("/api/import-review",{method:"POST",headers:{Origin:origin,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(body)});
- assert.equal((await worker.fetch(post("wrong",[good]),e)).status,401);
- assert.equal((await worker.fetch(post("test-only-token",[good,good,{...good,reviewed:false}]),e)).status,200);
- assert.equal((await worker.fetch(post("test-only-token",[good]),healthy)).status,503);
+test('bulk import accepts anonymous same-origin screened submissions without publication',async()=>{
+ const e=env(async(_url,init)=>{const event=JSON.parse(init.body);if(event.kind==="importReviewCount")return Response.json({count:1,status:"pending"});assert.equal(event.kind,"importReviewStage");assert.equal(event.rows.length,1);assert.equal(event.rows[0].title,"Beginner yoga lesson");assert.equal(event.duplicates,1);assert.equal(event.rejected,1);return Response.json({staged:1,status:"pending"});});
+ const good={video_id:"abcdefghijk",youtube_url:"https://www.youtube.com/watch?v=abcdefghijk",youtube_title:"Beginner yoga lesson"};
+ const post=(body,site=origin)=>request("/api/import-review",{method:"POST",headers:{Origin:site,"Content-Type":"application/json"},body:JSON.stringify(body)});
+ assert.equal((await worker.fetch(post([good],"https://example.com"),e)).status,403);
+ assert.equal((await worker.fetch(post([good,good,{...good,youtube_url:"https://example.com"}]),e)).status,200);
+ const count=await (await worker.fetch(request("/api/import-review"),e)).json();assert.deepEqual(count,{count:1,status:"pending"});
+ const html=readFileSync(new URL('../public/import-review.html',import.meta.url),'utf8');assert.match(html,/id="select-all"/);assert.doesNotMatch(html,/type="password"/);
 });
