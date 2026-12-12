@@ -1136,42 +1136,79 @@ async function boundedText(request, maxBytes) {
 }
 
 const importHeaders = {"Cache-Control":"no-store","X-Robots-Tag":"noindex"};
+function firstString(...values) {
+  for (const value of values) if (typeof value === "string" && value.trim()) return value.trim();
+  return "";
+}
+function importVideoId(value) {
+  if (typeof value !== "string") return null;
+  const clean = value.trim();
+  if (/^[\\w-]{11}$/.test(clean)) return clean;
+  return videoId(clean);
+}
 function importRow(row) {
+  if (typeof row === "string") {
+    const id = importVideoId(row);
+    return id ? {id,title:"Community video · "+id,author:"",authorUrl:""} : null;
+  }
   if (!row || typeof row !== "object" || Array.isArray(row)) return null;
-  const id = videoId(row.youtube_url);
-  if (!id || id !== row.video_id || typeof row.youtube_title !== "string") return null;
-  const title=row.youtube_title.trim();
-  if (!title || title.length>200) return null;
-  const context=[title,row.reddit_title,row.sub_collection,row.category,row.author_name].filter(v=>typeof v==="string").join(" ");
-  // Conservative screening only; a human must independently assess the video.
-  if (/\b(?:nudes?|nudity|naked|nsfw|uncensored|explicit|porn\w*|sex\w*|fetish\w*|nip\s*slip|slips?|see[\s-]*through|upskirt|voyeur\w*|leak\w*|cameltoe|breasts?|boobs?|titties|tits|panties|underage|minors?|teens?|children|child|kids?|junior|age[\s-]*restricted)\b/i.test(context)) return null;
-  if (!/\b(?:yoga|pilates|fitness|stretch\w*|swimwear|swimsuit|bikini|fashion|runway|lookbook|documentary|film|dance|art|photography|drawing|music)\b/i.test(title)) return null;
-  const author=typeof row.author_name==="string"?row.author_name.trim().slice(0,160):"";
+  const urlValue = firstString(row.youtube_url,row.youtubeUrl,row.video_url,row.videoUrl,row.watch_url,row.watchUrl,row.url,row.link,row.href);
+  const explicitId = firstString(row.video_id,row.videoId,row.youtube_id,row.youtubeId,row.id);
+  const fromUrl = importVideoId(urlValue);
+  const fromId = importVideoId(explicitId);
+  if (fromUrl && fromId && fromUrl !== fromId) return null;
+  const id = fromUrl || fromId;
+  if (!id) return null;
+  const suppliedTitle = firstString(row.youtube_title,row.youtubeTitle,row.video_title,row.videoTitle,row.title,row.name);
+  const title = (suppliedTitle || "Community video · "+id).slice(0,200);
+  const context=[title,row.reddit_title,row.redditTitle,row.sub_collection,row.subCollection,row.category,row.author_name,row.authorName,row.creator,row.channel].filter(v=>typeof v==="string").join(" ");
+  if (/\\b(?:porn\\w*|sex\\s*act|fetish\\w*|upskirt|voyeur\\w*|leak\\w*|underage|minors?|children|child|kids?|junior)\\b/i.test(context)) return null;
+  const author=firstString(row.author_name,row.authorName,row.creator,row.channel,row.channel_name,row.channelName).slice(0,160);
+  const rawAuthorUrl=firstString(row.author_url,row.authorUrl,row.channel_url,row.channelUrl,typeof row.author==="object"?row.author?.url:"");
   let authorUrl="";
-  try { const u=new URL(row.author_url);if(u.protocol==="https:"&&!u.username&&!u.password&&!u.port&&["www.youtube.com","youtube.com"].includes(u.hostname)&&/^\/(?:@[^/]+|channel\/[\w-]+|c\/[^/]+|user\/[^/]+)\/?$/.test(u.pathname))authorUrl=u.origin+u.pathname; } catch {}
+  try {
+    const u=new URL(rawAuthorUrl);
+    if(u.protocol==="https:"&&!u.username&&!u.password&&!u.port&&["www.youtube.com","youtube.com"].includes(u.hostname)&&/^\\/(?:@[^/]+|channel\\/[\\w-]+|c\\/[^/]+|user\\/[^/]+)\\/?$/.test(u.pathname)) authorUrl=u.origin+u.pathname;
+  } catch {}
   return {id,title,author,authorUrl};
+}
+function importRows(payload) {
+  const rows = Array.isArray(payload) ? payload :
+    payload && typeof payload === "object" ?
+      (Array.isArray(payload.videos) ? payload.videos :
+       Array.isArray(payload.items) ? payload.items :
+       Array.isArray(payload.records) ? payload.records :
+       Array.isArray(payload.results) ? payload.results :
+       Array.isArray(payload.data) ? payload.data : [payload]) : [];
+  return rows;
 }
 async function reviewImport(request,env) {
   const respond=(data,status=200)=>Response.json(data,{status,headers:importHeaders});
   if (!["GET","POST"].includes(request.method)) return respond({error:"Method not allowed"},405);
-  let event={kind:"importReviewCount"};
+  let event={kind:"importPublishStatus"};
   if(request.method==="POST"){
     if(request.headers.get("Origin")!==new URL(request.url).origin)return respond({error:"Forbidden"},403);
     if(!request.headers.get("Content-Type")?.startsWith("application/json"))return respond({error:"Expected JSON"},415);
     const raw=await boundedText(request,1048576);
     if(raw===null)return respond({error:"Maximum upload size is 1 MiB."},413);
-    let rows;try{rows=JSON.parse(raw);}catch{return respond({error:"Invalid JSON"},400);}
-    if(!Array.isArray(rows)||rows.length>1000)return respond({error:"Expected an array of at most 1000 records."},400);
+    let payload;try{payload=JSON.parse(raw);}catch{return respond({error:"Invalid JSON"},400);}
+    const rows=importRows(payload);
+    if(!rows.length||rows.length>1000)return respond({error:"Expected one record or an array/wrapper containing at most 1000 records."},400);
     const accepted=new Map();let rejected=0,duplicates=0;
-    for(const row of rows){const clean=importRow(row);if(!clean){rejected++;continue;}if(accepted.has(clean.id)){duplicates++;continue;}accepted.set(clean.id,clean);}
-    event={kind:"importReviewStage",rows:[...accepted.values()],rejected,duplicates};
+    for(const row of rows){
+      const clean=importRow(row);
+      if(!clean){rejected++;continue;}
+      if(accepted.has(clean.id)){duplicates++;continue;}
+      accepted.set(clean.id,clean);
+    }
+    event={kind:"importPublishBatch",rows:[...accepted.values()],rejected,duplicates};
   }
   try{
     const store=env.COUNTER.get(env.COUNTER.idFromName("community-links"));
     const r=await store.fetch("https://directory.internal/",{method:"POST",body:JSON.stringify(event)});
-    if(!r.ok)return respond({error:"Review store unavailable"},503);
+    if(!r.ok)return respond({error:"Import store unavailable"},503);
     return respond(await r.json());
-  }catch{return respond({error:"Review store unavailable"},503);}
+  }catch{return respond({error:"Import store unavailable"},503);}
 }
 
 const trafficSources = ["direct","internal","google","bing","other-search","social","referral","unknown"];
@@ -1555,23 +1592,22 @@ export class Counter extends DurableObject {
   async fetch(request) {
     const event = await request.json();
     const sql = this.ctx.storage.sql;
-    if(event.kind==="importReviewStage"||event.kind==="importReviewCount"){
-      sql.exec("CREATE TABLE IF NOT EXISTS import_review (id TEXT PRIMARY KEY, title TEXT NOT NULL, author TEXT NOT NULL, author_url TEXT NOT NULL, created INTEGER NOT NULL)");
-      if(event.kind==="importReviewCount")return Response.json({count:sql.exec("SELECT COUNT(*) AS n FROM import_review").one().n,status:"pending"});
+    if(event.kind==="importPublishBatch"||event.kind==="importPublishStatus"){
       sql.exec("CREATE TABLE IF NOT EXISTS links (id TEXT NOT NULL UNIQUE, title TEXT NOT NULL)");
+      if(event.kind==="importPublishStatus"){
+        return Response.json({published:sql.exec("SELECT COUNT(*) AS n FROM links").one().n,status:"live"});
+      }
       const existing=curatedCatalog();
-      let staged=0,duplicates=event.duplicates||0,capacity=0,rateLimited=0;
+      let published=0,duplicates=event.duplicates||0,rejected=event.rejected||0;
       this.ctx.storage.transactionSync(()=>{
-        let remaining=2000-sql.exec("SELECT COUNT(*) AS n FROM import_review").one().n;
-        let dailyRemaining=1000-sql.exec("SELECT COUNT(*) AS n FROM import_review WHERE created>=?",Math.floor(Date.now()/86400000)*86400000).one().n;
         for(const row of event.rows){
-          if(existing.has(row.id)||sql.exec("SELECT 1 FROM links WHERE id=?",row.id).toArray().length||sql.exec("SELECT 1 FROM import_review WHERE id=?",row.id).toArray().length){duplicates++;continue;}
-          if(remaining<=0){capacity++;continue;}
-          if(dailyRemaining<=0){rateLimited++;continue;}
-          sql.exec("INSERT INTO import_review VALUES (?,?,?,?,?)",row.id,row.title,row.author,row.authorUrl,Date.now());staged++;remaining--;dailyRemaining--;
+          if(existing.has(row.id)){duplicates++;continue;}
+          const inserted=sql.exec("INSERT OR IGNORE INTO links(id,title) VALUES (?,?) RETURNING id",row.id,row.title).toArray().length;
+          if(inserted) published++; else duplicates++;
         }
       });
-      return Response.json({staged,duplicates,rejected:event.rejected||0,capacity,rateLimited,status:"pending"});
+      if(published){this.catalog=undefined;this.leaders=undefined;}
+      return Response.json({published,duplicates,rejected,status:"live"});
     }
     if (event.kind === "addLink" || event.kind === "listLinks" || event.kind === "browseLinks") {
       if (!this.linkTablesReady) {
