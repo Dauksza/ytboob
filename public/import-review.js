@@ -1,49 +1,62 @@
 (() => {
 const byId=id=>document.getElementById(id), files=byId("files"), status=byId("status"), result=byId("result");
 const auditRows=byId("audit-rows"), allRecords=byId("all-records"), showAll=byId("show-all");
-let audit=[];
+let payload=[];
+function unwrap(value){
+ if(Array.isArray(value)) return value;
+ if(value&&typeof value==="object"){
+  for(const key of ["videos","items","records","results","data"]) if(Array.isArray(value[key])) return value[key];
+  return [value];
+ }
+ return [];
+}
+function displayValue(row,names){
+ if(typeof row==="string") return names.includes("url")?row:"";
+ if(!row||typeof row!=="object") return "";
+ for(const name of names){const v=row[name];if(typeof v==="string"&&v.trim())return v.trim()}
+ return "";
+}
 function setAuditOpen(open){
  allRecords.hidden=!open;showAll.setAttribute("aria-expanded",String(open));showAll.textContent=open?"Hide full list":"Show all records";
  if(!open)return;
- const table=document.createElement("table"), head=document.createElement("thead"), headings=document.createElement("tr"), body=document.createElement("tbody");
- for(const heading of ["#","File","Video ID","Original title","Creator","Status"]){const th=document.createElement("th");th.scope="col";th.textContent=heading;headings.append(th);}
- head.append(headings);
- for(const entry of audit){
-  const tr=document.createElement("tr");
-  for(const value of [entry.number,entry.file,entry.row?.video_id,entry.row?.youtube_title,entry.row?.author_name,entry.reason||"Accepted"]){
-   const td=document.createElement("td");td.textContent=typeof value==="string"||typeof value==="number"?String(value):"";tr.append(td);
-  }
-  body.append(tr);
+ const table=document.createElement("table"),head=document.createElement("thead"),headings=document.createElement("tr"),body=document.createElement("tbody");
+ for(const heading of ["#","File","Video ID / URL","Title","Creator"]){const th=document.createElement("th");th.scope="col";th.textContent=heading;headings.append(th)}head.append(headings);
+ let n=0;
+ for(const group of payload)for(const row of group.rows){
+  const tr=document.createElement("tr"),id=displayValue(row,["video_id","videoId","youtube_id","youtubeId","id","youtube_url","youtubeUrl","video_url","videoUrl","watch_url","watchUrl","url","link","href"]);
+  const title=displayValue(row,["youtube_title","youtubeTitle","video_title","videoTitle","title","name"]);
+  const creator=displayValue(row,["author_name","authorName","creator","channel","channel_name","channelName"]);
+  for(const value of [++n,group.file,id,title,creator]){const td=document.createElement("td");td.textContent=String(value||"");tr.append(td)}body.append(tr)
  }
- table.append(head,body);auditRows.replaceChildren(table);
+ table.append(head,body);auditRows.replaceChildren(table)
 }
 showAll.addEventListener("click",()=>setAuditOpen(allRecords.hidden));
-let valid=[];
 files.addEventListener("change",async()=>{
- valid=[];audit=[];auditRows.replaceChildren();setAuditOpen(false);result.textContent="";let count=0,invalid=0,duplicate=0;
- const seen=new Set();
+ payload=[];auditRows.replaceChildren();setAuditOpen(false);result.textContent="";let count=0;
  try{
   for(const file of files.files){
    if(file.size>1048576)throw Error("Each file must be under 1 MiB.");
-   const batch=JSON.parse(await file.text());if(!Array.isArray(batch))throw Error("Expected a JSON array.");
-   for(const r of batch){
-    if(++count>1000)throw Error("Maximum 1000 records per selection.");
-    const entry={number:count,file:file.name,row:r,reason:""};
-    if(!r||typeof r.video_id!=="string"||! /^[\w-]{11}$/.test(r.video_id)||r.youtube_url!=="https://www.youtube.com/watch?v="+r.video_id||typeof r.youtube_title!=="string"||!r.youtube_title.trim()||r.youtube_title.length>200){entry.reason="Invalid ID, URL or title";invalid++;audit.push(entry);continue;}
-    if(seen.has(r.video_id)){duplicate++;entry.reason="Duplicate ID";audit.push(entry);continue;}
-    seen.add(r.video_id);
-    valid.push(r);audit.push(entry);
-   }
+   const parsed=JSON.parse(await file.text()),rows=unwrap(parsed);
+   if(!rows.length)throw Error(file.name+": no import records found.");
+   count+=rows.length;if(count>1000)throw Error("Maximum 1000 records per selection.");
+   payload.push({file:file.name,rows});
   }
-  status.textContent=count+" records · "+duplicate+" duplicates · "+invalid+" invalid · "+valid.length+" ready to stage.";
- }catch(e){valid=[];status.textContent=e.message;}finally{showAll.disabled=!audit.length;}
+  status.textContent=count+" records loaded. Final validation and deduplication happen when you publish.";
+ }catch(e){payload=[];status.textContent=e.message}finally{showAll.disabled=!payload.length}
 });
 async function call(method,body){
  const r=await fetch("/api/import-review",{method,headers:{"Content-Type":"application/json"},...(body?{body:JSON.stringify(body)}:{})});
- const data=await r.json();if(!r.ok)throw Error(data.error||"Request failed.");return data;
+ const data=await r.json();if(!r.ok)throw Error(data.error||"Request failed.");return data
 }
 byId("stage").addEventListener("click",async()=>{
- try{if(!valid.length)throw Error("No valid records to stage.");const data=await call("POST",valid);result.textContent="Staged "+data.staged+" pending records; "+data.duplicates+" duplicate; "+data.rejected+" rejected; "+data.capacity+" over capacity; "+(data.rateLimited||0)+" over daily limit. Nothing published.";}catch(e){result.textContent=e.message;}
+ try{
+  const rows=payload.flatMap(group=>group.rows);if(!rows.length)throw Error("No records loaded.");
+  result.textContent="Publishing…";
+  const data=await call("POST",rows);
+  result.textContent="Published "+data.published+" live record"+(data.published===1?"":"s")+"; "+data.duplicates+" duplicate"+(data.duplicates===1?"":"s")+"; "+data.rejected+" rejected.";
+ }catch(e){result.textContent=e.message}
 });
-byId("queue").addEventListener("click",async()=>{try{const data=await call("GET");result.textContent=data.count+" records pending review. Nothing published.";}catch(e){result.textContent=e.message;}});
+byId("queue").addEventListener("click",async()=>{
+ try{const data=await call("GET");result.textContent=data.published+" imported records are currently live."}catch(e){result.textContent=e.message}
+});
 })();

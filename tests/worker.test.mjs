@@ -557,21 +557,38 @@ test('publisher-attributed CSV subset is rendered with real source details and h
  for(const path of ['/yoga/beginner-practice','/yoga/morning-mobility','/film/classic-cinema-scenes'])assert.ok(home.includes('href="'+path+'"'));
 });
 
-test('bulk import accepts anonymous same-origin screened submissions without publication',async()=>{
- const e=env(async(_url,init)=>{const event=JSON.parse(init.body);if(event.kind==="importReviewCount")return Response.json({count:1,status:"pending"});assert.equal(event.kind,"importReviewStage");assert.equal(event.rows.length,1);assert.equal(event.rows[0].title,"Beginner yoga lesson");assert.equal(event.duplicates,1);assert.equal(event.rejected,1);return Response.json({staged:1,status:"pending"});});
+test('bulk import publishes valid same-origin records directly and accepts common JSON shapes',async()=>{
+ const e=env(async(_url,init)=>{
+  const event=JSON.parse(init.body);
+  if(event.kind==="importPublishStatus")return Response.json({published:12,status:"live"});
+  assert.equal(event.kind,"importPublishBatch");
+  assert.equal(event.rows.length,3);
+  assert.equal(event.rows[0].title,"Beginner yoga lesson");
+  assert.equal(event.rows[1].id,"lmnopqrst");
+  assert.match(event.rows[2].title,/Community video/);
+  assert.equal(event.duplicates,1);
+  assert.equal(event.rejected,1);
+  return Response.json({published:3,duplicates:event.duplicates,rejected:event.rejected,status:"live"});
+ });
  const good={video_id:"abcdefghijk",youtube_url:"https://www.youtube.com/watch?v=abcdefghijk",youtube_title:"Beginner yoga lesson"};
+ const common={url:"https://youtu.be/lmnopqrst",title:"Music documentary"};
+ const idOnly={id:"ABCDEFGHIJK"};
+ const bad={url:"https://example.com/not-youtube",title:"Bad"};
  const post=(body,site=origin)=>request("/api/import-review",{method:"POST",headers:{Origin:site,"Content-Type":"application/json"},body:JSON.stringify(body)});
  assert.equal((await worker.fetch(post([good],"https://example.com"),e)).status,403);
- assert.equal((await worker.fetch(post([good,good,{...good,youtube_url:"https://example.com"}]),e)).status,200);
- const count=await (await worker.fetch(request("/api/import-review"),e)).json();assert.deepEqual(count,{count:1,status:"pending"});
- const html=readFileSync(new URL('../public/import-review.html',import.meta.url),'utf8');assert.match(html,/id="select-all"/);assert.doesNotMatch(html,/type="password"/);
+ const published=await (await worker.fetch(post({videos:[good,good,common,idOnly,bad]}),e)).json();
+ assert.deepEqual(published,{published:3,duplicates:1,rejected:1,status:"live"});
+ const count=await (await worker.fetch(request("/api/import-review"),e)).json();assert.deepEqual(count,{published:12,status:"live"});
+ const html=readFileSync(new URL('../public/import-review.html',import.meta.url),'utf8');
+ assert.doesNotMatch(html,/select-all|pending review|Nothing published/);
+ assert.match(html,/Publish uploaded records/);
 });
 
-test('import preview exposes complete local metadata audit separately from selection',()=>{
+test('universal import preview shows uploaded metadata before direct publication',()=>{
  const html=readFileSync(new URL('../public/import-review.html',import.meta.url),'utf8');
  const js=readFileSync(new URL('../public/import-review.js',import.meta.url),'utf8');
  assert.match(html,/id="show-all"/);assert.match(html,/id="all-records" hidden/);
- assert.match(js,/audit\.push\(entry\)/);assert.match(js,/td\.textContent=/);assert.match(js,/showAll\.addEventListener/);
+ assert.match(js,/function unwrap/);assert.match(js,/flatMap/);assert.match(js,/td\.textContent=/);assert.match(js,/showAll\.addEventListener/);
 });
 
 
