@@ -1687,6 +1687,26 @@ function navigationProtection(response, directAds=false, oneTag=false) {
   return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
 }
 
+async function dtubeFrontend(request, env) {
+  const url = new URL(request.url);
+  const assetUrl = new URL("/dtube-port/index.html", url.origin);
+  const assetRequest = new Request(assetUrl, {method: request.method, headers: request.headers});
+  let response = await env.ASSETS.fetch(assetRequest);
+  if (!response.ok || !response.headers.get("Content-Type")?.includes("text/html")) return response;
+  const directAds = env.DIRECTORY_ADS_ENABLED === "true";
+  const useOneTag = oneTagEnabled(env);
+  const rewriter = new HTMLRewriter()
+    .on("#port-app", {element(el) {
+      if (directAds) el.setAttribute("data-ads-approved", "true");
+    }})
+    .on("head", {element(el) {
+      el.append('<link rel="canonical" href="https://ytboob.net' + escapeHtml(url.pathname === "/directory" ? "/directory" : "/") + '">', {html:true});
+      if (useOneTag) el.append(oneTagLoader, {html:true});
+    }});
+  response = rewriter.transform(response);
+  return navigationProtection(response, directAds, useOneTag);
+}
+
 function directoryFallback(request,url) {
   try {
     const params = url.searchParams;
@@ -1771,13 +1791,26 @@ export default {async fetch(request,env){
    if (["GET","HEAD"].includes(request.method)) {
      const alias = directoryCanonicalAlias(u);
      if (alias) return Response.redirect(alias,301);
+     if (u.searchParams.get("format") !== "json") {
+       try { return await dtubeFrontend(request,env); }
+       catch(error) { console.error("DTube directory frontend failed",error); return unavailable("The video interface is temporarily unavailable."); }
+     }
    }
-   try { return navigationProtection(await directory(request,env), env.DIRECTORY_ADS_ENABLED === 'true' && u.searchParams.get('format') !== 'json', oneTagEnabled(env) && u.searchParams.get('format') !== 'json' && request.method === "GET"); }
+   try { return navigationProtection(await directory(request,env), false, false); }
    catch(error) {
      console.error("Directory route failed",error);
      if (!["GET","HEAD"].includes(request.method)) return unavailable("The directory could not complete this request. Please try again.");
      return navigationProtection(directoryFallback(request,u));
    }
+ }
+ if (["GET","HEAD"].includes(request.method) && u.pathname==="/dtube-port/index.html") {
+   const target = new URL("/", u.origin);
+   target.search = u.search;
+   return Response.redirect(target.href,301);
+ }
+ if (["GET","HEAD"].includes(request.method) && u.pathname==="/" && u.searchParams.get("archive") !== "1") {
+   try { return await dtubeFrontend(request,env); }
+   catch(error) { console.error("DTube homepage frontend failed",error); return unavailable("The video interface is temporarily unavailable."); }
  }
  if(u.pathname!=="/api/stats") {
    try {
