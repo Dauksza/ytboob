@@ -1,0 +1,7 @@
+# DTube frontend port (GPL v3)
+Modified 2026-12-11. Upstream: https://github.com/dtube/dtube/tree/41a5bb74865f980ada3c3eceda5ea7bfce3490df
+This branch is an isolated preview at /dtube-port/index.html, not a production replacement.
+Exact upstream templates and styles are stored in upstream/. The runtime imports six original stylesheets unchanged, and adapts the original sidebar markup and home/card structure to a conventional browser adapter. The original Meteor/Blaze runtime, Semantic UI LESS compilation, account/wallet helpers, third-party ads and blockchain services are not loaded. The compact card dimensions and sidebar dimensions come from upstream.
+The adapter reads the existing same-origin /directory?format=json endpoint only after the existing age acknowledgment. It uses DOM textContent for catalog values and validated 11-character YouTube IDs. No data is migrated or written to server storage. Watch later and explicitly enabled history are device-local. No invented trending metrics, fake accounts or ad placeholders. Preview is noindex.
+Limitations: original Semantic UI components and full video-detail/comments/channel/account workflows are not yet ported; this is an initial running-interface candidate, not a complete DTube runtime. Browser comparison and live backend tests are required before production integration.
+License: GPL-3.0; retain copyright and license notices. The public preview provides its HTML, JavaScript and CSS source directly plus LICENSE.txt and upstream link. The existing independent backend is unchanged.
